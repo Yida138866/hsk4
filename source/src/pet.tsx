@@ -42,7 +42,7 @@ type St = {
   hunger: number; clean: number; poop: number; dirty: boolean; careAt: number; poopIn: number; bag: Record<string, number>;
   owned: string[]; equip: Equip; lessons: number[]; ready: boolean; best: number;
   day: string; dayXp: number; claims: Record<string, string>; streak: number; maxStreak: number; lastDay: string;
-  stats: { cards: number; listen: number; quiz100: number; quiz: number; rtest: number; fed: number; tasks: number; checkins: number; pq: number; pq5: number; cleaned: number; bathed: number };
+  stats: { lquiz?: number; cards: number; listen: number; quiz100: number; quiz: number; rtest: number; fed: number; tasks: number; checkins: number; pq: number; pq5: number; cleaned: number; bathed: number };
   gifts: string[]; stage: number; born: number;
   minStage: number; ciLast: string; ciStreak: number; ciMax: number; ciDays: string[]; pq: PQ | null;
   grads: Grad[]; gradDone: boolean; gradDate: string; earned: string[];
@@ -242,7 +242,7 @@ function finish(parts: string[]) {
   if (nb.length) toast(`🏅 ${VI ? "Huy hiệu mới" : "New badge"}: ${nb.join(" · ")}`, "gift");
   save();
 }
-export function petEvent(type: "task" | "cards" | "listen" | "quiz" | "rtest" | "fill", d: { key?: string; lesson?: number; score?: number; n?: number; level?: number; wrong?: string[] } = {}) {
+export function petEvent(type: "task" | "cards" | "listen" | "quiz" | "rtest" | "fill" | "lquiz", d: { key?: string; lesson?: number; score?: number; n?: number; level?: number; wrong?: string[] } = {}) {
   if (!PET_ON) return;
   if (d.wrong && d.wrong.length) wbAdd(d.wrong, type);
   if (!S.pet) return;
@@ -259,6 +259,14 @@ export function petEvent(type: "task" | "cards" | "listen" | "quiz" | "rtest" | 
     xp = gainXp(sc * XP_RULES.quizPerPoint); S.stats.quiz++; const fd = addFood(sc >= 8 ? "cake" : "milk", 1); parts.push(`+${xp} XP`, ...(fd ? [fd] : []));
     if (sc >= 8) { const h = sc === 10 ? 2 : 1; S.hearts += h; parts.push(`+${h}💗`); }
     if (sc === 10) S.stats.quiz100++;
+  }
+  if (type === "lquiz") {
+    // 听力练习: same scale as the lesson quiz (+2 XP per point, hearts at 8+/10), once per set per day, plus +1⭐ at 8+/10.
+    const sc = d.score ?? 0; const n = d.n ?? 10;
+    if (!claim("lq:" + (d.key || ""), true)) { finish([]); return; }
+    xp = gainXp(sc * XP_RULES.quizPerPoint); S.stats.lquiz = (S.stats.lquiz || 0) + 1; const fd = addFood(sc >= 8 ? "cake" : "milk", 1); parts.push(`+${xp} XP`, ...(fd ? [fd] : []));
+    if (sc >= 8) { const h = sc === n ? 2 : 1; S.hearts += h; S.stars += 1; parts.push(`+${h}💗`, "+1⭐"); }
+    parts.push(VI ? "🎧 Luyện nghe" : "🎧 Listening");
   }
   if (type === "fill") {
     if (!claim("f:" + (d.key || ""), true)) return;
@@ -775,6 +783,7 @@ function PetTabInner() {
           <li>Xem hết một lượt thẻ từ của một bài: +8 XP, +1⭐ (mỗi bài 1 lần/ngày)</li>
           <li>Nghe hết một bài khoá («Nghe cả bài»): +6 XP, +1⭐ (mỗi bài 1 lần/ngày)</li>
           <li>Kiểm tra từng bài: +2 XP mỗi câu đúng; ≥8/10 được +1💗, 10/10 được +2💗 (mỗi bài 1 lần/ngày). ≥8/10 = bài đó được tính là «đã qua».</li>
+          <li>🎧 Luyện nghe: +2 XP mỗi câu đúng; ≥8/10 được +1💗 +1⭐, 10/10 được +2💗 +1⭐ (mỗi đề 1 lần/ngày).</li>
           <li>Kiểm tra ngẫu nhiên: +1 XP mỗi câu đúng, +1💗 mỗi 10 câu đúng, phá kỷ lục cũ +2💗 (tối đa 2 lần/ngày)</li>
           <li>Tối đa {DAILY_CAP} XP học/ngày (học đều quan trọng hơn học dồn).</li>
           <li>📅 Điểm danh mỗi ngày (ngoài giới hạn trên): ngày 1–3 +10 XP +1⭐, ngày 4–6 +15 XP +2⭐, từ ngày 7 +20 XP +3⭐ (tối đa). Lỡ một ngày thì quay lại ngày 1. Chuỗi ≥7 ngày: XP học +10%; quà ở 7 và 30 ngày.</li>
@@ -786,6 +795,7 @@ function PetTabInner() {
           <li>Go through a lesson's flashcards once: +8 XP, +1⭐ (once per lesson per day)</li>
           <li>Listen to a whole text («Play all»): +6 XP, +1⭐ (once per text per day)</li>
           <li>Lesson quiz: +2 XP per correct answer; ≥8/10 gives +1💗, 10/10 gives +2💗 (once per lesson per day). ≥8/10 marks the lesson as passed.</li>
+          <li>🎧 Listening practice: +2 XP per correct answer; ≥8/10 gives +1💗 +1⭐, 10/10 gives +2💗 +1⭐ (once per set per day).</li>
           <li>Random level test: +1 XP per correct answer, +1💗 per 10 correct, +2💗 for beating your best (max 2 rewarded per day)</li>
           <li>Up to {DAILY_CAP} study XP per day (steady beats cramming).</li>
           <li>📅 Daily check-in (outside that cap): days 1–3 +10 XP +1⭐, days 4–6 +15 XP +2⭐, day 7 on +20 XP +3⭐ (max). Miss a day and it restarts at day 1. Streak ≥7 days: +10% study XP; gifts at 7 and 30 days.</li>
@@ -957,10 +967,14 @@ function Collection({ s }: { s: St }) {
 function readBestTest(): [number, number] {
   try { const h = JSON.parse(window.localStorage.getItem("hsk4-rtest-history-v1") || "[]"); let b = -1, n = 0; (Array.isArray(h) ? h : []).forEach((x: { score?: number; n?: number }) => { if (typeof x.score === "number" && x.score > b) { b = x.score; n = x.n || 30; } }); return b >= 0 ? [b, n] : [0, 0]; } catch (e) { return [0, 0]; }
 }
+function listenSummary(): string {
+  // "correct/answered/sets" from the listening module (hsk4-listen-v1); "" when never used.
+  try { const o = JSON.parse(window.localStorage.getItem("hsk4-listen-v1") || "{}") || {}; const n = Number(o.tn) || 0; if (!n) return ""; return `${Number(o.tc) || 0}/${n}/${Object.keys(o.b || {}).length}`; } catch (e) { return ""; }
+}
 function cardData(s: St): CardData {
   const st = stageOf(s); const kind = PETS.find((p) => p[0] === s.pet); const [b, bn] = readBestTest();
   const icons = BADGES.filter((x) => s.earned.includes(x.id) || x.ok(s)).map((x) => x.icon).join("");
-  return { n: s.cardName || "", c: s.cardClass || "", k: s.pet || "", kz: kind ? kind[1] : "", pn: s.name, st, stz: STAGES[st].zh, l: s.lessons.length, b, bn, s: ciCur(s), bd: icons, g: s.grads.length + (s.gradDone ? 1 : 0), d: today(), ww: wrongSummary(s.wb) };
+  return { n: s.cardName || "", c: s.cardClass || "", k: s.pet || "", kz: kind ? kind[1] : "", pn: s.name, st, stz: STAGES[st].zh, l: s.lessons.length, b, bn, s: ciCur(s), bd: icons, g: s.grads.length + (s.gradDone ? 1 : 0), d: today(), ww: wrongSummary(s.wb), la: listenSummary() };
 }
 
 function EventBanner({ s, e }: { s: St; e: Ev }) {

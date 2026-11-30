@@ -2,7 +2,7 @@
 import { useState, useRef, ZH_FONT } from "./kit";
 import type { ReactNode } from "./kit";
 
-export type CardData = { n: string; c: string; k: string; kz: string; pn: string; st: number; stz: string; l: number; b: number; bn: number; s: number; bd: string; g: number; d: string; ww?: string };
+export type CardData = { n: string; c: string; k: string; kz: string; pn: string; st: number; stz: string; l: number; b: number; bn: number; s: number; bd: string; g: number; d: string; ww?: string; la?: string };
 type Row = CardData & { code: string };
 const SALT = "hsk4|阿玲&小雪|card";
 function fnv(str: string): string { let h = 0x811c9dc5; for (const ch of str) { h ^= ch.codePointAt(0) || 0; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
@@ -10,7 +10,9 @@ const b64e = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,
 const b64d = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4))));
 const CORE: (keyof CardData)[] = ["n", "c", "k", "kz", "pn", "st", "stz", "l", "b", "bn", "s", "bd", "g", "d"];
 const FIELDS: (keyof CardData)[] = [...CORE, "ww"];
-export function makeCode(d: CardData): string { const j = JSON.stringify(FIELDS.map((f) => (f === "ww" ? (d.ww || "") : d[f]))); return `HSK4C2.${b64e(j)}.${fnv(SALT + j)}`; }
+const FIELDS3: (keyof CardData)[] = [...FIELDS, "la"];
+export function listenPct(la: string | undefined): string { if (!la) return ""; const [c, n, s] = la.split("/").map(Number); return n ? `${Math.round((c / n) * 100)}%|${s || 0}` : ""; }
+export function makeCode(d: CardData): string { const j = JSON.stringify(FIELDS3.map((f) => (f === "ww" || f === "la" ? (d[f] || "") : d[f]))); return `HSK4C3.${b64e(j)}.${fnv(SALT + j)}`; }
 export function unpackWrong(s: string | undefined): [string, number][] {
   if (!s) return [];
   const out: [string, number][] = [];
@@ -22,14 +24,15 @@ export function unpackWrong(s: string | undefined): [string, number][] {
   return out;
 }
 export function parseCodes(text: string): { ok: boolean; row?: Row; raw: string }[] {
-  const out: { ok: boolean; row?: Row; raw: string }[] = []; const re = /HSK4C([12])\.([A-Za-z0-9_-]+)\.([0-9a-z]+)/g; let m: RegExpExecArray | null;
+  const out: { ok: boolean; row?: Row; raw: string }[] = []; const re = /HSK4C([123])\.([A-Za-z0-9_-]+)\.([0-9a-z]+)/g; let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     try {
       const ver = m[1]; const j = b64d(m[2]); const arr = JSON.parse(j);
-      const expect = ver === "1" ? CORE.length : FIELDS.length;
+      const expect = ver === "1" ? CORE.length : ver === "2" ? FIELDS.length : FIELDS3.length;
       if (!Array.isArray(arr) || arr.length !== expect || fnv(SALT + j) !== m[3]) { out.push({ ok: false, raw: m[0] }); continue; }
-      const row = { code: m[0], ww: "" } as Row; (ver === "1" ? CORE : FIELDS).forEach((f, i) => { (row as Record<string, unknown>)[f] = arr[i]; });
+      const row = { code: m[0], ww: "" } as Row; (ver === "1" ? CORE : ver === "2" ? FIELDS : FIELDS3).forEach((f, i) => { (row as Record<string, unknown>)[f] = arr[i]; });
       if (ver === "1") row.ww = undefined;
+      if (ver !== "3") row.la = undefined;
       out.push({ ok: true, row, raw: m[0] });
     } catch (e) { out.push({ ok: false, raw: m[0] }); }
   }
@@ -38,8 +41,8 @@ export function parseCodes(text: string): { ok: boolean; row?: Row; raw: string 
 export function cardText(d: CardData, vi: boolean): string {
   const ww = unpackWrong(d.ww).map(([w, n]) => `${w} ${n}`).join("、") || (d.ww === undefined ? "" : (vi ? "Chưa có từ hay sai" : "No frequent misses yet"));
   const L = vi
-    ? [`🎓 HSK 4 · 班级成绩卡 · Thẻ thành tích`, `👩 ${d.n}${d.c ? ` · Lớp ${d.c}` : ""}`, `🐾 ${d.pn} (${d.kz}) · ${d.stz}`, `📖 Bài đã qua: ${d.l}/20`, `🎯 Kiểm tra ngẫu nhiên tốt nhất: ${d.bn ? `${d.b}/${d.bn}` : "—"}`, `🔥 Chuỗi ${d.s} ngày · 🏅 ${Array.from(d.bd).length ? d.bd : "0"}${d.g ? ` · 🎓×${d.g}` : ""}`, ...(ww ? [`📝 Từ hay sai: ${ww}`] : []), `📅 ${d.d}`]
-    : [`🎓 HSK 4 · 班级成绩卡 · Class card`, `👩 ${d.n}${d.c ? ` · Class ${d.c}` : ""}`, `🐾 ${d.pn} (${d.kz}) · ${d.stz}`, `📖 Lessons passed: ${d.l}/20`, `🎯 Best random test: ${d.bn ? `${d.b}/${d.bn}` : "—"}`, `🔥 ${d.s}-day streak · 🏅 ${Array.from(d.bd).length ? d.bd : "0"}${d.g ? ` · 🎓×${d.g}` : ""}`, ...(ww ? [`📝 Often missed: ${ww}`] : []), `📅 ${d.d}`];
+    ? [`🎓 HSK 4 · 班级成绩卡 · Thẻ thành tích`, `👩 ${d.n}${d.c ? ` · Lớp ${d.c}` : ""}`, `🐾 ${d.pn} (${d.kz}) · ${d.stz}`, `📖 Bài đã qua: ${d.l}/20`, `🎯 Kiểm tra ngẫu nhiên tốt nhất: ${d.bn ? `${d.b}/${d.bn}` : "—"}`, `🔥 Chuỗi ${d.s} ngày · 🏅 ${Array.from(d.bd).length ? d.bd : "0"}${d.g ? ` · 🎓×${d.g}` : ""}`, ...(ww ? [`📝 Từ hay sai: ${ww}`] : []), ...(d.la ? [`🎧 Luyện nghe: đúng ${listenPct(d.la).split("|")[0]} · ${listenPct(d.la).split("|")[1]} đề`] : []), `📅 ${d.d}`]
+    : [`🎓 HSK 4 · 班级成绩卡 · Class card`, `👩 ${d.n}${d.c ? ` · Class ${d.c}` : ""}`, `🐾 ${d.pn} (${d.kz}) · ${d.stz}`, `📖 Lessons passed: ${d.l}/20`, `🎯 Best random test: ${d.bn ? `${d.b}/${d.bn}` : "—"}`, `🔥 ${d.s}-day streak · 🏅 ${Array.from(d.bd).length ? d.bd : "0"}${d.g ? ` · 🎓×${d.g}` : ""}`, ...(ww ? [`📝 Often missed: ${ww}`] : []), ...(d.la ? [`🎧 Listening: ${listenPct(d.la).split("|")[0]} correct · ${listenPct(d.la).split("|")[1]} sets`] : []), `📅 ${d.d}`];
   return L.join("\n") + "\n" + makeCode(d);
 }
 
@@ -122,6 +125,7 @@ export function ClassCard({ data, pet, onChange, vi }: { data: CardData; pet: Re
   );
 }
 
+function lcell(la: string | null | undefined): string { if (la === undefined) return "无数据"; const p = listenPct(la || ""); if (!p) return "未练习"; const [a, s] = p.split("|"); return `${a} · ${s}套`; }
 export function TeacherView({ vi }: { vi: boolean }) {
   const [txt, setTxt] = useState("");
   const res = parseCodes(txt);
@@ -129,18 +133,18 @@ export function TeacherView({ vi }: { vi: boolean }) {
   res.forEach((r) => { if (!r.ok || !r.row) return; const k = (r.row.n + "|" + r.row.c).toLowerCase(); if (!best[k] || r.row.d >= best[k].d) best[k] = r.row; });
   const rows = Object.values(best).sort((a, b) => a.c.localeCompare(b.c) || b.l - a.l || a.n.localeCompare(b.n));
   const bad = res.filter((r) => !r.ok);
-  void vi; const H = ["姓名", "班级", "宠物", "成长阶段", "已过课数", "常错词", "随机测试最高分", "连续打卡", "徽章", "已毕业宠物", "日期"];
-  const csv = () => { const lines = [H.join(","), ...rows.map((r) => [r.n, r.c, `${r.pn} (${r.kz})`, r.stz, r.l, r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词"), r.bn ? `${r.b}/${r.bn}` : "", r.s, Array.from(r.bd).length, r.g, r.d].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","))]; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" })); a.download = "HSK4班级成绩.csv"; a.click(); };
+  void vi; const H = ["姓名", "班级", "宠物", "成长阶段", "已过课数", "常错词", "随机测试最高分", "听力正确率", "连续打卡", "徽章", "已毕业宠物", "日期"];
+  const csv = () => { const lines = [H.join(","), ...rows.map((r) => [r.n, r.c, `${r.pn} (${r.kz})`, r.stz, r.l, r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词"), r.bn ? `${r.b}/${r.bn}` : "", lcell(r.la), r.s, Array.from(r.bd).length, r.g, r.d].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","))]; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" })); a.download = "HSK4班级成绩.csv"; a.click(); };
   const td = { padding: "6px 8px", borderBottom: "1px solid var(--track)", whiteSpace: "nowrap" } as const;
   return (
     <section id="teacher-top" className="teacher" lang="zh-Hans" style={{ ...box, fontFamily: ZH_FONT, display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
       <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--head)" }}>👩‍🏫 教师视图 · 班级成绩汇总</h2>
-      <div style={{ fontSize: 13, color: "var(--ink-c)", lineHeight: "20px" }}>请把学生发来的消息或成绩卡代码粘贴到下面（以 HSK4C1. 或 HSK4C2. 开头均可）。可以一次粘贴多个，整段聊天消息也可以。系统会自动识别、去重（同一姓名+班级只保留最新一张），并按班级排序。被修改过的代码会标记 ⚠ 。旧版 HSK4C1 代码没有错词摘要时显示「无数据」。</div>
-      <textarea className="teacher-in" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="在这里粘贴学生的成绩卡代码（HSK4C1. 或 HSK4C2. 均可）…" style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", padding: 8, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }} />
+      <div style={{ fontSize: 13, color: "var(--ink-c)", lineHeight: "20px" }}>请把学生发来的消息或成绩卡代码粘贴到下面（以 HSK4C1. / HSK4C2. / HSK4C3. 开头均可）。可以一次粘贴多个，整段聊天消息也可以。系统会自动识别、去重（同一姓名+班级只保留最新一张），并按班级排序。被修改过的代码会标记 ⚠ 。旧版 HSK4C1 代码没有错词摘要时显示「无数据」；C1/C2 旧代码没有听力数据，也显示「无数据」。</div>
+      <textarea className="teacher-in" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="在这里粘贴学生的成绩卡代码（HSK4C1. / C2. / C3. 均可）…" style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", padding: 8, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }} />
       <div style={{ fontSize: 13, color: "var(--head)" }}>{`有效学生：${rows.length} 人`}{bad.length ? ` · ⚠ 无效或被修改的代码：${bad.length} 个` : ""}{rows.length ? <button onClick={csv} style={{ ...btn(), marginLeft: 8, padding: "4px 10px", fontSize: 12 }}>下载 CSV 表格</button> : null}</div>
       {rows.length ? <div style={{ overflowX: "auto", maxWidth: "100%", minWidth: 0 }}><table className="teacher-table" style={{ borderCollapse: "collapse", fontSize: 13, color: "var(--ink-c)", minWidth: "100%" }}>
         <thead><tr>{H.map((h) => <th key={h} style={{ ...td, textAlign: "left", color: "var(--head)", background: "var(--sf2)" }}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}><td style={{ ...td, fontWeight: 800 }}>{r.n}</td><td style={td}>{r.c || "（无）"}</td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.pn} · {r.kz}</span></td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.stz}</span></td><td style={td}>{r.l} / 20 课</td><td className="teacher-wrong" style={{ ...td, fontFamily: ZH_FONT }}>{r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词")}</td><td style={td}>{r.bn ? `${r.b}/${r.bn}` : "—"}</td><td style={td}>🔥{r.s} 天</td><td style={td}>{Array.from(r.bd).length}</td><td style={td}>{r.g}</td><td style={td}>{r.d}</td></tr>)}</tbody>
+        <tbody>{rows.map((r, i) => <tr key={i}><td style={{ ...td, fontWeight: 800 }}>{r.n}</td><td style={td}>{r.c || "（无）"}</td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.pn} · {r.kz}</span></td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.stz}</span></td><td style={td}>{r.l} / 20 课</td><td className="teacher-wrong" style={{ ...td, fontFamily: ZH_FONT }}>{r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词")}</td><td style={td}>{r.bn ? `${r.b}/${r.bn}` : "—"}</td><td className="teacher-listen" style={td}>{lcell(r.la)}</td><td style={td}>🔥{r.s} 天</td><td style={td}>{Array.from(r.bd).length}</td><td style={td}>{r.g}</td><td style={td}>{r.d}</td></tr>)}</tbody>
       </table></div> : null}
       {rows.length ? <div className="teacher-class-wrong" style={{ marginTop: 12, borderRadius: 16, padding: "12px 14px", background: "linear-gradient(135deg,var(--warm),var(--soft1))", color: "var(--ink-c)" }}>
         <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>📊 班级高频错词</div>

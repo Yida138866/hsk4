@@ -6,6 +6,7 @@ import { RandomTest } from "./rtest";
 import { PET_ON, PetTab, petEvent, quizWrong } from "./pet";
 import { FavStar, useFavs, extraGloss } from "./fav";
 import { QuizCelebrate, pickFx } from "./celebrate";
+import { ListenTab, stopListen } from "./listen";
 import type { FxKind } from "./celebrate";
 
 type Word = { h: string; p: string; pos: string; v: string; hv: string; l: number };
@@ -1185,6 +1186,7 @@ export default function App() {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [lesson, setLesson] = useState<string>("1");
   const [view, setView] = useState<string>("words");
+  const [lLesson, setLLesson] = useState<string>("1");
   const [pAns, setPAns] = useState<Record<string, number>>({});
   const [pOrd, setPOrd] = useState<Record<string, number[]>>({});
   const [pDone, setPDone] = useState<boolean>(false);
@@ -1230,7 +1232,7 @@ export default function App() {
 
   return (
     <Page title="HSK 4 系统学习 · Học HSK 4 có hệ thống (中文–Tiếng Việt)" summary="按《HSK标准教程4》上下册 20 课整理：10 周学习计划、602 个生词（越南语释义 + 闪卡）、100 个语言点、水平测试和每课小测。· Theo 20 bài của giáo trình chuẩn HSK 4 (Quyển Thượng và Hạ): kế hoạch 10 tuần, 602 từ mới có nghĩa tiếng Việt và thẻ từ, 100 điểm ngữ pháp, bài kiểm tra trình độ và bài kiểm tra từng bài. HSK 3.0 bắt đầu áp dụng từ 13/12/2026, xem «Thông tin kỳ thi»." width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", label: "学习计划 · Kế hoạch học tập" }, { value: "read", label: "课文文章 · Bài khoá" }, { value: "lessons", label: "课程 · Bài học" }, { value: "quiz", label: "每课小测 · Kiểm tra từng bài" }, { value: "test", label: "随机水平测验 · Kiểm tra ngẫu nhiên" }, { value: "exam", label: "考试须知 · Thông tin kỳ thi" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · Thú cưng" }] : [])]} value={tab} onChange={(v: string) => setTab(v)} />
+      <Segmented options={[{ value: "plan", label: "学习计划 · Kế hoạch học tập" }, { value: "read", label: "课文文章 · Bài khoá" }, { value: "lessons", label: "课程 · Bài học" }, { value: "quiz", label: "每课小测 · Kiểm tra từng bài" }, { value: "listen", label: "🎧 听力练习 · Luyện nghe" }, { value: "test", label: "随机水平测验 · Kiểm tra ngẫu nhiên" }, { value: "exam", label: "考试须知 · Thông tin kỳ thi" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · Thú cưng" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); setTab(v); }} />
 
       {tab === "plan" ? (
         <Section heading="10 周学习计划 · Kế hoạch học 10 tuần">
@@ -1252,6 +1254,7 @@ export default function App() {
         <Section heading={`第${L}课 ${title[0]} · Bài ${L}: ${title[1]}`} caption={`${L <= 10 ? "4上 · Quyển 4 Thượng" : "4下 · Quyển 4 Hạ"} · ${lw.length} 个生词 · ${lw.length} từ mới`}>
           <Select label="选择课 · Chọn bài" options={lessonOpts} value={lesson} onChange={(v: string) => { setLesson(v); }} />
           <Segmented options={[{ value: "words", label: "生词 · Từ mới", count: lw.length }, { value: "cards", label: "闪卡 · Thẻ từ" }, { value: "grammar", label: "语言点 · Ngữ pháp" }, { value: "texts", label: "课文 · Bài khóa" }]} value={view} onChange={(v: string) => setView(v)} />
+          <div><Button label="🎧 本课听力练习（3套）· Luyện nghe bài này (3 đề)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
             <Table columns={["汉字 · Chữ Hán", "拼音 · Pinyin", "词性 · Từ loại", "越南语 · Nghĩa tiếng Việt"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", <MeaningCell v={w.v} hv={w.hv} />])} align={["start", "start", "start", "start"]} />
           ) : null}
@@ -1268,6 +1271,7 @@ export default function App() {
         </Section>
       ) : null}
 
+      {tab === "listen" ? <ListenTab lang="vi" lesson={lLesson} onLesson={setLLesson} lessonOpts={lessonOpts} /> : null}
       {tab === "pet" && PET_ON ? <PetTab /> : null}
 
       {tab === "test" ? <RandomTest lang="vi" /> : null}

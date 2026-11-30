@@ -5,6 +5,7 @@ import { RandomTest } from "./rtest";
 import { PET_ON, PetTab, petEvent, quizWrong } from "./pet";
 import { FavStar, useFavs, extraGloss } from "./fav";
 import { QuizCelebrate, pickFx } from "./celebrate";
+import { ListenTab, stopListen } from "./listen";
 import type { FxKind } from "./celebrate";
 
 type Word = { h: string; p: string; pos: string; m: string; l: number };
@@ -1126,6 +1127,7 @@ export default function App() {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [lesson, setLesson] = useState<string>("1");
   const [view, setView] = useState<string>("words");
+  const [lLesson, setLLesson] = useState<string>("1");
   const [pAns, setPAns] = useState<Record<string, number>>({});
   const [pOrd, setPOrd] = useState<Record<string, number[]>>({});
   const [pDone, setPDone] = useState<boolean>(false);
@@ -1170,7 +1172,7 @@ export default function App() {
 
   return (
     <Page title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", label: "学习计划" }, { value: "read", label: "课文文章 · Texts" }, { value: "lessons", label: "课程" }, { value: "quiz", label: "每课小测" }, { value: "test", label: "随机水平测验 · Random Level Test" }, { value: "exam", label: "考试须知" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => setTab(v)} />
+      <Segmented options={[{ value: "plan", label: "学习计划" }, { value: "read", label: "课文文章 · Texts" }, { value: "lessons", label: "课程" }, { value: "quiz", label: "每课小测" }, { value: "listen", label: "🎧 听力练习 · Listening" }, { value: "test", label: "随机水平测验 · Random Level Test" }, { value: "exam", label: "考试须知" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); setTab(v); }} />
 
       {tab === "plan" ? (
         <Section heading="10 周学习计划">
@@ -1191,6 +1193,7 @@ export default function App() {
         <Section heading={`第${L}课 ${title[0]}`} caption={`${title[1]} · ${L <= 10 ? "4上" : "4下"} · ${lw.length} 个生词`}>
           <Select label="选择课" options={lessonOpts} value={lesson} onChange={(v: string) => { setLesson(v); }} />
           <Segmented options={[{ value: "words", label: "生词", count: lw.length }, { value: "cards", label: "闪卡" }, { value: "grammar", label: "语言点" }, { value: "texts", label: "课文" }]} value={view} onChange={(v: string) => setView(v)} />
+          <div><Button label="🎧 本课听力练习（3套）· Listening practice for this lesson (3 sets)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
             <Table columns={["汉字", "拼音", "词性", "释义"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", w.m])} align={["start", "start", "start", "start"]} />
           ) : null}
@@ -1205,6 +1208,7 @@ export default function App() {
         </Section>
       ) : null}
 
+      {tab === "listen" ? <ListenTab lang="en" lesson={lLesson} onLesson={setLLesson} lessonOpts={TITLES.map((tt: [string, string], i: number) => ({ value: String(i + 1), label: `第${i + 1}课 ${tt[0]} · Lesson ${i + 1}: ${tt[1]}` }))} /> : null}
       {tab === "pet" && PET_ON ? <PetTab /> : null}
 
       {tab === "test" ? <RandomTest lang="en" /> : null}

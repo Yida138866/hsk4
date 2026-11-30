@@ -117,12 +117,12 @@ const RESCUE_AU = new RegExp("audio/pet/(" + petAu("rescue").join("|") + ")\\.mp
     }), src);
     ok(tag + " card PNG has zero yawn/blush-x bleed", cardClean.yawn === 0 && cardClean.blush === 0, JSON.stringify(cardClean));
     if (shot && src) fs.writeFileSync(`${shot}_${L}_${vp.name}_classcard.png`, Buffer.from(src.split(",")[1], "base64"));
-    const text = await page.$eval(".card-text", (e) => e.value); const code1 = (text.match(/HSK4C2\.[A-Za-z0-9_-]+\.[0-9a-z]+/) || [""])[0];
+    const text = await page.$eval(".card-text", (e) => e.value); const code1 = (text.match(/HSK4C3\.[A-Za-z0-9_-]+\.[0-9a-z]+/) || [""])[0];
     ok(tag + " text version + code", /Lan/.test(text) && /A1/.test(text) && !!code1, text.split("\n")[0]);
     await scrollTo(".classcard", 60); await snap("classcard_section");
     await page.evaluate(() => { const i = document.querySelector(".card-name"); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, ""); i.dispatchEvent(new Event("input", { bubbles: true })); });
     await page.type(".card-name", "Hoa"); await sleep(200);
-    const code2 = await page.$eval(".card-text", (e) => (e.value.match(/HSK4C2\.[A-Za-z0-9_-]+\.[0-9a-z]+/) || [""])[0]);
+    const code2 = await page.$eval(".card-text", (e) => (e.value.match(/HSK4C3\.[A-Za-z0-9_-]+\.[0-9a-z]+/) || [""])[0]);
     const parts = code2.split("."); const tampered = parts[0] + "." + parts[1].slice(0, -3) + (parts[1].slice(-3) === "AAA" ? "BBB" : "AAA") + "." + parts[2];
     await page.goto(base + path + "?teacher=1", { waitUntil: "networkidle0" }); await sleep(800);
     ok(tag + " teacher view opens", await page.$(".teacher") !== null);

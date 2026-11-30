@@ -171,3 +171,7 @@ export function MusicBar({ lang }: { lang: "vi" | "en" }) {
     </div>
   );
 }
+
+/** Lower / restore background music while another player (e.g. listening practice) speaks. */
+export function duckMusic(on: boolean) { if (on) duckOn(); else duckOff(); }
+export const AUDIO_BASE = BASE;

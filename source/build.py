@@ -153,6 +153,7 @@ for k, c in cfg.items():
     open(f"src/entry_{k}.tsx", "w").write(f'import {{ createRoot }} from "react-dom/client";\nimport {{ ThemeRoot }} from "./kit";\nimport App from "./build_{k}";\nimport {{ MusicBar }} from "./audio";\ncreateRoot(document.getElementById("root")!).render(<ThemeRoot><App /></ThemeRoot>);\nconst mr = document.getElementById("music-root"); if (mr) createRoot(mr).render(<MusicBar lang="{k}" />);\nimport {{ ThemePicker }} from "./theme";\nconst tr = document.getElementById("theme-root"); if (tr) createRoot(tr).render(<ThemePicker lang="{k}" />);\nimport {{ PetWidget }} from "./pet";\nconst pr = document.createElement("div"); pr.id = "pet-root"; document.body.appendChild(pr); createRoot(pr).render(<PetWidget />);\n')
     open(f"{c['dir']}/assets/texts.js", "w").write("window.HSK_TEXTS = " + open("texts.json").read() + ";\n")
     if k == "vi": open(f"{out}/assets/tracks.js", "w").write("window.HSK_TRACKS = " + open("tracks.json").read() + ";\n")
+    if k == "vi": open(f"{out}/assets/listen.js", "w").write("window.HSK_LISTEN = " + open("listen.json", encoding="utf-8").read() + ";\n")
     open(f"{c['dir']}/assets/bank.js", "w").write("window.HSK_BANK = " + open(f"bank_{k}.json").read() + ";\n")
     js = "window.HSK_DATA = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n"
     open(f"{c['dir']}/assets/data.js", "w").write(js)
@@ -200,6 +201,7 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 <noscript>This page needs JavaScript. · Trang này cần bật JavaScript.</noscript>
 <script src="{c.get('texts_src','assets/texts.js')}"></script>
 <script src="{'../' if k=='en' else ''}assets/tracks.js"></script>
+<script src="{'../' if k=='en' else ''}assets/listen.js"></script>
 <script src="assets/bank.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
