@@ -572,9 +572,9 @@ function importCode(c: string): boolean {
 }
 
 // ---------- UI ----------
-const box = { borderRadius: 22, padding: "14px", background: "#fff", border: "1.5px solid rgba(248,190,220,0.7)", boxShadow: "0 6px 18px rgba(214,90,160,0.08)" } as const;
-const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(232,85,154,0.3)", borderRadius: 9999, padding: "8px 14px", fontFamily: "inherit", fontSize: 14, fontWeight: 800, background: on ? "linear-gradient(135deg,#ff7eb6,#c58bff)" : "#fff", color: on ? "#fff" : "#8f2160", boxShadow: on ? "0 4px 12px rgba(232,85,154,0.28)" : "none" } as const);
-function Bar({ v, max, color }: { v: number; max: number; color?: string }) { const p = max > 0 ? Math.min(1, v / max) : 1; return <span style={{ display: "block", height: 10, borderRadius: 9999, background: "#fde8f3", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${p * 100}%`, background: color || "linear-gradient(90deg,#ff9cc6,#c58bff)", transition: "width .6s" }} /></span>; }
+const box = { borderRadius: 22, padding: "14px", background: "var(--sf-c)", border: "1.5px solid rgba(var(--bd),0.7)", boxShadow: "0 6px 18px rgba(var(--sh),0.08)" } as const;
+const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(var(--pr),0.3)", borderRadius: 9999, padding: "8px 14px", fontFamily: "inherit", fontSize: 14, fontWeight: 800, background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--head)", boxShadow: on ? "0 4px 12px rgba(var(--pr),0.28)" : "none" } as const);
+function Bar({ v, max, color }: { v: number; max: number; color?: string }) { const p = max > 0 ? Math.min(1, v / max) : 1; return <span style={{ display: "block", height: 10, borderRadius: 9999, background: "var(--track)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${p * 100}%`, background: color || "linear-gradient(90deg,var(--g1),var(--g2))", transition: "width .6s" }} /></span>; }
 export function PetSvg({ kind, stage, mood, equip, size, room, anim = true, lite = false, tap = 0, care, dirty = false }: { kind: Kind; stage: number; mood?: string; equip?: Equip; size: number | string; room?: boolean; anim?: boolean; lite?: boolean; tap?: number; care?: { seq: number; act: string }; dirty?: boolean }) {
   const act = usePetAct({ anim, lite, mood: mood || "ok", egg: (stage || 0) <= 0, tap, care });
   const art = <PetArt kind={kind} stage={stage} mood={mood} equip={equip} anim={anim} act={act} lite={lite} dirty={dirty} />;
@@ -608,21 +608,21 @@ function PetTabInner() {
     const pets = PETS; const next = !!s.pet;
     const doneKinds = [...s.grads.map((g) => g.pet), ...(s.gradDone && s.pet ? [s.pet] : [])];
     return (
-      <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(255,255,255,0.92)", boxShadow: "0 8px 26px rgba(214,90,160,0.12)", border: "1.5px solid rgba(248,190,220,0.55)" }}>
-        <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "#8f2160" }}>✿ {next ? L3("领养新宠物", "Nhận nuôi bạn mới", "Adopt a new pet") : L3("领养宠物", "Nhận nuôi thú cưng", "Adopt a pet")}</h2>
-        {next ? <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "#167a59", background: "#eafaf3", borderRadius: 14, padding: "8px 12px" }}>{VI ? `🎓 ${s.name} đã tốt nghiệp và sẽ vào «Bộ sưu tập». Bạn mới bắt đầu lại từ quả trứng (XP và số bài đã qua tính lại từ 0), nhưng ⭐, 💗, huy hiệu, đồ đã mở khoá và bộ sưu tập đều được giữ nguyên.` : `🎓 ${s.name} has graduated and moves to your collection. The new pet starts from an egg (XP and lessons passed restart at 0), but ⭐, 💗, badges, unlocked items and the collection are all kept.`}</p> : null}
-        <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: "#6b3a63" }}>{VI ? "Chọn một bạn nhỏ và đặt tên. Bạn ấy sẽ lớn lên nhờ việc học của cậu: trứng → em bé → bạn nhỏ → thiếu nữ → tốt nghiệp 🎓. Không bao giờ bị phạt, chỉ có phần thưởng!" : "Choose a little friend and give it a name. It grows as you study: egg → baby → child → teen → graduate 🎓. No penalties, only rewards!"}</p>
+      <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)" }}>
+        <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "var(--head)" }}>✿ {next ? L3("领养新宠物", "Nhận nuôi bạn mới", "Adopt a new pet") : L3("领养宠物", "Nhận nuôi thú cưng", "Adopt a pet")}</h2>
+        {next ? <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ok)", background: "var(--okbg)", borderRadius: 14, padding: "8px 12px" }}>{VI ? `🎓 ${s.name} đã tốt nghiệp và sẽ vào «Bộ sưu tập». Bạn mới bắt đầu lại từ quả trứng (XP và số bài đã qua tính lại từ 0), nhưng ⭐, 💗, huy hiệu, đồ đã mở khoá và bộ sưu tập đều được giữ nguyên.` : `🎓 ${s.name} has graduated and moves to your collection. The new pet starts from an egg (XP and lessons passed restart at 0), but ⭐, 💗, badges, unlocked items and the collection are all kept.`}</p> : null}
+        <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: "var(--ink-c)" }}>{VI ? "Chọn một bạn nhỏ và đặt tên. Bạn ấy sẽ lớn lên nhờ việc học của cậu: trứng → em bé → bạn nhỏ → thiếu nữ → tốt nghiệp 🎓. Không bao giờ bị phạt, chỉ có phần thưởng!" : "Choose a little friend and give it a name. It grows as you study: egg → baby → child → teen → graduate 🎓. No penalties, only rewards!"}</p>
         <div className="adopt" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px,1fr))", gap: 10 }}>
           {pets.map(([k, zh, v, e]) => (
-            <button key={k} aria-pressed={pick === k} onClick={() => setPick(k)} style={{ cursor: "pointer", borderRadius: 22, padding: "10px 6px", background: pick === k ? "linear-gradient(160deg,#ffe1ee,#f3e6ff)" : "#fff", border: pick === k ? "2.5px solid #e8559a" : "1.5px solid rgba(232,85,154,0.25)", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+            <button key={k} aria-pressed={pick === k} onClick={() => setPick(k)} style={{ cursor: "pointer", borderRadius: 22, padding: "10px 6px", background: pick === k ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf-c)", border: pick === k ? "2.5px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.25)", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
               <PetSvg kind={k} stage={2} size={"100%"} lite />
-              <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "#8f2160", fontSize: 16 }}>{zh}</span>
-              <span style={{ fontSize: 12, color: "#a0507f" }}>{VI ? v : e}{doneKinds.includes(k) ? " 🎓" : ""}</span>
+              <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "var(--head)", fontSize: 16 }}>{zh}</span>
+              <span style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? v : e}{doneKinds.includes(k) ? " 🎓" : ""}</span>
             </button>
           ))}
         </div>
-        <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: "#8f2160", fontWeight: 700 }}>{L3("名字", "Tên", "Name")}
-          <input value={name} maxLength={12} name="hsk4-pet-nickname" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setName(e.target.value)} placeholder={VI ? "ví dụ: 小美, Bông, Mochi…" : "e.g. 小美, Mochi…"} style={{ padding: "10px 14px", borderRadius: 16, border: "1.5px solid rgba(232,85,154,0.3)", fontSize: 16, fontFamily: "inherit" }} />
+        <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: "var(--head)", fontWeight: 700 }}>{L3("名字", "Tên", "Name")}
+          <input value={name} maxLength={12} name="hsk4-pet-nickname" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setName(e.target.value)} placeholder={VI ? "ví dụ: 小美, Bông, Mochi…" : "e.g. 小美, Mochi…"} style={{ padding: "10px 14px", borderRadius: 16, border: "1.5px solid rgba(var(--pr),0.3)", fontSize: 16, fontFamily: "inherit" }} />
         </label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button className="adopt-go" disabled={!name.trim()} onClick={() => { const first = !s.pet; adopt(pick, name.trim()); setAdopting(false); setName(""); if (first) { const l = say("egg"); if (l) setLine(l); } }} style={{ ...btn(true), opacity: name.trim() ? 1 : 0.5, padding: "11px 20px", fontSize: 15 }}>💗 {L3("领养", "Nhận nuôi", "Adopt")}</button>
@@ -638,12 +638,12 @@ function PetTabInner() {
   const mult = xpMult(s);
   const poopSpots: [number, number][] = [[70, 6], [15, 7], [56, 2]];
   return (
-    <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(255,255,255,0.92)", boxShadow: "0 8px 26px rgba(214,90,160,0.12)", border: "1.5px solid rgba(248,190,220,0.55)", minWidth: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "#8f2160" }}>✿ {L3("我的宠物", "Thú cưng", "My Pet")}</h2>
+    <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)", minWidth: 0 }}>
+      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "var(--head)" }}>✿ {L3("我的宠物", "Thú cưng", "My Pet")}</h2>
       {evNow() ? <EventBanner s={s} e={evNow() as Ev} /> : null}
       <div className="pet-main" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
         <div style={{ flex: "1 1 260px", maxWidth: 360, position: "relative" }}>
-          <div className="pet-stage-box" style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 8px 24px rgba(143,33,96,0.15)" }}>
+          <div className="pet-stage-box" style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 8px 24px rgba(var(--dp),0.15)" }}>
             <button aria-label="pet" onClick={talk} style={{ cursor: "pointer", border: "none", padding: 0, background: "transparent", width: "100%", display: "block" }}>
               <PetSvg kind={s.pet} stage={st} mood={mood} equip={s.equip} size={"100%"} room tap={pop} care={care} dirty={st > 0 && s.dirty} />
             </button>
@@ -653,57 +653,57 @@ function PetTabInner() {
             }) : null}
             {poopPop ? <span key={poopPop.id} className="poop-pop" aria-hidden style={{ position: "absolute", left: `${poopSpots[poopPop.idx]?.[0] ?? 58}%`, bottom: `${(poopSpots[poopPop.idx]?.[1] ?? 6) + 5}%`, fontSize: 24, zIndex: 4 }}>✨</span> : null}
             {pop ? <div key={pop} className="hearts-pop" aria-hidden>💗<span>💗</span><span>💗</span></div> : null}
-            {line ? <div className="bubble" style={{ position: "absolute", left: 10, right: 10, top: 10, background: "rgba(255,255,255,0.95)", borderRadius: 18, padding: "8px 12px", boxShadow: "0 4px 14px rgba(143,33,96,0.15)", fontSize: 13, lineHeight: "19px", color: "#5a3a5f", zIndex: 4 }}>
-              <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, color: "#8f2160", fontWeight: 700 }}>🔊 {line.zh}</div>{VI ? line.vi : line.en}</div> : null}
+            {line ? <div className="bubble" style={{ position: "absolute", left: 10, right: 10, top: 10, background: "rgba(var(--sf),0.95)", borderRadius: 18, padding: "8px 12px", boxShadow: "0 4px 14px rgba(var(--dp),0.15)", fontSize: 13, lineHeight: "19px", color: "var(--ink-c)", zIndex: 4 }}>
+              <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, color: "var(--head)", fontWeight: 700 }}>🔊 {line.zh}</div>{VI ? line.vi : line.en}</div> : null}
           </div>
-          <div style={{ textAlign: "center", fontSize: 12, color: "#a0507f", marginTop: 6 }}>{VI ? "Chạm vào bạn ấy để nghe nói chuyện 🔊" : "Tap your pet to hear it talk 🔊"}</div>
+          <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{VI ? "Chạm vào bạn ấy để nghe nói chuyện 🔊" : "Tap your pet to hear it talk 🔊"}</div>
         </div>
         <div style={{ flex: "1 1 240px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ ...box }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
               {renaming
-                ? <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><input className="rename-in" value={rn} maxLength={12} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setRn(e.target.value)} style={{ width: 130, padding: "6px 10px", borderRadius: 12, border: "1.5px solid rgba(232,85,154,0.35)", fontSize: 16, fontFamily: "inherit" }} /><button className="rename-ok" disabled={!petName(rn)} onClick={() => { const v = petName(rn); if (v) { S.name = v; save(); } setRenaming(false); }} style={{ ...btn(true), padding: "6px 12px", fontSize: 13 }}>OK</button></span>
-                : <span className="pet-name" lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 22, fontWeight: 800, color: "#8f2160" }}>{s.name}</span>}
+                ? <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><input className="rename-in" value={rn} maxLength={12} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setRn(e.target.value)} style={{ width: 130, padding: "6px 10px", borderRadius: 12, border: "1.5px solid rgba(var(--pr),0.35)", fontSize: 16, fontFamily: "inherit" }} /><button className="rename-ok" disabled={!petName(rn)} onClick={() => { const v = petName(rn); if (v) { S.name = v; save(); } setRenaming(false); }} style={{ ...btn(true), padding: "6px 12px", fontSize: 13 }}>OK</button></span>
+                : <span className="pet-name" lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 22, fontWeight: 800, color: "var(--head)" }}>{s.name}</span>}
               {renaming ? null : <button className="rename" aria-label={VI ? "Đổi tên" : "Rename"} title={VI ? "Đổi tên" : "Rename"} onClick={() => { setRn(s.name); setRenaming(true); }} style={{ border: "none", background: "transparent", cursor: "pointer", fontSize: 15, padding: 2 }}>✏️</button>}
-              <span style={{ fontSize: 12, fontWeight: 800, color: "#fff", background: "linear-gradient(135deg,#ff8cc0,#c58bff)", borderRadius: 9999, padding: "3px 10px" }}>{STAGES[st].zh} · {VI ? STAGES[st].vi : STAGES[st].en}</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: "#fff", background: "linear-gradient(135deg,var(--g1),var(--g2))", borderRadius: 9999, padding: "3px 10px" }}>{STAGES[st].zh} · {VI ? STAGES[st].vi : STAGES[st].en}</span>
             </div>
-            <div style={{ fontSize: 13, color: "#6b3a63", marginTop: 8 }}>XP {s.xp}{st < 4 ? ` / ${next.xp}` : ""}</div>
+            <div style={{ fontSize: 13, color: "var(--ink-c)", marginTop: 8 }}>XP {s.xp}{st < 4 ? ` / ${next.xp}` : ""}</div>
             <Bar v={s.xp} max={st < 4 ? next.xp : s.xp} />
             {st < 4 ? (
-              <div style={{ fontSize: 12, color: "#8a5a82", marginTop: 6, lineHeight: "18px" }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6, lineHeight: "18px" }}>
                 {VI ? "Để lớn lên: " : "To grow: "}{`XP ${Math.min(s.xp, next.xp)}/${next.xp}${s.xp >= next.xp ? " ✓" : ""}`}
               </div>
-            ) : <div style={{ fontSize: 13, color: "#167a59", marginTop: 6 }}>🎓 {VI ? "Đã tốt nghiệp! Giỏi quá!" : "Graduated! Amazing!"}</div>}
-            <div style={{ fontSize: 12, color: "#8a5a82", marginTop: 4 }}>{VI ? "XP học hôm nay" : "Study XP today"}: {s.day === today() ? s.dayXp : 0}/{DAILY_CAP}{ciCur(s) >= 7 ? (VI ? " · thưởng chuỗi +10%" : " · streak bonus +10%") : ""}</div>
+            ) : <div style={{ fontSize: 13, color: "var(--ok)", marginTop: 6 }}>🎓 {VI ? "Đã tốt nghiệp! Giỏi quá!" : "Graduated! Amazing!"}</div>}
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{VI ? "XP học hôm nay" : "Study XP today"}: {s.day === today() ? s.dayXp : 0}/{DAILY_CAP}{ciCur(s) >= 7 ? (VI ? " · thưởng chuỗi +10%" : " · streak bonus +10%") : ""}</div>
           </div>
           <div style={{ ...box, display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, textAlign: "center" }}>
-            <div><div style={{ fontSize: 22 }}>⭐</div><b className="cur-stars" style={{ color: "#8f2160" }}>{s.stars}</b></div>
-            <div><div style={{ fontSize: 22 }}>💗</div><b className="cur-hearts" style={{ color: "#8f2160" }}>{s.hearts}</b></div>
-            <div><div style={{ fontSize: 22 }}>🔥</div><b className="cur-streak" style={{ color: "#8f2160" }}>{ciCur(s)}</b> <span style={{ fontSize: 11, color: "#a0507f" }}>{VI ? "ngày" : "days"}</span></div>
+            <div><div style={{ fontSize: 22 }}>⭐</div><b className="cur-stars" style={{ color: "var(--head)" }}>{s.stars}</b></div>
+            <div><div style={{ fontSize: 22 }}>💗</div><b className="cur-hearts" style={{ color: "var(--head)" }}>{s.hearts}</b></div>
+            <div><div style={{ fontSize: 22 }}>🔥</div><b className="cur-streak" style={{ color: "var(--head)" }}>{ciCur(s)}</b> <span style={{ fontSize: 11, color: "var(--muted)" }}>{VI ? "ngày" : "days"}</span></div>
           </div>
           <div className="care-bars" style={{ ...box, display: "flex", flexDirection: "column", gap: 8 }}>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#6b3a63", marginBottom: 3 }}><span>🍙 {L3("饱食", "Độ no", "Satiety")}</span><b>{Math.round(s.hunger)}%</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>🍙 {L3("饱食", "Độ no", "Satiety")}</span><b>{Math.round(s.hunger)}%</b></div>
               <Bar v={s.hunger} max={100} color={s.hunger < 30 ? "linear-gradient(90deg,#ff8b7b,#ffb38a)" : "linear-gradient(90deg,#ffb86c,#ff8cc0)"} />
             </div>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#6b3a63", marginBottom: 3 }}><span>🫧 {L3("清洁", "Sạch sẽ", "Cleanliness")}</span><b>{Math.round(s.clean)}%{s.dirty ? (VI ? " · Bẩn" : " · Muddy") : s.poop > 0 ? ` · 💩×${s.poop}` : ""}</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>🫧 {L3("清洁", "Sạch sẽ", "Cleanliness")}</span><b>{Math.round(s.clean)}%{s.dirty ? (VI ? " · Bẩn" : " · Muddy") : s.poop > 0 ? ` · 💩×${s.poop}` : ""}</b></div>
               <Bar v={s.clean} max={100} color={s.clean < 50 || s.dirty ? "linear-gradient(90deg,#d8a878,#ffd36e)" : "linear-gradient(90deg,#7ad8c8,#8fb8ff)"} />
             </div>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#6b3a63", marginBottom: 3 }}><span>💗 {L3("心情", "Vui vẻ", "Mood")}</span><b>{happyNow}%</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>💗 {L3("心情", "Vui vẻ", "Mood")}</span><b>{happyNow}%</b></div>
               <Bar v={happyNow} max={100} color="linear-gradient(90deg,#ffd36e,#ff9cc6)" />
             </div>
-            {st === 0 ? <div style={{ fontSize: 12, color: "#8a5a82" }}>{VI ? "🥚 Trứng đang ấp nên chưa cần ăn hay tắm đâu nhé!" : "🥚 Still an egg — no food or bath needed yet!"}</div>
-              : mult < 1 ? <div style={{ fontSize: 12, color: "#b0508a", lineHeight: "17px" }}>{VI ? `${s.name} hơi đói hoặc hơi bẩn nên XP học tạm chậm nhẹ (×0.85) — cho ăn / dọn dẹp là bình thường ngay, không bao giờ ốm hay tụt cấp 💗` : `${s.name} is a little hungry or messy, so study XP is gently slowed (×0.85) — a snack or tidy-up fixes it right away; pets never get sick or lose a stage 💗`}</div>
-              : mood === "miss" ? <div style={{ fontSize: 12, color: "#b0508a" }}>{VI ? `${s.name} nhớ cậu lắm… Học một chút hoặc cho ăn để bạn ấy vui lại nhé! (Không bị trừ gì đâu 💗)` : `${s.name} misses you… Study a little or have a snack together! (Nothing is ever lost 💗)`}</div> : null}
+            {st === 0 ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? "🥚 Trứng đang ấp nên chưa cần ăn hay tắm đâu nhé!" : "🥚 Still an egg — no food or bath needed yet!"}</div>
+              : mult < 1 ? <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: "17px" }}>{VI ? `${s.name} hơi đói hoặc hơi bẩn nên XP học tạm chậm nhẹ (×0.85) — cho ăn / dọn dẹp là bình thường ngay, không bao giờ ốm hay tụt cấp 💗` : `${s.name} is a little hungry or messy, so study XP is gently slowed (×0.85) — a snack or tidy-up fixes it right away; pets never get sick or lose a stage 💗`}</div>
+              : mood === "miss" ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? `${s.name} nhớ cậu lắm… Học một chút hoặc cho ăn để bạn ấy vui lại nhé! (Không bị trừ gì đâu 💗)` : `${s.name} misses you… Study a little or have a snack together! (Nothing is ever lost 💗)`}</div> : null}
           </div>
         </div>
       </div>
-      <div className="care-tray" style={{ ...box, background: "linear-gradient(160deg,#fff9fc,#f7f1ff)", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="care-tray" style={{ ...box, background: "linear-gradient(160deg,var(--sf-c),var(--sf2))", display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-          <span style={{ fontWeight: 800, color: "#8f2160" }}>🍱 {L3("照顾宠物", "Chăm sóc bạn nhỏ", "Pet care")}</span>
-          {st > 0 && s.hunger >= 100 ? <span style={{ fontSize: 12, fontWeight: 700, color: "#167a59", background: "#eafaf3", padding: "3px 10px", borderRadius: 9999 }}>{VI ? "✓ Đã no 100%" : "✓ Full 100%"}</span> : null}
+          <span style={{ fontWeight: 800, color: "var(--head)" }}>🍱 {L3("照顾宠物", "Chăm sóc bạn nhỏ", "Pet care")}</span>
+          {st > 0 && s.hunger >= 100 ? <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ok)", background: "var(--okbg)", padding: "3px 10px", borderRadius: 9999 }}>{VI ? "✓ Đã no 100%" : "✓ Full 100%"}</span> : null}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
           {FOODS.map((f) => {
@@ -714,7 +714,7 @@ function PetTabInner() {
                 <span>{f.icon}</span>
                 <span>{VI ? f.vi : f.en}</span>
                 <span style={{ fontSize: 11.5, opacity: 0.9 }}>+{f.fill}%</span>
-                <span style={{ fontSize: 11.5, background: dis ? "rgba(143,33,96,0.12)" : "rgba(255,255,255,0.28)", borderRadius: 9999, padding: "1px 6px" }}>×{cnt}</span>
+                <span style={{ fontSize: 11.5, background: dis ? "rgba(var(--dp),0.12)" : "rgba(var(--sf),0.28)", borderRadius: 9999, padding: "1px 6px" }}>×{cnt}</span>
               </button>
             );
           })}
@@ -725,19 +725,19 @@ function PetTabInner() {
             🛁 {VI ? "Tắm rửa" : "Bath"}
           </button>
         </div>
-        <div style={{ fontSize: 12, color: "#7a4f78" }}>{VI ? "Học từ mới, nghe bài khoá, làm bài tập hoặc điểm danh mỗi ngày đều tặng thêm đồ ăn vào túi! Đạt 100% no sẽ không cho ăn thêm để tránh lãng phí." : "Studying flashcards, listening, quizzes and daily check-in all add snacks to your bag! Feeding stops at 100% satiety."}</div>
+        <div style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? "Học từ mới, nghe bài khoá, làm bài tập hoặc điểm danh mỗi ngày đều tặng thêm đồ ăn vào túi! Đạt 100% no sẽ không cho ăn thêm để tránh lãng phí." : "Studying flashcards, listening, quizzes and daily check-in all add snacks to your bag! Feeding stops at 100% satiety."}</div>
       </div>
       {s.gradDone ? <GradCard s={s} onNext={() => { setAdopting(true); setTimeout(() => { const e = document.getElementById("pet-top"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" }); }, 30); }} /> : null}
       <CheckIn s={s} />
       <WrongBook s={s} />
       <PetQuiz s={s} />
       <div style={{ ...box }}>
-        <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 8 }}>🛍️ {L3("商店", "Cửa hàng", "Shop")}</div>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🛍️ {L3("商店", "Cửa hàng", "Shop")}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           {([["acc", "饰品", "Phụ kiện", "Accessories"], ["outfit", "衣服", "Trang phục", "Outfits"], ["food", "美食", "Đồ ăn", "Food"], ["room", "房间", "Phòng", "Rooms"], ["furn", "家具", "Nội thất", "Furniture"], ["hold", "限定", "Quà dịp lễ", "Festival gifts"]] as [Item["cat"], string, string, string][]).map(([c, zh, v, e]) => <button key={c} onClick={() => setCat(c)} style={btn(cat === c)}>{zh} · {VI ? v : e}</button>)}
         </div>
         <div className="shop">
-          {cat === "hold" ? <div style={{ gridColumn: "1 / -1", fontSize: 12.5, color: "#7a4f78" }}>{VI ? "🎊 Quà giới hạn chỉ có trong dịp lễ (Tết, Trung Thu, 8/3, 20/10…): học như bình thường là nhận được, không cần làm thêm gì." : "🎊 Limited gifts appear only during festivals (Tết, Mid-Autumn, 8/3, 20/10…): just study as usual to receive them, nothing extra needed."}</div> : null}
+          {cat === "hold" ? <div style={{ gridColumn: "1 / -1", fontSize: 12.5, color: "var(--muted)" }}>{VI ? "🎊 Quà giới hạn chỉ có trong dịp lễ (Tết, Trung Thu, 8/3, 20/10…): học như bình thường là nhận được, không cần làm thêm gì." : "🎊 Limited gifts appear only during festivals (Tết, Mid-Autumn, 8/3, 20/10…): just study as usual to receive them, nothing extra needed."}</div> : null}
           {SHOP.filter((i) => (cat === "hold" ? !!i.ev : i.cat === cat && !i.ev) && (!i.ev || s.owned.includes(i.id)) && (!i.pet || i.pet === s.pet)).map((it) => {
             const own = it.cat !== "food" && s.owned.includes(it.id);
             const on = own && (it.cat === "furn" ? (s.equip.furn || []).includes(it.id) : (s.equip as Record<string, unknown>)[it.cat] === it.id);
@@ -745,11 +745,11 @@ function PetTabInner() {
             const fullBlock = it.cat === "food" && (st === 0 || s.hunger >= 100);
             const canBuy = afford && !fullBlock;
             return (
-              <div key={it.id} style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: on ? "linear-gradient(160deg,#ffe1ee,#f3e6ff)" : "#fff7fb", border: on ? "2px solid #e8559a" : "1.5px solid rgba(232,85,154,0.18)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div key={it.id} style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)", border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.18)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                 <div>
                   <div style={{ fontSize: 22, lineHeight: "26px", height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={26} /></div>
-                  <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13.5, fontWeight: 800, color: "#8f2160", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
-                  <div style={{ fontSize: 11, color: "#8a5a82", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}{it.pet ? (VI ? " · riêng" : " · exclusive") : ""}{it.ev ? (VI ? " · giới hạn" : " · limited") : ""}{it.fill ? ` · +${it.fill}%🍙` : ""}{it.happy ? ` · +${it.happy}♡` : ""}</div>
+                  <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13.5, fontWeight: 800, color: "var(--head)", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
+                  <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}{it.pet ? (VI ? " · riêng" : " · exclusive") : ""}{it.ev ? (VI ? " · giới hạn" : " · limited") : ""}{it.fill ? ` · +${it.fill}%🍙` : ""}{it.happy ? ` · +${it.happy}♡` : ""}</div>
                 </div>
                 <div>
                   {own ? <button onClick={() => wear(it)} style={{ ...btn(on), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{on ? (VI ? "Đang dùng ✓" : "On ✓") : VI ? "Dùng" : "Use"}</button>
@@ -763,13 +763,13 @@ function PetTabInner() {
       <Collection s={s} />
       <ClassCard vi={VI} data={cardData(s)} onChange={(n, c) => { S.cardName = n; S.cardClass = c; save(); }} pet={s.pet ? <PetSvg kind={s.pet} stage={st} equip={s.equip} size={420} room anim={false} /> : null} />
       <div style={{ ...box }}>
-        <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 8 }}>🏅 {L3("徽章", "Huy hiệu", "Badges")}</div>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🏅 {L3("徽章", "Huy hiệu", "Badges")}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px,1fr))", gap: 8 }}>
-          {BADGES.map((b) => { const ok = s.earned.includes(b.id) || b.ok(s); return <div key={b.id} title={VI ? b.vi : b.en} style={{ textAlign: "center", borderRadius: 16, padding: "8px 4px", background: ok ? "linear-gradient(160deg,#fff3c4,#ffe1ee)" : "#f7f2f6", opacity: ok ? 1 : 0.55, filter: ok ? "none" : "grayscale(1)" }}><div style={{ fontSize: 26 }}>{b.icon}</div><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13, fontWeight: 800, color: "#8f2160" }}>{b.zh}</div><div style={{ fontSize: 10.5, color: "#8a5a82", lineHeight: "14px" }}>{VI ? b.vi : b.en}</div></div>; })}
+          {BADGES.map((b) => { const ok = s.earned.includes(b.id) || b.ok(s); return <div key={b.id} title={VI ? b.vi : b.en} style={{ textAlign: "center", borderRadius: 16, padding: "8px 4px", background: ok ? "linear-gradient(160deg,var(--warm),var(--soft1))" : "var(--sf2)", opacity: ok ? 1 : 0.55, filter: ok ? "none" : "grayscale(1)" }}><div style={{ fontSize: 26 }}>{b.icon}</div><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13, fontWeight: 800, color: "var(--head)" }}>{b.zh}</div><div style={{ fontSize: 10.5, color: "var(--muted)", lineHeight: "14px" }}>{VI ? b.vi : b.en}</div></div>; })}
         </div>
       </div>
-      <div style={{ ...box, fontSize: 13, lineHeight: "20px", color: "#5a3a5f" }}>
-        <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 6 }}>⭐ {L3("怎么获得奖励", "Cách nhận thưởng", "How to earn")}</div>
+      <div style={{ ...box, fontSize: 13, lineHeight: "20px", color: "var(--ink-c)" }}>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>⭐ {L3("怎么获得奖励", "Cách nhận thưởng", "How to earn")}</div>
         {VI ? <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li>Đánh dấu xong một nhiệm vụ trong «Kế hoạch học tập»: +10 XP, +1⭐</li>
           <li>Xem hết một lượt thẻ từ của một bài: +8 XP, +1⭐ (mỗi bài 1 lần/ngày)</li>
@@ -796,7 +796,7 @@ function PetTabInner() {
         <div style={{ marginTop: 6 }}>{VI ? "Lớn lên" : "Growth"}: {STAGES.slice(1).map((g) => `${g.zh} ${g.xp} XP`).join(" → ")}</div>
       </div>
       <div style={{ ...box }}>
-        <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 6 }}>💾 {L3("转移进度", "Chuyển tiến độ sang máy khác", "Move progress to another device")}</div>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>💾 {L3("转移进度", "Chuyển tiến độ sang máy khác", "Move progress to another device")}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button style={btn(true)} onClick={() => { const c = exportCode(); setCode(c); try { navigator.clipboard && navigator.clipboard.writeText(c); } catch (e) { /* ignore */ } setMsg(VI ? "Đã tạo mã (và sao chép nếu trình duyệt cho phép). Dán mã này ở máy mới." : "Code created (and copied if allowed). Paste it on the new device."); }}>{VI ? "Xuất mã" : "Export code"}</button>
           <button style={btn()} onClick={() => { const c = exportCode(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], { type: "text/plain" })); a.download = "hsk4-progress.txt"; a.click(); }}>{VI ? "Tải file" : "Download file"}</button>
@@ -807,7 +807,7 @@ function PetTabInner() {
   );
 }
 
-const SAY_BUBBLE = { position: "relative", background: "#fff", borderRadius: 18, padding: "10px 12px", border: "1.5px solid #ffc2dc", boxShadow: "0 4px 14px rgba(143,33,96,0.1)", flex: 1, minWidth: 0 } as const;
+const SAY_BUBBLE = { position: "relative", background: "var(--sf-c)", borderRadius: 18, padding: "10px 12px", border: "1.5px solid rgba(var(--bd),0.95)", boxShadow: "0 4px 14px rgba(var(--dp),0.1)", flex: 1, minWidth: 0 } as const;
 function CheckIn({ s }: { s: St }) {
   const [burst, setBurst] = useState(0);
   const t = today(); const done = s.ciLast === t; const cur = ciCur(s);
@@ -816,32 +816,32 @@ function CheckIn({ s }: { s: St }) {
   const days = Array.from({ length: 7 }, (_, i) => base + i);
   const last14 = Array.from({ length: 14 }, (_, i) => dayStr(i - 13));
   return (
-    <div className={`checkin${burst ? " ci-pop" : ""}`} key={burst} style={{ ...box, background: "linear-gradient(160deg,#fff8e6,#ffe9f3)", position: "relative", overflow: "hidden" }}>
+    <div className={`checkin${burst ? " ci-pop" : ""}`} key={burst} style={{ ...box, background: "linear-gradient(160deg,var(--sf2),var(--sf2))", position: "relative", overflow: "hidden" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div className="flame" style={{ fontSize: 40, lineHeight: "44px" }} aria-hidden>🔥</div>
         <div style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ fontWeight: 800, color: "#8f2160" }}>📅 {L3("每日打卡", "Điểm danh mỗi ngày", "Daily check-in")}</div>
-          <div style={{ fontSize: 13, color: "#6b3a63" }}>{VI ? <>Chuỗi hiện tại: <b className="ci-streak">{cur}</b> ngày · kỷ lục {s.ciMax}</> : <>Current streak: <b className="ci-streak">{cur}</b> days · best {s.ciMax}</>}</div>
+          <div style={{ fontWeight: 800, color: "var(--head)" }}>📅 {L3("每日打卡", "Điểm danh mỗi ngày", "Daily check-in")}</div>
+          <div style={{ fontSize: 13, color: "var(--ink-c)" }}>{VI ? <>Chuỗi hiện tại: <b className="ci-streak">{cur}</b> ngày · kỷ lục {s.ciMax}</> : <>Current streak: <b className="ci-streak">{cur}</b> days · best {s.ciMax}</>}</div>
         </div>
         {done
-          ? <div style={{ ...btn(), cursor: "default", color: "#167a59", borderColor: "#9fe0c4" }}>✓ {VI ? "Đã điểm danh" : "Checked in"}</div>
+          ? <div style={{ ...btn(), cursor: "default", color: "var(--ok)", borderColor: "#9fe0c4" }}>✓ {VI ? "Đã điểm danh" : "Checked in"}</div>
           : <button className="ci-btn pulse" onClick={() => { if (checkIn()) setBurst((x: number) => x + 1); }} style={{ ...btn(true), padding: "11px 18px", fontSize: 15 }}>✋ {L3("打卡", "Điểm danh", "Check in")} +{r.xp} XP +{r.s}⭐</button>}
       </div>
       <div className="ci-track" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 5, marginTop: 12 }}>
         {days.map((d) => { const got = d <= cur && (done || d < nextDay); const isNext = !done && d === nextDay; const isTom = done && d === cur + 1; const rr = ciReward(d);
-          return <div key={d} style={{ textAlign: "center", borderRadius: 14, padding: "6px 2px", background: got ? "linear-gradient(160deg,#ffb3d1,#c58bff)" : isNext || isTom ? "#fff" : "rgba(255,255,255,0.6)", border: isNext || isTom ? "2px dashed #e8559a" : "1.5px solid rgba(232,85,154,0.15)", color: got ? "#fff" : "#8f2160" }}>
+          return <div key={d} style={{ textAlign: "center", borderRadius: 14, padding: "6px 2px", background: got ? "linear-gradient(160deg,var(--g1),var(--g2))" : isNext || isTom ? "var(--sf-c)" : "rgba(var(--sf),0.6)", border: isNext || isTom ? "2px dashed var(--pri)" : "1.5px solid rgba(var(--pr),0.15)", color: got ? "#fff" : "var(--head)" }}>
             <div style={{ fontSize: 10.5, fontWeight: 700, opacity: 0.85 }}>{VI ? `Ngày ${d}` : `Day ${d}`}</div>
             <div style={{ fontSize: 14, fontWeight: 800 }}>{got ? "✓" : `+${rr.xp}`}</div>
             <div style={{ fontSize: 10 }}>{"⭐".repeat(rr.s)}</div>
           </div>; })}
       </div>
-      <div style={{ fontSize: 12.5, color: "#7a4f78", marginTop: 8, lineHeight: "18px" }}>
+      <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 8, lineHeight: "18px" }}>
         {done ? (VI ? `🎁 Ngày mai (ngày ${cur + 1}): +${tomorrow.xp} XP +${tomorrow.s}⭐${cur + 1 === 4 || cur + 1 === 7 ? " — lên mức thưởng mới!" : ""}` : `🎁 ${cur + 1 === 4 || cur + 1 === 7 ? "Hôm nay lên mức thưởng mới! " : ""}`)
           : (done ? `🎁 Tomorrow (day ${cur + 1}): +${tomorrow.xp} XP +${tomorrow.s}⭐${cur + 1 === 4 || cur + 1 === 7 ? " — next reward tier!" : ""}` : `🎁 ${cur + 1 === 4 || cur + 1 === 7 ? "New reward tier today! " : ""}`)}
         {VI ? " Lỡ một ngày sẽ quay về ngày 1 (+10)." : " Miss a day and it restarts at day 1 (+10)."}
       </div>
       <div aria-label={VI ? "14 ngày gần nhất" : "Last 14 days"} style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
-        {last14.map((d) => { const on = s.ciDays.includes(d); return <span key={d} title={d} style={{ width: 16, height: 16, borderRadius: 6, background: on ? "#ff8cc0" : "rgba(232,85,154,0.12)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#fff", outline: d === t ? "2px solid #c58bff" : "none" }}>{on ? "✓" : ""}</span>; })}
+        {last14.map((d) => { const on = s.ciDays.includes(d); return <span key={d} title={d} style={{ width: 16, height: 16, borderRadius: 6, background: on ? "var(--g1)" : "rgba(var(--pr),0.12)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#fff", outline: d === t ? "2px solid var(--g2)" : "none" }}>{on ? "✓" : ""}</span>; })}
       </div>
       {burst ? <div className="confetti" aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 120 }}>{["💗", "⭐", "🔥", "✨", "🌸", "⭐"].map((c, i) => <span key={i} style={{ left: `${8 + i * 15}%`, animationDelay: `${i * 0.1}s`, animationIterationCount: 2 }}>{c}</span>)}</div> : null}
     </div>
@@ -859,12 +859,12 @@ const PQT: Record<string, [string, string, string]> = {
 function PetQuiz({ s }: { s: St }) {
   const t = today(); const q = s.pq && s.pq.day === t ? s.pq : null;
   const st = stageOf(s);
-  const head = <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 8 }}>🧠 {L3("宠物小测验", "Thú cưng đố vui", "Pet quiz")} <span style={{ fontWeight: 600, fontSize: 12, color: "#a0507f" }}>· {VI ? "5 câu mỗi ngày" : "5 questions a day"}</span></div>;
+  const head = <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🧠 {L3("宠物小测验", "Thú cưng đố vui", "Pet quiz")} <span style={{ fontWeight: 600, fontSize: 12, color: "var(--muted)" }}>· {VI ? "5 câu mỗi ngày" : "5 questions a day"}</span></div>;
   const avatar = s.pet ? <div style={{ width: 64, flex: "0 0 64px" }}><PetSvg kind={s.pet} stage={st} equip={s.equip} size={64} /></div> : null;
   if (!q) return (
     <div className="pquiz" style={{ ...box }}>{head}
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>{avatar}
-        <div style={SAY_BUBBLE}><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 700, color: "#8f2160" }}>我来考考你，准备好了吗？</div><div style={{ fontSize: 13, color: "#6b3a63" }}>{VI ? `${s.name} có 5 câu đố cho cậu. Mỗi câu đúng +4 XP +1⭐, đúng hết +5 XP +1💗.` : `${s.name} has 5 questions for you. +4 XP +1⭐ per correct answer, all 5 right: +5 XP +1💗.`}</div></div>
+        <div style={SAY_BUBBLE}><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 700, color: "var(--head)" }}>我来考考你，准备好了吗？</div><div style={{ fontSize: 13, color: "var(--ink-c)" }}>{VI ? `${s.name} có 5 câu đố cho cậu. Mỗi câu đúng +4 XP +1⭐, đúng hết +5 XP +1💗.` : `${s.name} has 5 questions for you. +4 XP +1⭐ per correct answer, all 5 right: +5 XP +1💗.`}</div></div>
       </div>
       <button className="pq-start" onClick={() => pqStart()} style={{ ...btn(true), marginTop: 10 }}>▶ {L3("开始", "Bắt đầu", "Start")}</button>
     </div>
@@ -875,13 +875,13 @@ function PetQuiz({ s }: { s: St }) {
     return (
       <div className="pquiz" style={{ ...box }}>{head}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>{avatar}
-          <div style={SAY_BUBBLE}><div className="pq-score" style={{ fontSize: 22, fontWeight: 800, color: "#8f2160" }}>{right}/{n} {right === n ? "🎉" : right >= 3 ? "👏" : "💪"}</div>
-            <div style={{ fontSize: 13, color: "#6b3a63" }}>{q.done ? q.got : ""}{q.done ? (VI ? " · Mai quay lại có câu đố mới nhé!" : " · Come back tomorrow for new questions!") : ""}</div></div>
+          <div style={SAY_BUBBLE}><div className="pq-score" style={{ fontSize: 22, fontWeight: 800, color: "var(--head)" }}>{right}/{n} {right === n ? "🎉" : right >= 3 ? "👏" : "💪"}</div>
+            <div style={{ fontSize: 13, color: "var(--ink-c)" }}>{q.done ? q.got : ""}{q.done ? (VI ? " · Mai quay lại có câu đố mới nhé!" : " · Come back tomorrow for new questions!") : ""}</div></div>
         </div>
         {!q.done ? <button className="pq-finish" onClick={() => pqFinish()} style={{ ...btn(true), marginTop: 10 }}>🎁 {VI ? "Nhận thưởng" : "Claim reward"}</button> : null}
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
           {q.items.map((d, k) => { const it = bankItem(d.id); if (!it) return null; const ok = d.perm[q.ans[k]] === 0; return (
-            <div key={d.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, background: ok ? "#eafaf3" : "#fff0f4", borderRadius: 12, padding: "6px 10px" }}>
+            <div key={d.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, background: ok ? "var(--okbg)" : "var(--sf2)", borderRadius: 12, padding: "6px 10px" }}>
               <span>{ok ? "✅" : "❌"}</span><span style={{ flex: 1, minWidth: 0 }}><b lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{it.stem}</b> → {it.opts[0]}</span>
               {it.au ? <SpeakBtn items={[[it.au[0], it.au[1], "pqr:" + d.id]]} k={"pqr:" + d.id} size={28} /> : null}
             </div>); })}
@@ -895,12 +895,12 @@ function PetQuiz({ s }: { s: St }) {
   const zhStem = it.ty !== "hanzi";
   return (
     <div className="pquiz" style={{ ...box }}>{head}
-      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>{q.items.map((_, k) => <span key={k} style={{ flex: 1, height: 6, borderRadius: 9999, background: k < i ? "#ff8cc0" : k === i ? "#c58bff" : "#fde8f3" }} />)}</div>
+      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>{q.items.map((_, k) => <span key={k} style={{ flex: 1, height: 6, borderRadius: 9999, background: k < i ? "var(--g1)" : k === i ? "var(--g2)" : "var(--track)" }} />)}</div>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>{avatar}
         <div className="pq-q" style={SAY_BUBBLE}>
-          <div style={{ fontSize: 12, color: "#a0507f", fontWeight: 700 }}>{i + 1}/{n} · {lab[0]} · {VI ? lab[1] : lab[2]}</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>{i + 1}/{n} · {lab[0]} · {VI ? lab[1] : lab[2]}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-            <div lang={zhStem ? "zh-Hans" : undefined} style={{ fontFamily: zhStem ? ZH_FONT : "inherit", fontSize: it.ty === "meaning" || it.ty === "pinyin" ? 26 : 17, fontWeight: 700, color: "#5a3a5f", lineHeight: 1.4 }}>{it.stem}</div>
+            <div lang={zhStem ? "zh-Hans" : undefined} style={{ fontFamily: zhStem ? ZH_FONT : "inherit", fontSize: it.ty === "meaning" || it.ty === "pinyin" ? 26 : 17, fontWeight: 700, color: "var(--ink-c)", lineHeight: 1.4 }}>{it.stem}</div>
             {it.au && it.ty === "meaning" ? <SpeakBtn items={[[it.au[0], it.au[1], "pqs:" + d.id]]} k={"pqs:" + d.id} size={30} /> : null}
           </div>
         </div>
@@ -908,17 +908,17 @@ function PetQuiz({ s }: { s: St }) {
       <div className="pq-opts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px,1fr))", gap: 8, marginTop: 10 }}>
         {d.perm.map((oi, k) => <button key={k} onClick={() => pqAnswer(k)} style={{ ...btn(), textAlign: "left", borderRadius: 16, padding: "10px 12px", fontFamily: /[\u4e00-\u9fff]/.test(it.opts[oi]) ? ZH_FONT : "inherit", fontWeight: 700 }}>{"ABCD"[k]}. {it.opts[oi]}</button>)}
       </div>
-      {i > 0 ? (() => { const pd = q.items[i - 1]; const pit = bankItem(pd.id); const ok = pd.perm[q.ans[i - 1]] === 0; return pit ? <div className="pq-fb" style={{ marginTop: 8, fontSize: 13, color: ok ? "#167a59" : "#b0306a" }}>{ok ? (VI ? "✅ Câu trước đúng rồi!" : "✅ Last one was right!") : (VI ? `❌ Câu trước: đáp án là ${pit.opts[0]}` : `❌ Last one: the answer was ${pit.opts[0]}`)}</div> : null; })() : null}
+      {i > 0 ? (() => { const pd = q.items[i - 1]; const pit = bankItem(pd.id); const ok = pd.perm[q.ans[i - 1]] === 0; return pit ? <div className="pq-fb" style={{ marginTop: 8, fontSize: 13, color: ok ? "var(--ok)" : "var(--acc)" }}>{ok ? (VI ? "✅ Câu trước đúng rồi!" : "✅ Last one was right!") : (VI ? `❌ Câu trước: đáp án là ${pit.opts[0]}` : `❌ Last one: the answer was ${pit.opts[0]}`)}</div> : null; })() : null}
     </div>
   );
 }
 
 function GradCard({ s, onNext }: { s: St; onNext: () => void }) {
   return (
-    <div className="gradcard" style={{ ...box, background: "linear-gradient(160deg,#fff3c4,#ffe1ee 60%,#efe3ff)", textAlign: "center", border: "2px solid #ffd36e" }}>
+    <div className="gradcard" style={{ ...box, background: "linear-gradient(160deg,var(--warm),var(--soft1) 60%,var(--soft2))", textAlign: "center", border: "2px solid #ffd36e" }}>
       <div style={{ fontSize: 34 }}>🎓🏅</div>
-      <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 20, fontWeight: 800, color: "#8f2160" }}>{L3("毕业成就达成！", "Đạt thành tựu tốt nghiệp!", "Graduation achievement!")}</div>
-      <div style={{ fontSize: 13, color: "#6b3a63", margin: "6px 0 10px", lineHeight: "20px" }}>{VI ? `${s.name} đã tốt nghiệp ngày ${s.gradDate}. Tất cả phụ kiện, trang phục, phòng và nội thất đã được mở khoá. Cậu có thể nhận nuôi một bạn mới — ${s.name} sẽ ở trong «Bộ sưu tập».` : `${s.name} graduated on ${s.gradDate}. Every accessory, outfit, room and furniture item is unlocked. You can adopt a new pet — ${s.name} stays in your collection.`}</div>
+      <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 20, fontWeight: 800, color: "var(--head)" }}>{L3("毕业成就达成！", "Đạt thành tựu tốt nghiệp!", "Graduation achievement!")}</div>
+      <div style={{ fontSize: 13, color: "var(--ink-c)", margin: "6px 0 10px", lineHeight: "20px" }}>{VI ? `${s.name} đã tốt nghiệp ngày ${s.gradDate}. Tất cả phụ kiện, trang phục, phòng và nội thất đã được mở khoá. Cậu có thể nhận nuôi một bạn mới — ${s.name} sẽ ở trong «Bộ sưu tập».` : `${s.name} graduated on ${s.gradDate}. Every accessory, outfit, room and furniture item is unlocked. You can adopt a new pet — ${s.name} stays in your collection.`}</div>
       <button className="adopt-next" onClick={onNext} style={{ ...btn(true), padding: "11px 20px", fontSize: 15 }}>🥚 {L3("领养下一只", "Nhận nuôi bạn mới", "Adopt another pet")}</button>
     </div>
   );
@@ -932,24 +932,24 @@ function Collection({ s }: { s: St }) {
   const vst = v ? (v.cur ? stageOf(s) : 4) : 0;
   return (
     <div className="collection" style={{ ...box }}>
-      <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 8 }}>🏆 {L3("毕业相册", "Bộ sưu tập tốt nghiệp", "Graduates gallery")} <span style={{ fontWeight: 600, fontSize: 12, color: "#a0507f" }}>· {s.grads.length + (s.gradDone ? 1 : 0)} 🎓</span></div>
+      <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🏆 {L3("毕业相册", "Bộ sưu tập tốt nghiệp", "Graduates gallery")} <span style={{ fontWeight: 600, fontSize: 12, color: "var(--muted)" }}>· {s.grads.length + (s.gradDone ? 1 : 0)} 🎓</span></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px,1fr))", gap: 8 }}>
         {list.map((g, k) => { const gs = g.cur ? stageOf(s) : 4; const kind = PETS.find((p) => p[0] === g.pet);
-          return <button key={k} aria-pressed={sel === k} onClick={() => setSel(sel === k ? -1 : k)} style={{ cursor: "pointer", borderRadius: 18, padding: 6, background: sel === k ? "linear-gradient(160deg,#ffe1ee,#f3e6ff)" : "#fff7fb", border: sel === k ? "2px solid #e8559a" : "1.5px solid rgba(232,85,154,0.18)", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          return <button key={k} aria-pressed={sel === k} onClick={() => setSel(sel === k ? -1 : k)} style={{ cursor: "pointer", borderRadius: 18, padding: 6, background: sel === k ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)", border: sel === k ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.18)", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center" }}>
             <PetSvg kind={g.pet} stage={gs} equip={g.equip} size={"100%"} anim={false} />
-            <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "#8f2160", fontSize: 13, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.name}</span>
-            <span style={{ fontSize: 10.5, color: "#a0507f" }}>{kind ? kind[1] : ""}{g.cur ? (VI ? " · hiện tại" : " · current") : " 🎓"}</span>
+            <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "var(--head)", fontSize: 13, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.name}</span>
+            <span style={{ fontSize: 10.5, color: "var(--muted)" }}>{kind ? kind[1] : ""}{g.cur ? (VI ? " · hiện tại" : " · current") : " 🎓"}</span>
           </button>; })}
       </div>
       {v ? <div className="coll-view" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
         <div style={{ width: 180, maxWidth: "50%" }}><PetSvg kind={v.pet} stage={vst} equip={v.equip} size={"100%"} room /></div>
-        <div style={{ fontSize: 13, color: "#6b3a63", lineHeight: "20px" }}>
-          <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 18, fontWeight: 800, color: "#8f2160" }}>{v.name}</div>
+        <div style={{ fontSize: 13, color: "var(--ink-c)", lineHeight: "20px" }}>
+          <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 18, fontWeight: 800, color: "var(--head)" }}>{v.name}</div>
           <div>{(PETS.find((p) => p[0] === v.pet) || [])[1]} · {VI ? (PETS.find((p) => p[0] === v.pet) || [])[2] : (PETS.find((p) => p[0] === v.pet) || [])[3]}</div>
           <div>XP {v.xp}</div>
           {v.date ? <div>🎓 {v.date}</div> : null}
         </div>
-      </div> : <div style={{ fontSize: 12, color: "#a0507f", marginTop: 6 }}>{VI ? "Chạm vào một bạn để xem." : "Tap a pet to view it."}</div>}
+      </div> : <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{VI ? "Chạm vào một bạn để xem." : "Tap a pet to view it."}</div>}
     </div>
   );
 }
@@ -966,14 +966,14 @@ function cardData(s: St): CardData {
 function EventBanner({ s, e }: { s: St; e: Ev }) {
   const x = evProgress(s, e); const greet = LINES.find((l) => l.k === e.line);
   return (
-    <div className="evbanner" data-ev={e.id} style={{ borderRadius: 22, padding: "14px 16px", background: e.bg, color: e.id === "mid" || e.id === "qixi" ? "#fff" : "#7a2350", boxShadow: "0 8px 22px rgba(143,33,96,0.15)", position: "relative", overflow: "hidden" }}>
+    <div className="evbanner" data-ev={e.id} style={{ borderRadius: 22, padding: "14px 16px", background: e.bg, color: e.id === "mid" || e.id === "qixi" ? "#fff" : "var(--head)", boxShadow: "0 8px 22px rgba(var(--dp),0.15)", position: "relative", overflow: "hidden" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1.5, opacity: 0.85 }}>{VI ? "SỰ KIỆN GIỚI HẠN" : "LIMITED EVENT"}</span><span aria-hidden className="ev-deco" style={{ marginLeft: "auto", fontSize: 24, letterSpacing: 4 }}>{e.deco}</span></div>
       <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 20, fontWeight: 800, marginTop: 2 }}>{e.zh} · {VI ? e.vi : e.en}</div>
-      {greet ? <button onClick={() => speakLine(greet)} style={{ marginTop: 6, textAlign: "left", cursor: "pointer", border: "none", borderRadius: 16, padding: "8px 12px", background: "rgba(255,255,255,0.88)", color: "#5a3a5f", fontFamily: "inherit", fontSize: 13, lineHeight: "19px", maxWidth: "100%" }}>
-        <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "#8f2160", fontSize: 15 }}>🔊 {greet.zh}</span><br />{VI ? greet.vi : greet.en}</button> : null}
+      {greet ? <button onClick={() => speakLine(greet)} style={{ marginTop: 6, textAlign: "left", cursor: "pointer", border: "none", borderRadius: 16, padding: "8px 12px", background: "rgba(var(--sf),0.88)", color: "var(--ink-c)", fontFamily: "inherit", fontSize: 13, lineHeight: "19px", maxWidth: "100%" }}>
+        <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 800, color: "var(--head)", fontSize: 15 }}>🔊 {greet.zh}</span><br />{VI ? greet.vi : greet.en}</button> : null}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
         {e.items.map((id, i) => { const it = SHOP.find((z) => z.id === id); const got = s.owned.includes(id); return (
-          <div key={id} className={got ? "ev-got" : "ev-lock"} style={{ flex: "1 1 90px", textAlign: "center", borderRadius: 16, padding: "8px 6px", background: got ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.55)", color: "#7a2350", border: got ? "2px solid #ffd36e" : "1.5px dashed rgba(122,35,80,0.35)" }}>
+          <div key={id} className={got ? "ev-got" : "ev-lock"} style={{ flex: "1 1 90px", textAlign: "center", borderRadius: 16, padding: "8px 6px", background: got ? "rgba(var(--sf),0.95)" : "rgba(var(--sf),0.55)", color: "var(--head)", border: got ? "2px solid #ffd36e" : "1.5px dashed rgba(var(--dp),0.35)" }}>
             <div style={{ fontSize: 24, filter: got ? "none" : "grayscale(0.6)" }}>{it ? it.icon : "🎁"}</div>
             <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13, fontWeight: 800 }}>{it ? it.zh : id}</div>
             <div style={{ fontSize: 11 }}>{got ? (VI ? "Đã nhận ✓" : "Received ✓") : `${Math.min(x, EV_STEPS[i])}/${EV_STEPS[i]} XP`}</div>
@@ -991,17 +991,17 @@ function WrongBook({ s }: { s: St }) {
   const [hint, setHint] = useState<Line | null>(null);
   const st = stageOf(s);
   const start = () => { const pool = ids.slice().sort((a, b) => s.wb[a].t - s.wb[b].t).slice(0, 12); const set = shuf(pool).slice(0, 5); setSess({ ids: set, perm: set.map(() => shuf([0, 1, 2, 3])), pick: set.map(() => null), i: 0 }); const l = fixedLine("rescue"); if (l) { setHint(l); speakLine(l); } };
-  const head = <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}><span style={{ fontWeight: 800, color: "#8f2160" }}>📒 {L3("错题本", "Sổ giải cứu từ sai", "Word rescue book")}</span><span className="wb-count" style={{ fontSize: 12, fontWeight: 800, color: "#6b4fa8", background: "#efe6ff", borderRadius: 9999, padding: "2px 10px" }}>{ids.length}</span><span style={{ fontSize: 11.5, color: "#a0507f" }}>{VI ? "· không bắt buộc" : "· optional"}</span></div>;
+  const head = <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}><span style={{ fontWeight: 800, color: "var(--head)" }}>📒 {L3("错题本", "Sổ giải cứu từ sai", "Word rescue book")}</span><span className="wb-count" style={{ fontSize: 12, fontWeight: 800, color: "var(--head)", background: "var(--track)", borderRadius: 9999, padding: "2px 10px" }}>{ids.length}</span><span style={{ fontSize: 11.5, color: "var(--muted)" }}>{VI ? "· không bắt buộc" : "· optional"}</span></div>;
   const avatar = s.pet ? <div style={{ width: 58, flex: "0 0 58px" }}><PetSvg kind={s.pet} stage={st} equip={s.equip} size={58} /></div> : null;
   if (!sess) {
     const l = ids.length ? (hint || fixedLine("rescue")) : fixedLine("wbempty");
     return (
       <div className="wrongbook" style={{ ...box }}>{head}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>{avatar}
-          {l ? <button onClick={() => speakLine(l)} style={{ ...SAY_BUBBLE, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 700, color: "#8f2160" }}>🔊 {l.zh}</div><div style={{ fontSize: 12.5, color: "#6b3a63" }}>{VI ? l.vi : l.en}</div></button> : null}
+          {l ? <button onClick={() => speakLine(l)} style={{ ...SAY_BUBBLE, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}><div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontWeight: 700, color: "var(--head)" }}>🔊 {l.zh}</div><div style={{ fontSize: 12.5, color: "var(--ink-c)" }}>{VI ? l.vi : l.en}</div></button> : null}
         </div>
-        <div style={{ fontSize: 12, color: "#8a5a82", margin: "8px 0", lineHeight: "18px" }}>{VI ? "Câu sai trong kiểm tra ngẫu nhiên, kiểm tra từng bài và đố vui của thú cưng tự động vào đây (không trùng lặp). Trả lời đúng 1 lần là cứu được: +1⭐ +2 XP (trong giới hạn XP học)." : "Wrong answers from the random test, lesson quizzes and the pet quiz land here automatically (no duplicates). Answer one right once to rescue it: +1⭐ +2 XP (within the study cap)."}</div>
-        {ids.length ? <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>{ids.slice(0, 10).map((id) => { const it = bankItem(id); return it ? <span key={id} lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 12, background: "#fff3f9", border: "1px solid #ffd1e6", borderRadius: 9999, padding: "2px 8px", color: "#8f2160", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.ty === "hanzi" ? it.opts[0] : it.stem}</span> : null; })}{ids.length > 10 ? <span style={{ fontSize: 12, color: "#a0507f" }}>+{ids.length - 10}</span> : null}</div> : null}
+        <div style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0", lineHeight: "18px" }}>{VI ? "Câu sai trong kiểm tra ngẫu nhiên, kiểm tra từng bài và đố vui của thú cưng tự động vào đây (không trùng lặp). Trả lời đúng 1 lần là cứu được: +1⭐ +2 XP (trong giới hạn XP học)." : "Wrong answers from the random test, lesson quizzes and the pet quiz land here automatically (no duplicates). Answer one right once to rescue it: +1⭐ +2 XP (within the study cap)."}</div>
+        {ids.length ? <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>{ids.slice(0, 10).map((id) => { const it = bankItem(id); return it ? <span key={id} lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 12, background: "var(--sf2)", border: "1px solid rgba(var(--bd),0.9)", borderRadius: 9999, padding: "2px 8px", color: "var(--head)", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.ty === "hanzi" ? it.opts[0] : it.stem}</span> : null; })}{ids.length > 10 ? <span style={{ fontSize: 12, color: "var(--muted)" }}>+{ids.length - 10}</span> : null}</div> : null}
         {ids.length ? <button className="wb-start" onClick={start} style={btn(true)}>🛟 {VI ? `Cứu ${Math.min(5, ids.length)} từ` : `Rescue ${Math.min(5, ids.length)}`}</button> : null}
       </div>
     );
@@ -1012,7 +1012,7 @@ function WrongBook({ s }: { s: St }) {
     return (
       <div className="wrongbook" style={{ ...box }}>{head}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>{avatar}
-          <div style={SAY_BUBBLE}><div className="wb-result" style={{ fontSize: 20, fontWeight: 800, color: "#8f2160" }}>🛟 {got}/{n}</div><div style={{ fontSize: 13, color: "#6b3a63" }}>{VI ? (got ? `Cứu được ${got} từ, cảm ơn cậu! Từ chưa cứu vẫn đợi ở đây, lúc nào rảnh mình làm tiếp.` : "Không sao cả, mấy từ này vẫn đợi ở đây, lúc nào rảnh mình làm tiếp nhé.") : got ? `Rescued ${got}, thank you! The rest will wait here whenever you're free.` : "No worries, these words will wait here whenever you're free."}</div></div>
+          <div style={SAY_BUBBLE}><div className="wb-result" style={{ fontSize: 20, fontWeight: 800, color: "var(--head)" }}>🛟 {got}/{n}</div><div style={{ fontSize: 13, color: "var(--ink-c)" }}>{VI ? (got ? `Cứu được ${got} từ, cảm ơn cậu! Từ chưa cứu vẫn đợi ở đây, lúc nào rảnh mình làm tiếp.` : "Không sao cả, mấy từ này vẫn đợi ở đây, lúc nào rảnh mình làm tiếp nhé.") : got ? `Rescued ${got}, thank you! The rest will wait here whenever you're free.` : "No worries, these words will wait here whenever you're free."}</div></div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
           {Object.keys(s.wb).length ? <button className="wb-again" onClick={start} style={btn(true)}>🛟 {VI ? "Thêm 5 từ" : "5 more"}</button> : null}
@@ -1028,18 +1028,18 @@ function WrongBook({ s }: { s: St }) {
   const answered = pk !== null; const ok = answered && perm[pk as number] === 0;
   return (
     <div className="wrongbook" style={{ ...box }}>{head}
-      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>{sess.ids.map((_, k) => <span key={k} style={{ flex: 1, height: 6, borderRadius: 9999, background: k < i ? "#7ad8c8" : k === i ? "#c58bff" : "#efe6ff" }} />)}</div>
+      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>{sess.ids.map((_, k) => <span key={k} style={{ flex: 1, height: 6, borderRadius: 9999, background: k < i ? "#7ad8c8" : k === i ? "var(--g2)" : "var(--track)" }} />)}</div>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>{avatar}
         <div className="wb-q" data-id={id} style={SAY_BUBBLE}>
-          <div style={{ fontSize: 12, color: "#a0507f", fontWeight: 700 }}>{i + 1}/{n} · {lab[0]} · {VI ? lab[1] : lab[2]} · {VI ? `Bài ${it.l}` : `L${it.l}`}</div>
-          <div lang={zhStem ? "zh-Hans" : undefined} style={{ fontFamily: zhStem ? ZH_FONT : "inherit", fontSize: it.ty === "meaning" || it.ty === "pinyin" ? 26 : 17, fontWeight: 700, color: "#5a3a5f", lineHeight: 1.4, marginTop: 4 }}>{it.stem}</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>{i + 1}/{n} · {lab[0]} · {VI ? lab[1] : lab[2]} · {VI ? `Bài ${it.l}` : `L${it.l}`}</div>
+          <div lang={zhStem ? "zh-Hans" : undefined} style={{ fontFamily: zhStem ? ZH_FONT : "inherit", fontSize: it.ty === "meaning" || it.ty === "pinyin" ? 26 : 17, fontWeight: 700, color: "var(--ink-c)", lineHeight: 1.4, marginTop: 4 }}>{it.stem}</div>
         </div>
       </div>
       <div className="wb-opts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px,1fr))", gap: 8, marginTop: 10 }}>
-        {perm.map((oi, k) => { const right = oi === 0; const mine = pk === k; return <button key={k} disabled={answered} onClick={() => { const p2 = sess.pick.slice(); p2[i] = k; setSess({ ...sess, pick: p2 }); const good = perm[k] === 0; wbRescue(id, good); speakSeq([[(LINES.find((l) => l.k === (good ? "rescued" : "wrong")) || LINES[0]).au, "", "wb:fb"], ...(it.au ? [[it.au[0], it.au[1], "wb:" + id] as [string, string, string]] : [])]); }} style={{ ...btn(), textAlign: "left", borderRadius: 16, padding: "10px 12px", fontFamily: /[\u4e00-\u9fff]/.test(it.opts[oi]) ? ZH_FONT : "inherit", fontWeight: 700, background: answered && right ? "#eafaf3" : answered && mine ? "#fff0f4" : "#fff", borderColor: answered && right ? "#7ad8c8" : undefined, cursor: answered ? "default" : "pointer" }}>{"ABCD"[k]}. {it.opts[oi]}{answered && right ? " ✓" : ""}</button>; })}
+        {perm.map((oi, k) => { const right = oi === 0; const mine = pk === k; return <button key={k} disabled={answered} onClick={() => { const p2 = sess.pick.slice(); p2[i] = k; setSess({ ...sess, pick: p2 }); const good = perm[k] === 0; wbRescue(id, good); speakSeq([[(LINES.find((l) => l.k === (good ? "rescued" : "wrong")) || LINES[0]).au, "", "wb:fb"], ...(it.au ? [[it.au[0], it.au[1], "wb:" + id] as [string, string, string]] : [])]); }} style={{ ...btn(), textAlign: "left", borderRadius: 16, padding: "10px 12px", fontFamily: /[\u4e00-\u9fff]/.test(it.opts[oi]) ? ZH_FONT : "inherit", fontWeight: 700, background: answered && right ? "var(--okbg)" : answered && mine ? "var(--sf2)" : "var(--sf-c)", borderColor: answered && right ? "#7ad8c8" : undefined, cursor: answered ? "default" : "pointer" }}>{"ABCD"[k]}. {it.opts[oi]}{answered && right ? " ✓" : ""}</button>; })}
       </div>
-      {answered ? <div className="wb-ex" style={{ marginTop: 10, borderRadius: 14, background: ok ? "#eafaf3" : "#fff7fb", padding: "8px 12px", fontSize: 13, color: "#5a3a5f", lineHeight: "20px", display: "flex", gap: 8, alignItems: "flex-start" }}>
-        <span style={{ flex: 1 }}><b style={{ color: ok ? "#167a59" : "#b0306a" }}>{ok ? (VI ? "🛟 Cứu được rồi! " : "🛟 Rescued! ") : (VI ? "Gần đúng rồi, lần sau nhé. " : "So close, next time! ")}</b>{shortEx(it.ex)}</span>
+      {answered ? <div className="wb-ex" style={{ marginTop: 10, borderRadius: 14, background: ok ? "var(--okbg)" : "var(--sf2)", padding: "8px 12px", fontSize: 13, color: "var(--ink-c)", lineHeight: "20px", display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <span style={{ flex: 1 }}><b style={{ color: ok ? "var(--ok)" : "var(--acc)" }}>{ok ? (VI ? "🛟 Cứu được rồi! " : "🛟 Rescued! ") : (VI ? "Gần đúng rồi, lần sau nhé. " : "So close, next time! ")}</b>{shortEx(it.ex)}</span>
         {it.au ? <SpeakBtn items={[[it.au[0], it.au[1], "wbx:" + id]]} k={"wbx:" + id} size={30} /> : null}
       </div> : null}
       {answered ? <button className="wb-next" onClick={next} style={{ ...btn(true), marginTop: 10 }}>{i + 1 < n ? (VI ? "Tiếp ›" : "Next ›") : (VI ? "Xem kết quả" : "See result")}</button> : null}
@@ -1050,11 +1050,11 @@ function WrongBook({ s }: { s: St }) {
 function ImportBox({ code, setCode, msg, setMsg }: { code: string; setCode: (s: string) => void; msg: string; setMsg: (s: string) => void }) {
   return (
     <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
-      <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={3} placeholder={VI ? "Dán mã tiến độ (HSK4PET1:…) để nhập" : "Paste a progress code (HSK4PET1:…) to import"} style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(232,85,154,0.3)", padding: 8, fontSize: 12, fontFamily: "ui-monospace, monospace" }} />
+      <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={3} placeholder={VI ? "Dán mã tiến độ (HSK4PET1:…) để nhập" : "Paste a progress code (HSK4PET1:…) to import"} style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", padding: 8, fontSize: 12, fontFamily: "ui-monospace, monospace" }} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <button style={btn()} onClick={() => { if (importCode(code)) { setMsg(VI ? "Đã nhập! Đang tải lại…" : "Imported! Reloading…"); setTimeout(() => location.reload(), 600); } else setMsg(VI ? "Mã không hợp lệ." : "Invalid code."); }}>{VI ? "Nhập mã" : "Import code"}</button>
         <label style={{ ...btn(), display: "inline-block" }}>{VI ? "Chọn file…" : "Choose file…"}<input type="file" accept=".txt,text/plain" style={{ display: "none" }} onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) f.text().then((t) => setCode(t.trim())); }} /></label>
-        {msg ? <span style={{ fontSize: 12, color: "#8f2160" }}>{msg}</span> : null}
+        {msg ? <span style={{ fontSize: 12, color: "var(--head)" }}>{msg}</span> : null}
       </div>
     </div>
   );
@@ -1077,20 +1077,20 @@ export function PetWidget() {
     <>
       <div className="toasts" aria-live="polite" style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 96, zIndex: 80, display: "flex", flexDirection: "column", gap: 8, alignItems: "center", pointerEvents: "none", width: "min(92vw, 420px)" }}>
         {ts.slice(-3).map((t) => t.kind === "level"
-          ? <div key={t.id} className="levelup" style={{ pointerEvents: "none", background: "linear-gradient(135deg,#fff,#ffe1ee)", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(143,33,96,0.3)", textAlign: "center", border: "2px solid #ff8cc0", width: "100%" }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "#c0447f", letterSpacing: 2 }}>✨ LEVEL UP ✨</div>
+          ? <div key={t.id} className="levelup" style={{ pointerEvents: "none", background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(var(--dp),0.3)", textAlign: "center", border: "2px solid var(--pri)", width: "100%" }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--acc)", letterSpacing: 2 }}>✨ LEVEL UP ✨</div>
             {t.snap ? <div style={{ width: 110, margin: "4px auto" }}><PetSvg kind={t.snap.pet} stage={t.snap.stage} equip={t.snap.equip} size={110} /></div> : null}
-            <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "#8f2160" }}>{t.text}</div>
-            {t.sub ? <div style={{ fontSize: 13, color: "#7a4f78", marginTop: 2 }}>{t.sub}</div> : null}
+            <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)" }}>{t.text}</div>
+            {t.sub ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{t.sub}</div> : null}
             <div className="confetti" aria-hidden>{["💗", "⭐", "🌸", "✨", "💗", "⭐"].map((c, i) => <span key={i} style={{ left: `${10 + i * 15}%`, animationDelay: `${i * 0.12}s` }}>{c}</span>)}</div>
           </div>
-          : <div key={t.id} className="toast" style={{ background: t.kind === "gift" ? "linear-gradient(135deg,#fff3c4,#ffe1ee)" : "#fff", borderRadius: 9999, padding: "9px 16px", boxShadow: "0 8px 24px rgba(143,33,96,0.22)", fontSize: 14, fontWeight: 800, color: "#8f2160", border: "1.5px solid #ffc2dc", display: "inline-flex", alignItems: "center", gap: 6 }}>{t.iconId && CUSTOM_ICONS.has(t.iconId) ? <ItemIcon id={t.iconId} fallback="" size={20} /> : null}{t.text}</div>)}
+          : <div key={t.id} className="toast" style={{ background: t.kind === "gift" ? "linear-gradient(135deg,var(--warm),var(--soft1))" : "var(--sf-c)", borderRadius: 9999, padding: "9px 16px", boxShadow: "0 8px 24px rgba(var(--dp),0.22)", fontSize: 14, fontWeight: 800, color: "var(--head)", border: "1.5px solid rgba(var(--bd),0.95)", display: "inline-flex", alignItems: "center", gap: 6 }}>{t.iconId && CUSTOM_ICONS.has(t.iconId) ? <ItemIcon id={t.iconId} fallback="" size={20} /> : null}{t.text}</div>)}
       </div>
-      <button className="pet-widget" aria-label={VI ? "Thú cưng của tôi" : "My pet"} onClick={() => { setWTap((x) => x + 1); go(); }} style={{ position: "fixed", right: 12, bottom: 12, zIndex: 70, cursor: "pointer", border: "2px solid #ffc2dc", background: "rgba(255,255,255,0.95)", borderRadius: 24, padding: "6px 10px 8px", boxShadow: "0 8px 22px rgba(143,33,96,0.2)", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, width: 84, overflow: "hidden" }}>
+      <button className="pet-widget" aria-label={VI ? "Thú cưng của tôi" : "My pet"} onClick={() => { setWTap((x) => x + 1); go(); }} style={{ position: "fixed", right: 12, bottom: 12, zIndex: 70, cursor: "pointer", border: "2px solid rgba(var(--bd),0.95)", background: "rgba(var(--sf),0.95)", borderRadius: 24, padding: "6px 10px 8px", boxShadow: "0 8px 22px rgba(var(--dp),0.2)", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, width: 84, overflow: "hidden" }}>
         {ev ? <span className="widget-ev" aria-hidden style={{ position: "absolute", top: -10, left: -8, fontSize: 22 }}>{ev.icon}</span> : null}
-        {careNeed ? <span className="widget-care" aria-label={VI ? "Cần chăm sóc" : "Needs care"} style={{ position: "absolute", top: 4, right: 6, minWidth: 20, height: 20, padding: "0 4px", borderRadius: 9999, background: "#ff5fa2", color: "#fff", fontSize: 11, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(232,85,154,0.45)", zIndex: 2 }}>{careNeed.poop ? "💩" : careNeed.dirty ? "🫧" : "🍙"}</span> : null}
+        {careNeed ? <span className="widget-care" aria-label={VI ? "Cần chăm sóc" : "Needs care"} style={{ position: "absolute", top: 4, right: 6, minWidth: 20, height: 20, padding: "0 4px", borderRadius: 9999, background: "#ff5fa2", color: "#fff", fontSize: 11, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(var(--pr),0.45)", zIndex: 2 }}>{careNeed.poop ? "💩" : careNeed.dirty ? "🫧" : "🍙"}</span> : null}
         {s.pet ? <PetSvg kind={s.pet} stage={st} mood={moodOf(s)} equip={s.equip} size={58} lite tap={wTap} dirty={st > 0 && s.dirty} /> : <span style={{ fontSize: 34, lineHeight: "50px" }}>🥚</span>}
-        <span style={{ fontSize: 10.5, fontWeight: 800, color: "#8f2160", maxWidth: 70, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.pet ? s.name : VI ? "Nhận nuôi!" : "Adopt!"}</span>
+        <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--head)", maxWidth: 70, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.pet ? s.name : VI ? "Nhận nuôi!" : "Adopt!"}</span>
         {s.pet ? <span style={{ width: 64 }}><Bar v={st >= 4 ? 1 : s.xp} max={st >= 4 ? 1 : next.xp} /></span> : null}
       </button>
     </>

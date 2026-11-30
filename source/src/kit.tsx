@@ -9,19 +9,18 @@ const ts = (s: number, l: number): TS => ({ fontSize: `${s}px`, lineHeight: `${l
 const FONT = `ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Varela Round", "Segoe UI", system-ui, -apple-system, Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif`;
 export const ZH_FONT = `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Heiti SC", sans-serif`;
 function mk(_dark: boolean) {
-  const ink = "74,42,82";
-  const a = (p: number) => `rgba(${ink},${p})`;
+  const a = (p: number) => `rgba(var(--ink),${p})`;
   return {
     kind: "light",
-    bg: { base: "#fff7fb", subtle: "#fdeef6", elevated: "#ffffff" },
-    text: { primary: "#43284d", secondary: "rgba(74,42,82,0.72)", tertiary: "rgba(74,42,82,0.52)", onColor: "#ffffff", onPrimary: "#ffffff", accent: "#d63f8c", success: "#1f9d74", warning: "#b8660a", danger: "#d1305a", accentDeep: "#8f2160", successDeep: "#0f6b4d", warningDeep: "#7a4300", dangerDeep: "#8a1838" },
-    fill: { primary: "#e8559a", primaryHover: "#d63f8c", secondary: "rgba(232,85,154,0.10)", secondaryHover: "rgba(232,85,154,0.18)", hover: "rgba(232,85,154,0.06)", pressed: "rgba(232,85,154,0.14)", accent: "#e8559a", controlChecked: "#e8559a", accentSubtle: "rgba(232,85,154,0.10)", successSubtle: "rgba(64,190,150,0.14)", warningSubtle: "rgba(255,170,90,0.18)", dangerSubtle: "rgba(232,70,110,0.12)" },
-    border: { subtle: a(0.07), weak: a(0.1), default: "rgba(214,120,170,0.28)", strong: "rgba(214,90,160,0.5)", focus: "rgba(214,63,140,0.6)" },
+    bg: { base: "var(--page)", subtle: "var(--sf2)", elevated: "var(--sf-c)" },
+    text: { primary: "var(--ink-c)", secondary: "rgba(var(--ink),0.74)", tertiary: "rgba(var(--ink),0.56)", onColor: "#ffffff", onPrimary: "#ffffff", accent: "var(--pri2)", success: "var(--t-success)", warning: "var(--t-warning)", danger: "var(--t-danger)", accentDeep: "var(--head)", successDeep: "var(--t-successD)", warningDeep: "var(--t-warningD)", dangerDeep: "var(--t-dangerD)" },
+    fill: { primary: "var(--pri)", primaryHover: "var(--pri2)", secondary: "rgba(var(--pr),0.10)", secondaryHover: "rgba(var(--pr),0.18)", hover: "rgba(var(--pr),0.06)", pressed: "rgba(var(--pr),0.14)", accent: "var(--pri)", controlChecked: "var(--pri)", accentSubtle: "rgba(var(--pr),0.12)", successSubtle: "rgba(64,190,150,0.16)", warningSubtle: "rgba(255,170,90,0.2)", dangerSubtle: "rgba(232,70,110,0.14)" },
+    border: { subtle: a(0.08), weak: a(0.12), default: "rgba(var(--sh),0.28)", strong: "rgba(var(--sh),0.5)", focus: "rgba(var(--pr),0.6)" },
     font: { family: FONT, mono: "ui-monospace, SFMono-Regular, Menlo, monospace", heading1: ts(28, 36), heading2: ts(21, 28), heading3: ts(17, 24), body1: ts(16, 25), subtext: ts(15, 23), table: ts(14, 20), metric: ts(28, 34), body2: ts(15, 22), label: ts(13, 18), caption: ts(12, 16), code: ts(13, 20) },
     weight: { regular: 400, medium: 500, semibold: 700 },
     radius: { sm: 8, md: 12, lg: 18, xl: 24, full: 9999 },
     motion: { hover: "160ms", easing: "ease" },
-    dataviz: { categorical: ["#e8559a", "#a78bfa", "#ffa877"], other: "#c4b5c9", negative: "#e5484d", singleSeriesRest: "#f8c6dd", areaAlpha: "29", bandAlpha: "40", blueTint: "#e8559a29", blue5: "#8f2160", sequential: ["#fde3ef", "#f8b8d6", "#f087ba", "#e8559a", "#b8306f"], diverging: ["#e5484d", "#eee", "#a78bfa"] },
+    dataviz: { categorical: ["var(--pri)", "#a78bfa", "#ffa877"], other: "#c4b5c9", negative: "#e5484d", singleSeriesRest: "#f8c6dd", areaAlpha: "29", bandAlpha: "40", blueTint: "#e8559a29", blue5: "#8f2160", sequential: ["#fde3ef", "#f8b8d6", "#f087ba", "#e8559a", "#b8306f"], diverging: ["#e5484d", "#eee", "#a78bfa"] },
     chart: ["#e8559a", "#a78bfa", "#ffa877", "#c4b5c9"],
   };
 }
@@ -78,12 +77,14 @@ export function Page({ title, summary, width, lang, children }: { title: string;
   const max = width === "full" ? 1600 : width === "wide" ? 1280 : 700;
   return (
     <main lang={lang} style={{ maxWidth: max, margin: "0 auto", padding: "14px 14px 64px", fontFamily: t.font.family, color: t.text.primary }}>
-      <header className="hero" style={{ position: "relative", marginBottom: 22, padding: "22px 20px", borderRadius: 28, background: "linear-gradient(135deg, #ffe1ee 0%, #f3e6ff 55%, #ffe9dc 100%)", boxShadow: "0 10px 30px rgba(232,85,154,0.16), inset 0 0 0 2px rgba(255,255,255,0.7)", overflow: "hidden" }}>
-        <span aria-hidden className="hero-deco" style={{ position: "absolute", right: 14, top: 10, fontSize: 18, color: "#f48fbf", letterSpacing: 6 }}>♡ ✿ ♡</span>
-        <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+      <header className="hero" style={{ position: "relative", marginBottom: 20, padding: "22px 20px 20px", borderRadius: 30, background: "var(--hero)", boxShadow: "0 12px 32px rgba(var(--sh),0.18), inset 0 0 0 2px rgba(var(--hl),0.35)", overflow: "hidden" }}>
+        <span aria-hidden style={{ position: "absolute", right: -40, top: -50, width: 170, height: 170, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--hl),var(--glow)), rgba(var(--hl),0) 70%)", pointerEvents: "none" }} />
+        <span aria-hidden style={{ position: "absolute", left: -30, bottom: -60, width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--pr),0.16), rgba(var(--pr),0) 70%)", pointerEvents: "none" }} />
+        <span aria-hidden className="hero-deco" style={{ position: "absolute", right: 16, top: 12, fontSize: 17, color: "var(--acc)", opacity: 0.75, letterSpacing: 6 }}>♡ ✿ ♡</span>
+        <div style={{ position: "relative", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <Mascot />
           <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: t.font.heading1.fontSize, lineHeight: t.font.heading1.lineHeight, fontWeight: 800, color: "#8f2160", letterSpacing: "0.3px" }}><Sparkle color="#ffb84d" size={18} /> {title}</h1>
+            <h1 style={{ margin: 0, fontSize: t.font.heading1.fontSize, lineHeight: t.font.heading1.lineHeight, fontWeight: 800, color: "var(--head)", letterSpacing: "0.3px" }}><Sparkle color="#ffb84d" size={18} /> {title}</h1>
             {summary ? <p style={{ margin: "10px 0 0", fontSize: t.font.subtext.fontSize, lineHeight: t.font.subtext.lineHeight, color: t.text.secondary }}>{summary}</p> : null}
           </div>
         </div>
@@ -99,10 +100,10 @@ export function Section({ heading, caption, id, children }: { heading?: string; 
   const hs = d === 0 ? t.font.heading2 : t.font.heading3;
   const H = (d === 0 ? "h2" : "h3") as "h2" | "h3";
   return (
-    <section id={id} className={d === 0 ? "card" : undefined} style={d === 0 ? { ...stack, gap: 14, padding: "20px 18px", borderRadius: 24, background: "rgba(255,255,255,0.92)", boxShadow: "0 8px 26px rgba(214,90,160,0.12), 0 1px 0 rgba(255,255,255,0.9) inset", border: "1.5px solid rgba(248,190,220,0.55)" } : { ...stack, gap: 14, marginTop: 6 }}>
+    <section id={id} className={d === 0 ? "card" : undefined} style={d === 0 ? { ...stack, gap: 14, padding: "20px 18px", borderRadius: 26, background: "rgba(var(--sf),0.94)", boxShadow: "0 10px 28px rgba(var(--sh),0.12), 0 1px 0 rgba(var(--hl),0.5) inset", border: "1.5px solid rgba(var(--bd),0.6)" } : { ...stack, gap: 14, marginTop: 6 }}>
       {heading || caption ? (
         <div>
-          {heading ? <H style={{ margin: 0, fontSize: hs.fontSize, lineHeight: hs.lineHeight, fontWeight: 800, color: d === 0 ? "#8f2160" : t.text.primary }}>{d === 0 ? <span aria-hidden style={{ color: "#f07ab3", marginRight: 6 }}>✿</span> : null}{heading}</H> : null}
+          {heading ? <H style={{ margin: 0, fontSize: hs.fontSize, lineHeight: hs.lineHeight, fontWeight: 800, color: d === 0 ? "var(--head)" : t.text.primary, display: d === 0 ? "flex" : undefined, alignItems: "flex-start", gap: 8 }}>{d === 0 ? <span aria-hidden style={{ flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, marginTop: 1, borderRadius: 9999, background: "linear-gradient(135deg, var(--g1), var(--g2))", color: "#fff", fontSize: 14, lineHeight: "14px", boxShadow: "0 3px 8px rgba(var(--pr),0.3)" }}>✿</span> : null}<span style={{ minWidth: 0 }}>{heading}</span></H> : null}
           {caption ? <div style={{ marginTop: 4, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, color: t.text.secondary }}>{caption}</div> : null}
         </div>
       ) : null}
@@ -120,14 +121,14 @@ type SegOpt<T extends string> = T | { value: T; label: string; count?: number };
 export function Segmented<T extends string = string>({ options, value, onChange }: { options: SegOpt<T>[]; value: T; onChange: (v: T) => void }) {
   const t = useGrokTheme();
   return (
-    <div role="tablist" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 6, borderRadius: 22, background: "rgba(255,255,255,0.75)", boxShadow: "0 4px 16px rgba(214,90,160,0.12)", border: "1.5px solid rgba(248,190,220,0.6)", alignSelf: "flex-start", maxWidth: "100%" }}>
+    <div role="tablist" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 6, borderRadius: 22, background: "rgba(var(--sf),0.82)", boxShadow: "0 4px 16px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.6)", alignSelf: "flex-start", maxWidth: "100%" }}>
       {options.map((o) => {
         const v = (typeof o === "string" ? o : o.value) as T;
         const label = typeof o === "string" ? o : o.label;
         const count = typeof o === "string" ? undefined : o.count;
         const on = v === value;
         return (
-          <button key={v} role="tab" aria-selected={on} onClick={() => onChange(v)} style={{ border: "none", cursor: "pointer", padding: "8px 14px", borderRadius: 9999, background: on ? "linear-gradient(135deg, #ff8cc0, #c58bff)" : "rgba(253,232,243,0.7)", boxShadow: on ? "0 4px 12px rgba(232,85,154,0.3)" : "none", color: on ? "#ffffff" : "#7a3a66", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: on ? t.weight.semibold : t.weight.medium, textAlign: "left" }}>
+          <button key={v} role="tab" className="kbtn" aria-selected={on} onClick={() => onChange(v)} style={{ border: "none", cursor: "pointer", padding: "8px 14px", borderRadius: 9999, background: on ? "linear-gradient(135deg, var(--g1), var(--g2))" : "rgba(var(--chip),0.75)", boxShadow: on ? "0 4px 12px rgba(var(--pr),0.3)" : "none", color: on ? "#ffffff" : "var(--head)", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: on ? t.weight.semibold : t.weight.medium, textAlign: "left" }}>
             {label}{count !== undefined ? <span style={{ marginLeft: 6, opacity: 0.75 }}>{count}</span> : null}
           </button>
         );
@@ -142,7 +143,7 @@ export function Select<T extends string = string>({ label, options, value, onCha
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6, maxWidth: 420 }}>
       {label ? <span style={{ fontSize: t.font.label.fontSize, color: t.text.secondary }}>{label}</span> : null}
-      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)} style={{ padding: "10px 14px", borderRadius: 16, border: `1.5px solid ${t.border.default}`, background: "#fff", color: t.text.primary, fontFamily: t.font.family, fontSize: t.font.body2.fontSize, maxWidth: "100%" }}>
+      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)} style={{ padding: "10px 14px", borderRadius: 16, border: `1.5px solid ${t.border.default}`, background: "var(--sf-c)", color: t.text.primary, fontFamily: t.font.family, fontSize: t.font.body2.fontSize, maxWidth: "100%" }}>
         {options.map((o) => { const v = typeof o === "string" ? o : o.value; const l = typeof o === "string" ? o : o.label; return <option key={v} value={v}>{l}</option>; })}
       </select>
     </label>
@@ -153,7 +154,7 @@ export function Button({ label, onClick, variant, disabled }: { label: string; o
   const t = useGrokTheme();
   const p = variant === "primary";
   return (
-    <button onClick={onClick} disabled={disabled} style={{ cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1, padding: "9px 16px", borderRadius: 9999, border: p ? "none" : "1.5px solid rgba(232,85,154,0.25)", background: p ? "linear-gradient(135deg, #ff7eb6, #e8559a)" : "#fff3f9", boxShadow: p ? "0 4px 12px rgba(232,85,154,0.28)" : "none", color: p ? "#ffffff" : "#8f2160", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: t.weight.semibold, maxWidth: "100%", textAlign: "center" }}>{label}</button>
+    <button className="kbtn" onClick={onClick} disabled={disabled} style={{ cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1, padding: "9px 16px", borderRadius: 9999, border: p ? "none" : "1.5px solid rgba(var(--pr),0.28)", background: p ? "linear-gradient(135deg, var(--g1), var(--pri))" : "var(--sf2)", boxShadow: p ? "0 4px 12px rgba(var(--pr),0.3)" : "0 1px 0 rgba(var(--hl),0.4) inset", color: p ? "#ffffff" : "var(--head)", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: t.weight.semibold, maxWidth: "100%", textAlign: "center" }}>{label}</button>
   );
 }
 
@@ -222,7 +223,7 @@ export function Rows({ rows }: { rows: { lead?: string; title: string; detail?: 
 export function LinkCards({ links }: { links: { title: string; site?: string; date?: string; href: string }[]; numbered?: boolean }) {
   const t = useGrokTheme();
   return (
-    <div style={{ border: `1.5px solid ${t.border.default}`, borderRadius: 20, overflow: "hidden", background: "#fff" }}>
+    <div style={{ border: `1.5px solid ${t.border.default}`, borderRadius: 20, overflow: "hidden", background: "var(--sf-c)" }}>
       {links.map((l, i) => (
         <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" style={{ display: "block", padding: "12px 16px", textDecoration: "none", borderTop: i ? `1px solid ${t.border.subtle}` : "none", color: t.text.primary }}>
           <div style={{ fontSize: t.font.body2.fontSize, lineHeight: t.font.body2.lineHeight, fontWeight: t.weight.medium, wordBreak: "break-word" }}>{l.title} <span aria-hidden style={{ color: t.text.tertiary }}>↗</span></div>

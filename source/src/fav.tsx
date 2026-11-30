@@ -45,10 +45,10 @@ export function FavStar({ word, lang, size = 32 }: { word: string; lang: "vi" | 
   const label = on ? (lang === "vi" ? "Bỏ lưu từ này" : "Unsave this word") : (lang === "vi" ? "Lưu từ này vào 收藏" : "Save this word");
   const st: CSSProperties = {
     cursor: "pointer", flex: "0 0 auto", width: size, height: size, borderRadius: 9999,
-    border: on ? "none" : "1.5px solid rgba(232,85,154,0.35)",
-    background: on ? "linear-gradient(135deg,#ffd36e,#ff8cc0)" : "#fff",
+    border: on ? "none" : "1.5px solid rgba(var(--pr),0.35)",
+    background: on ? "linear-gradient(135deg,#ffd36e,var(--g1))" : "var(--sf-c)",
     color: on ? "#fff" : "#e0a000", display: "inline-flex", alignItems: "center", justifyContent: "center",
-    padding: 0, fontSize: Math.round(size * 0.58), lineHeight: 1, boxShadow: on ? "0 3px 10px rgba(232,85,154,0.35)" : "none",
+    padding: 0, fontSize: Math.round(size * 0.58), lineHeight: 1, boxShadow: on ? "0 3px 10px rgba(var(--pr),0.35)" : "none",
   };
   return (
     <button type="button" className="fav-star" data-on={on ? "1" : "0"} aria-pressed={on} aria-label={label} title={label}

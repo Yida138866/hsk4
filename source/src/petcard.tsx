@@ -84,9 +84,9 @@ export async function drawCard(d: CardData, svg: SVGSVGElement | null, vi: boole
   return cv;
 }
 
-const box = { borderRadius: 22, padding: "14px", background: "#fff", border: "1.5px solid rgba(248,190,220,0.7)", boxShadow: "0 6px 18px rgba(214,90,160,0.08)" } as const;
-const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(232,85,154,0.3)", borderRadius: 9999, padding: "8px 14px", fontFamily: "inherit", fontSize: 14, fontWeight: 800, background: on ? "linear-gradient(135deg,#ff7eb6,#c58bff)" : "#fff", color: on ? "#fff" : "#8f2160" } as const);
-const inp = { padding: "9px 12px", borderRadius: 14, border: "1.5px solid rgba(232,85,154,0.3)", fontSize: 16, fontFamily: "inherit", minWidth: 0 } as const;
+const box = { borderRadius: 22, padding: "14px", background: "var(--sf-c)", border: "1.5px solid rgba(var(--bd),0.7)", boxShadow: "0 6px 18px rgba(var(--sh),0.08)" } as const;
+const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(var(--pr),0.3)", borderRadius: 9999, padding: "8px 14px", fontFamily: "inherit", fontSize: 14, fontWeight: 800, background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--head)" } as const);
+const inp = { padding: "9px 12px", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", fontSize: 16, fontFamily: "inherit", minWidth: 0 } as const;
 
 export function ClassCard({ data, pet, onChange, vi }: { data: CardData; pet: ReactNode; onChange: (n: string, c: string) => void; vi: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -101,8 +101,8 @@ export function ClassCard({ data, pet, onChange, vi }: { data: CardData; pet: Re
   const copy = () => { try { navigator.clipboard && navigator.clipboard.writeText(text); setMsg(vi ? "Đã sao chép! Dán vào Zalo / Messenger." : "Copied! Paste it into Zalo / Messenger."); } catch (e) { /* ignore */ } };
   return (
     <div className="classcard" style={{ ...box }}>
-      <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 6 }}>🎴 {vi ? "班级成绩卡 · Thẻ thành tích lớp" : "班级成绩卡 · Class card"}</div>
-      <div style={{ fontSize: 12.5, color: "#7a4f78", marginBottom: 8, lineHeight: "18px" }}>{vi ? "Không bắt buộc. Tạo một tấm thẻ dễ thương để gửi cho thầy/cô hoặc bạn bè. Dữ liệu chỉ nằm trên máy cậu." : "Optional. Make a cute card to send to your teacher or friends. Nothing leaves your device unless you share it."}</div>
+      <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>🎴 {vi ? "班级成绩卡 · Thẻ thành tích lớp" : "班级成绩卡 · Class card"}</div>
+      <div style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 8, lineHeight: "18px" }}>{vi ? "Không bắt buộc. Tạo một tấm thẻ dễ thương để gửi cho thầy/cô hoặc bạn bè. Dữ liệu chỉ nằm trên máy cậu." : "Optional. Make a cute card to send to your teacher or friends. Nothing leaves your device unless you share it."}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <input className="card-name" value={data.n} maxLength={24} autoComplete="off" onChange={(e) => onChange(e.target.value, data.c)} placeholder={vi ? "Tên của cậu" : "Your name"} style={{ ...inp, flex: "2 1 160px" }} />
         <input className="card-class" value={data.c} maxLength={16} autoComplete="off" onChange={(e) => onChange(data.n, e.target.value)} placeholder={vi ? "Mã lớp (không bắt buộc)" : "Class code (optional)"} style={{ ...inp, flex: "1 1 120px" }} />
@@ -113,10 +113,10 @@ export function ClassCard({ data, pet, onChange, vi }: { data: CardData; pet: Re
         {img ? <button className="card-share" onClick={share} style={btn()}>📤 {vi ? "Chia sẻ" : "Share"}</button> : null}
         <button className="card-copy" disabled={!data.n.trim()} onClick={copy} style={{ ...btn(), opacity: data.n.trim() ? 1 : 0.5 }}>📋 {vi ? "Sao chép bản chữ" : "Copy text version"}</button>
       </div>
-      {msg ? <div style={{ fontSize: 12, color: "#8f2160", marginTop: 6 }}>{msg}</div> : null}
-      {img ? <img className="card-img" src={img} alt="HSK 4 class card" style={{ display: "block", width: "100%", maxWidth: 360, borderRadius: 18, marginTop: 10, boxShadow: "0 6px 18px rgba(143,33,96,0.15)" }} /> : null}
-      {data.n.trim() ? <textarea className="card-text" readOnly value={text} rows={8} style={{ width: "100%", marginTop: 10, borderRadius: 14, border: "1.5px solid rgba(232,85,154,0.25)", padding: 8, fontSize: 12.5, fontFamily: "inherit", color: "#5a3a5f", background: "#fff9fc" }} /> : null}
-      <div style={{ marginTop: 8, fontSize: 12 }}><a href="?teacher=1" style={{ color: "#a0507f" }}>👩‍🏫 {vi ? "Trang cho giáo viên (so sánh nhiều thẻ)" : "Teacher view (compare several cards)"}</a></div>
+      {msg ? <div style={{ fontSize: 12, color: "var(--head)", marginTop: 6 }}>{msg}</div> : null}
+      {img ? <img className="card-img" src={img} alt="HSK 4 class card" style={{ display: "block", width: "100%", maxWidth: 360, borderRadius: 18, marginTop: 10, boxShadow: "0 6px 18px rgba(var(--dp),0.15)" }} /> : null}
+      {data.n.trim() ? <textarea className="card-text" readOnly value={text} rows={8} style={{ width: "100%", marginTop: 10, borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.25)", padding: 8, fontSize: 12.5, fontFamily: "inherit", color: "var(--ink-c)", background: "var(--sf-c)" }} /> : null}
+      <div style={{ marginTop: 8, fontSize: 12 }}><a href="?teacher=1" style={{ color: "var(--muted)" }}>👩‍🏫 {vi ? "Trang cho giáo viên (so sánh nhiều thẻ)" : "Teacher view (compare several cards)"}</a></div>
       <div ref={ref} aria-hidden style={{ position: "absolute", left: -10000, top: 0, width: 420 }}>{pet}</div>
     </div>
   );
@@ -131,23 +131,23 @@ export function TeacherView({ vi }: { vi: boolean }) {
   const bad = res.filter((r) => !r.ok);
   void vi; const H = ["姓名", "班级", "宠物", "成长阶段", "已过课数", "常错词", "随机测试最高分", "连续打卡", "徽章", "已毕业宠物", "日期"];
   const csv = () => { const lines = [H.join(","), ...rows.map((r) => [r.n, r.c, `${r.pn} (${r.kz})`, r.stz, r.l, r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词"), r.bn ? `${r.b}/${r.bn}` : "", r.s, Array.from(r.bd).length, r.g, r.d].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","))]; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" })); a.download = "HSK4班级成绩.csv"; a.click(); };
-  const td = { padding: "6px 8px", borderBottom: "1px solid #fde8f3", whiteSpace: "nowrap" } as const;
+  const td = { padding: "6px 8px", borderBottom: "1px solid var(--track)", whiteSpace: "nowrap" } as const;
   return (
     <section id="teacher-top" className="teacher" lang="zh-Hans" style={{ ...box, fontFamily: ZH_FONT, display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
-      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#8f2160" }}>👩‍🏫 教师视图 · 班级成绩汇总</h2>
-      <div style={{ fontSize: 13, color: "#6b3a63", lineHeight: "20px" }}>请把学生发来的消息或成绩卡代码粘贴到下面（以 HSK4C1. 或 HSK4C2. 开头均可）。可以一次粘贴多个，整段聊天消息也可以。系统会自动识别、去重（同一姓名+班级只保留最新一张），并按班级排序。被修改过的代码会标记 ⚠ 。旧版 HSK4C1 代码没有错词摘要时显示「无数据」。</div>
-      <textarea className="teacher-in" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="在这里粘贴学生的成绩卡代码（HSK4C1. 或 HSK4C2. 均可）…" style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(232,85,154,0.3)", padding: 8, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }} />
-      <div style={{ fontSize: 13, color: "#8f2160" }}>{`有效学生：${rows.length} 人`}{bad.length ? ` · ⚠ 无效或被修改的代码：${bad.length} 个` : ""}{rows.length ? <button onClick={csv} style={{ ...btn(), marginLeft: 8, padding: "4px 10px", fontSize: 12 }}>下载 CSV 表格</button> : null}</div>
-      {rows.length ? <div style={{ overflowX: "auto", maxWidth: "100%", minWidth: 0 }}><table className="teacher-table" style={{ borderCollapse: "collapse", fontSize: 13, color: "#5a3a5f", minWidth: "100%" }}>
-        <thead><tr>{H.map((h) => <th key={h} style={{ ...td, textAlign: "left", color: "#8f2160", background: "#fff3f9" }}>{h}</th>)}</tr></thead>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--head)" }}>👩‍🏫 教师视图 · 班级成绩汇总</h2>
+      <div style={{ fontSize: 13, color: "var(--ink-c)", lineHeight: "20px" }}>请把学生发来的消息或成绩卡代码粘贴到下面（以 HSK4C1. 或 HSK4C2. 开头均可）。可以一次粘贴多个，整段聊天消息也可以。系统会自动识别、去重（同一姓名+班级只保留最新一张），并按班级排序。被修改过的代码会标记 ⚠ 。旧版 HSK4C1 代码没有错词摘要时显示「无数据」。</div>
+      <textarea className="teacher-in" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="在这里粘贴学生的成绩卡代码（HSK4C1. 或 HSK4C2. 均可）…" style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", padding: 8, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }} />
+      <div style={{ fontSize: 13, color: "var(--head)" }}>{`有效学生：${rows.length} 人`}{bad.length ? ` · ⚠ 无效或被修改的代码：${bad.length} 个` : ""}{rows.length ? <button onClick={csv} style={{ ...btn(), marginLeft: 8, padding: "4px 10px", fontSize: 12 }}>下载 CSV 表格</button> : null}</div>
+      {rows.length ? <div style={{ overflowX: "auto", maxWidth: "100%", minWidth: 0 }}><table className="teacher-table" style={{ borderCollapse: "collapse", fontSize: 13, color: "var(--ink-c)", minWidth: "100%" }}>
+        <thead><tr>{H.map((h) => <th key={h} style={{ ...td, textAlign: "left", color: "var(--head)", background: "var(--sf2)" }}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i}><td style={{ ...td, fontWeight: 800 }}>{r.n}</td><td style={td}>{r.c || "（无）"}</td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.pn} · {r.kz}</span></td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.stz}</span></td><td style={td}>{r.l} / 20 课</td><td className="teacher-wrong" style={{ ...td, fontFamily: ZH_FONT }}>{r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词")}</td><td style={td}>{r.bn ? `${r.b}/${r.bn}` : "—"}</td><td style={td}>🔥{r.s} 天</td><td style={td}>{Array.from(r.bd).length}</td><td style={td}>{r.g}</td><td style={td}>{r.d}</td></tr>)}</tbody>
       </table></div> : null}
-      {rows.length ? <div className="teacher-class-wrong" style={{ marginTop: 12, borderRadius: 16, padding: "12px 14px", background: "linear-gradient(135deg,#fff8d8,#ffe6f2)", color: "#5a3a5f" }}>
-        <div style={{ fontWeight: 800, color: "#8f2160", marginBottom: 6 }}>📊 班级高频错词</div>
-        {(() => { const c: Record<string, { n: number; s: number }> = {}; rows.forEach((r) => { const seen: Record<string, true> = {}; unpackWrong(r.ww).forEach(([w, n]) => { c[w] = c[w] || { n: 0, s: 0 }; c[w].n += n; if (!seen[w]) { c[w].s += 1; seen[w] = true; } }); }); const list = Object.entries(c).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], "zh")).slice(0, 15); return list.length ? <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{list.map(([w, x]) => <span key={w} lang="zh-Hans" style={{ fontFamily: ZH_FONT, background: "#fff", borderRadius: 9999, padding: "4px 10px", fontSize: 13, fontWeight: 700, border: "1.5px solid rgba(232,85,154,0.25)" }}>{w} · {x.s}人 · {x.n}次</span>)}</div> : <div style={{ fontSize: 13 }}>暂无班级错词数据（旧版代码会显示为「无数据」）。</div>; })()}
+      {rows.length ? <div className="teacher-class-wrong" style={{ marginTop: 12, borderRadius: 16, padding: "12px 14px", background: "linear-gradient(135deg,var(--warm),var(--soft1))", color: "var(--ink-c)" }}>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>📊 班级高频错词</div>
+        {(() => { const c: Record<string, { n: number; s: number }> = {}; rows.forEach((r) => { const seen: Record<string, true> = {}; unpackWrong(r.ww).forEach(([w, n]) => { c[w] = c[w] || { n: 0, s: 0 }; c[w].n += n; if (!seen[w]) { c[w].s += 1; seen[w] = true; } }); }); const list = Object.entries(c).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], "zh")).slice(0, 15); return list.length ? <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{list.map(([w, x]) => <span key={w} lang="zh-Hans" style={{ fontFamily: ZH_FONT, background: "var(--sf-c)", borderRadius: 9999, padding: "4px 10px", fontSize: 13, fontWeight: 700, border: "1.5px solid rgba(var(--pr),0.25)" }}>{w} · {x.s}人 · {x.n}次</span>)}</div> : <div style={{ fontSize: 13 }}>暂无班级错词数据（旧版代码会显示为「无数据」）。</div>; })()}
       </div> : null}
-      {bad.length ? <div className="teacher-bad" style={{ fontSize: 12, color: "#b0306a" }}>{bad.map((b) => <div key={b.raw}>⚠ 无效或被修改：{b.raw.slice(0, 40)}…</div>)}</div> : null}
-      <a href="?" style={{ fontSize: 12, color: "#a0507f" }}>← 返回宠物页面（关闭教师视图）</a>
+      {bad.length ? <div className="teacher-bad" style={{ fontSize: 12, color: "var(--acc)" }}>{bad.map((b) => <div key={b.raw}>⚠ 无效或被修改：{b.raw.slice(0, 40)}…</div>)}</div> : null}
+      <a href="?" style={{ fontSize: 12, color: "var(--muted)" }}>← 返回宠物页面（关闭教师视图）</a>
     </section>
   );
 }

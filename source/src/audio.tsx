@@ -98,7 +98,7 @@ export function SpeakBtn({ items, k, size = 34, label, onDone }: { items: [strin
   const on = cur !== "" && (cur === k || items.some((x) => x[2] === cur));
   return (
     <button aria-label={label || "播放 · play"} title={label || "播放"} onClick={(e) => { e.stopPropagation(); if (on) stopSpeech(); else speakSeq(items).then((ok) => { if (ok && onDone) onDone(); }); }}
-      style={{ cursor: "pointer", flex: "0 0 auto", width: size, height: size, borderRadius: 9999, border: on ? "none" : "1.5px solid rgba(232,85,154,0.35)", background: on ? "linear-gradient(135deg,#ff8cc0,#c58bff)" : "#fff", color: on ? "#fff" : "#d63f8c", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, verticalAlign: "middle", boxShadow: on ? "0 3px 10px rgba(232,85,154,0.35)" : "none" }}>
+      style={{ cursor: "pointer", flex: "0 0 auto", width: size, height: size, borderRadius: 9999, border: on ? "none" : "1.5px solid rgba(var(--pr),0.35)", background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--acc)", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, verticalAlign: "middle", boxShadow: on ? "0 3px 10px rgba(var(--pr),0.35)" : "none" }}>
       {on ? <svg width={size * 0.42} height={size * 0.42} viewBox="0 0 10 10" aria-hidden><rect x="1" y="1" width="8" height="8" rx="2" fill="currentColor" /></svg>
         : <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" aria-hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>}
     </button>
@@ -108,9 +108,9 @@ export function SpeakBtn({ items, k, size = 34, label, onDone }: { items: [strin
 // ---------- music bar UI ----------
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 function Tog({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
-  return <button aria-pressed={on} onClick={onClick} style={{ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(232,85,154,0.3)", borderRadius: 9999, padding: "6px 12px", fontFamily: "inherit", fontSize: 13, fontWeight: 700, background: on ? "linear-gradient(135deg,#ff8cc0,#c58bff)" : "#fff", color: on ? "#fff" : "#8f2160" }}>{label}</button>;
+  return <button aria-pressed={on} onClick={onClick} style={{ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(var(--pr),0.3)", borderRadius: 9999, padding: "6px 12px", fontFamily: "inherit", fontSize: 13, fontWeight: 700, background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--head)" }}>{label}</button>;
 }
-const ib: Record<string, string | number> = { cursor: "pointer", width: 32, height: 32, borderRadius: 9999, border: "1.5px solid rgba(232,85,154,0.3)", background: "#fff", color: "#c0447f", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, fontSize: 14, fontWeight: 800, flex: "0 0 auto" };
+const ib: Record<string, string | number> = { cursor: "pointer", width: 32, height: 32, borderRadius: 9999, border: "1.5px solid rgba(var(--pr),0.3)", background: "var(--sf-c)", color: "var(--acc)", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, fontSize: 14, fontWeight: 800, flex: "0 0 auto" };
 export function MusicBar({ lang }: { lang: "vi" | "en" }) {
   const m = useMusic();
   const [open, setOpen] = useState(false);
@@ -126,21 +126,21 @@ export function MusicBar({ lang }: { lang: "vi" | "en" }) {
   };
   return (
     <div className="mbar" style={{ position: "relative", display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-      <button aria-pressed={m.on} onClick={() => music.toggle()} title={L.music} style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, border: m.on ? "none" : "1.5px solid rgba(232,85,154,0.35)", borderRadius: 9999, padding: "6px 12px", fontFamily: "inherit", fontSize: 13, fontWeight: 800, background: m.on ? "linear-gradient(135deg,#ff8cc0,#c58bff)" : "#fff", color: m.on ? "#fff" : "#c0447f", boxShadow: m.on ? "0 3px 10px rgba(232,85,154,0.3)" : "none", flex: "0 0 auto" }}>
+      <button aria-pressed={m.on} onClick={() => music.toggle()} title={L.music} style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, border: m.on ? "none" : "1.5px solid rgba(var(--pr),0.35)", borderRadius: 9999, padding: "6px 12px", fontFamily: "inherit", fontSize: 13, fontWeight: 800, background: m.on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: m.on ? "#fff" : "var(--acc)", boxShadow: m.on ? "0 3px 10px rgba(var(--pr),0.3)" : "none", flex: "0 0 auto" }}>
         <span aria-hidden className={m.on && m.playing ? "note-bounce" : ""}>♫</span>{L.music} {m.on ? L.on : L.off}
       </button>
       <button aria-label="playlist" aria-expanded={open} onClick={() => setOpen(!open)} style={{ ...ib, width: "auto", padding: "0 10px", gap: 4, maxWidth: 190, overflow: "hidden" }}>
         <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 12 }} className="mtitle">{tr ? tr.title : ""}</span><span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
       {open ? (
-        <div className="mpanel" role="dialog" aria-label={L.list} style={{ position: "absolute", right: 0, top: 42, zIndex: 50, width: 340, maxWidth: "calc(100vw - 20px)", background: "#fff", borderRadius: 22, boxShadow: "0 14px 40px rgba(143,33,96,0.22)", border: "1.5px solid rgba(248,190,220,0.8)", padding: 14, textAlign: "left", fontSize: 13 }}>
+        <div className="mpanel" role="dialog" aria-label={L.list} style={{ position: "absolute", right: 0, top: 42, zIndex: 50, width: 340, maxWidth: "calc(100vw - 20px)", background: "var(--sf-c)", borderRadius: 22, boxShadow: "0 14px 40px rgba(var(--dp),0.22)", border: "1.5px solid rgba(var(--bd),0.8)", padding: 14, textAlign: "left", fontSize: 13 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
             <button aria-label="previous" style={ib} onClick={() => music.prev()}>⏮</button>
-            <button aria-label={m.on && m.playing ? "pause" : "play"} style={{ ...ib, width: 40, height: 40, border: "none", background: "linear-gradient(135deg,#ff8cc0,#c58bff)", color: "#fff", fontSize: 16 }} onClick={() => music.toggle()}>{m.on && m.playing ? "❚❚" : "▶"}</button>
+            <button aria-label={m.on && m.playing ? "pause" : "play"} style={{ ...ib, width: 40, height: 40, border: "none", background: "linear-gradient(135deg,var(--g1),var(--g2))", color: "#fff", fontSize: 16 }} onClick={() => music.toggle()}>{m.on && m.playing ? "❚❚" : "▶"}</button>
             <button aria-label="next" style={ib} onClick={() => music.next()}>⏭</button>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontWeight: 800, color: "#8f2160", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tr ? `${m.idx + 1}. ${tr.title}` : ""}</div>
-              <div style={{ color: "#a0507f", fontSize: 12 }}>Holizna · CC0</div>
+              <div style={{ fontWeight: 800, color: "var(--head)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tr ? `${m.idx + 1}. ${tr.title}` : ""}</div>
+              <div style={{ color: "var(--muted)", fontSize: 12 }}>Holizna · CC0</div>
             </div>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
@@ -148,21 +148,21 @@ export function MusicBar({ lang }: { lang: "vi" | "en" }) {
             <Tog on={!m.shuffle} label={L.seq} onClick={() => music.setShuffle(false)} />
             <Tog on={m.shuffle} label={L.shuf} onClick={() => music.setShuffle(true)} />
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, color: "#8f2160", marginBottom: 8 }}>{L.vol}<input type="range" min={0} max={1} step={0.05} value={m.vol} onChange={(e) => music.setVol(Number(e.target.value))} style={{ flex: 1, accentColor: "#e8559a" }} /></label>
-          <div style={{ fontWeight: 800, color: "#8f2160", margin: "4px 0 6px" }}>{L.list}</div>
-          <ol style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 230, overflowY: "auto", borderRadius: 14, background: "#fff7fb" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--head)", marginBottom: 8 }}>{L.vol}<input type="range" min={0} max={1} step={0.05} value={m.vol} onChange={(e) => music.setVol(Number(e.target.value))} style={{ flex: 1, accentColor: "#e8559a" }} /></label>
+          <div style={{ fontWeight: 800, color: "var(--head)", margin: "4px 0 6px" }}>{L.list}</div>
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 230, overflowY: "auto", borderRadius: 14, background: "var(--sf2)" }}>
             {TRACKS.map((x, i) => (
-              <li key={x.file}><button onClick={() => music.pick(i)} style={{ cursor: "pointer", width: "100%", display: "flex", gap: 8, alignItems: "center", border: "none", background: i === m.idx ? "rgba(232,85,154,0.12)" : "transparent", padding: "7px 10px", fontFamily: "inherit", fontSize: 13, color: i === m.idx ? "#8f2160" : "#5a3a5f", fontWeight: i === m.idx ? 800 : 500, textAlign: "left" }}>
-                <span style={{ width: 22, color: "#d07aa8" }}>{i === m.idx && m.on && m.playing ? "♪" : i + 1}</span><span style={{ flex: 1 }}>{x.title}</span><span style={{ color: "#b98aac", fontSize: 12 }}>{fmt(x.dur)}</span>
+              <li key={x.file}><button onClick={() => music.pick(i)} style={{ cursor: "pointer", width: "100%", display: "flex", gap: 8, alignItems: "center", border: "none", background: i === m.idx ? "rgba(var(--pr),0.12)" : "transparent", padding: "7px 10px", fontFamily: "inherit", fontSize: 13, color: i === m.idx ? "var(--head)" : "var(--ink-c)", fontWeight: i === m.idx ? 800 : 500, textAlign: "left" }}>
+                <span style={{ width: 22, color: "var(--muted)" }}>{i === m.idx && m.on && m.playing ? "♪" : i + 1}</span><span style={{ flex: 1 }}>{x.title}</span><span style={{ color: "var(--muted)", fontSize: 12 }}>{fmt(x.dur)}</span>
               </button></li>
             ))}
           </ol>
-          <button onClick={() => setCredits(!credits)} style={{ cursor: "pointer", marginTop: 10, border: "none", background: "transparent", color: "#c0447f", fontFamily: "inherit", fontSize: 12, fontWeight: 700, padding: 0, textDecoration: "underline" }}>{credits ? "▴ " : "▸ "}{L.cred}</button>
+          <button onClick={() => setCredits(!credits)} style={{ cursor: "pointer", marginTop: 10, border: "none", background: "transparent", color: "var(--acc)", fontFamily: "inherit", fontSize: 12, fontWeight: 700, padding: 0, textDecoration: "underline" }}>{credits ? "▴ " : "▸ "}{L.cred}</button>
           {credits ? (
-            <div style={{ marginTop: 6, fontSize: 12, lineHeight: "18px", color: "#6b4a66" }}>
+            <div style={{ marginTop: 6, fontSize: 12, lineHeight: "18px", color: "var(--ink-c)" }}>
               <p style={{ margin: "0 0 6px" }}>{L.credNote}</p>
               <ul style={{ margin: 0, paddingLeft: 16, maxHeight: 160, overflowY: "auto" }}>
-                {TRACKS.map((x) => <li key={x.file}>“{x.title}” — {x.artist} · {x.license} · <a href={x.source} target="_blank" rel="noopener noreferrer" style={{ color: "#c0447f" }}>{x.collection}</a></li>)}
+                {TRACKS.map((x) => <li key={x.file}>“{x.title}” — {x.artist} · {x.license} · <a href={x.source} target="_blank" rel="noopener noreferrer" style={{ color: "var(--acc)" }}>{x.collection}</a></li>)}
               </ul>
             </div>
           ) : null}
