@@ -633,6 +633,113 @@ export function PetSvg({ kind, stage, mood, equip, size, room, anim = true, lite
 }
 const L3 = (zh: string, vi: string, en: string) => `${zh} · ${VI ? vi : en}`;
 
+type WardTab = "acc" | "outfit" | "food" | "furn" | "limited";
+const WARD_TABS: { id: WardTab; shop: Item["cat"]; icon: string; zh: string; vi: string; en: string }[] = [
+  { id: "acc", shop: "acc", icon: "🎀", zh: "饰品", vi: "Phụ kiện", en: "Accessories" },
+  { id: "outfit", shop: "outfit", icon: "👗", zh: "衣服", vi: "Trang phục", en: "Outfits" },
+  { id: "food", shop: "food", icon: "🍱", zh: "美食", vi: "Đồ ăn", en: "Food" },
+  { id: "furn", shop: "furn", icon: "🛋️", zh: "家具", vi: "Nội thất", en: "Furniture" },
+  { id: "limited", shop: "hold", icon: "🎁", zh: "限定", vi: "Giới hạn", en: "Limited" },
+];
+function wardOwn(s: St, cat: "acc" | "outfit" | "room" | "furn" | "hold", evOnly: boolean) {
+  return SHOP.filter((i) => i.cat === cat && !!i.ev === evOnly && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
+}
+function wardOn(s: St, it: Item) {
+  return it.cat === "furn" ? (s.equip.furn || []).includes(it.id) : (s.equip as Record<string, unknown>)[it.cat] === it.id;
+}
+function wardSort<T extends Item>(s: St, items: T[]) {
+  return [...items].sort((a, b) => (wardOn(s, a) === wardOn(s, b) ? 0 : wardOn(s, a) ? -1 : 1));
+}
+function goShopCat(setCat: (c: Item["cat"]) => void, c: Item["cat"]) {
+  setCat(c);
+  setTimeout(() => { const e = document.getElementById("pet-shop"); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+}
+function WardChip({ it, on, count, disabled, onClick }: { it: { id: string; icon: string; zh: string; vi: string; en: string }; on?: boolean; count?: number; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className={`ward-chip${on ? " on" : ""}`} data-id={it.id} disabled={disabled} onClick={onClick} aria-pressed={!!on} style={{
+      flex: "0 0 76px", width: 76, minWidth: 76, borderRadius: 16, padding: "8px 4px 7px", cursor: disabled ? "default" : "pointer",
+      fontFamily: "inherit", textAlign: "center", opacity: disabled ? 0.45 : 1,
+      background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)",
+      border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.18)", color: "var(--head)",
+    }}>
+      <div style={{ fontSize: 24, lineHeight: "26px", height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={26} /></div>
+      <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 12, fontWeight: 800, lineHeight: "15px", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.zh}</div>
+      <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{VI ? it.vi : it.en}{count != null ? ` ×${count}` : ""}</div>
+    </button>
+  );
+}
+function WardStrip({ children }: { children: (JSX.Element | null)[] | JSX.Element | null }) {
+  return <div className="ward-strip" style={{ display: "flex", gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch", padding: "2px 2px 6px", scrollbarWidth: "thin" }}>{children}</div>;
+}
+function WardEmpty({ text, shop, setCat }: { text: string; shop: Item["cat"]; setCat: (c: Item["cat"]) => void }) {
+  return (
+    <div style={{ textAlign: "center", padding: "8px 6px 4px" }}>
+      <div style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: "18px", marginBottom: 8 }}>{text}</div>
+      <button type="button" className="ward-go-shop" onClick={() => goShopCat(setCat, shop)} style={{ ...btn(true), padding: "6px 14px", fontSize: 12.5 }}>🛍️ {L3("去商店看看", "Xem cửa hàng", "See the shop")}</button>
+    </div>
+  );
+}
+function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (c: Item["cat"]) => void; onFeed: (id: "rice" | "milk" | "cake") => void }) {
+  const [tab, setTab] = useState<WardTab | null>(null);
+  const acc = wardOwn(s, "acc", false);
+  const outfits = wardOwn(s, "outfit", false);
+  const rooms = wardOwn(s, "room", false);
+  const furn = wardOwn(s, "furn", false);
+  const limited = SHOP.filter((i) => !!i.ev && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
+  const foods = FOODS.filter((f) => (s.bag[f.id] || 0) > 0);
+  const emptyMsg: Record<WardTab, string> = {
+    acc: VI ? "Chưa có phụ kiện nào. Vào cửa hàng chọn một món xinh nhé!" : "No accessories yet. Pick a cute one in the shop!",
+    outfit: VI ? "Tủ đồ còn trống. Mua một bộ trang phục ở cửa hàng nhé!" : "The wardrobe is empty. Grab an outfit in the shop!",
+    food: VI ? "Túi chưa có đồ ăn. Học bài sẽ được thêm snack, hoặc mua ở cửa hàng!" : "No snacks in the bag yet. Study to earn some, or buy a treat in the shop!",
+    furn: VI ? "Chưa có phòng hoặc nội thất. Vào cửa hàng trang trí nhà nhé!" : "No rooms or furniture yet. Decorate in the shop!",
+    limited: VI ? "Chưa có quà giới hạn. Học trong dịp lễ là nhận được!" : "No limited gifts yet. Just study during a festival to receive them!",
+  };
+  return (
+    <div className="quick-ward" style={{ ...box, padding: "10px 8px 8px", marginTop: 8 }}>
+      <div className="ward-tabs" role="tablist" style={{ display: "flex", gap: 4, justifyContent: "space-between" }}>
+        {WARD_TABS.map((t) => {
+          const on = tab === t.id;
+          return (
+            <button key={t.id} type="button" role="tab" aria-selected={on} aria-expanded={on} className={`ward-tab ward-tab-${t.id}${on ? " on" : ""}`} onClick={() => setTab(on ? null : t.id)} style={{
+              flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "7px 2px 6px",
+              cursor: "pointer", fontFamily: "inherit", borderRadius: 16,
+              border: on ? "none" : "1.5px solid rgba(var(--pr),0.28)",
+              background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)",
+              color: on ? "#fff" : "var(--head)", boxShadow: on ? "0 4px 10px rgba(var(--pr),0.26)" : "none",
+            }}>
+              <span className="ward-ico" aria-hidden style={{ fontSize: 22, lineHeight: "24px" }}>{t.icon}</span>
+              <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 11.5, fontWeight: 800, lineHeight: "14px" }}>{t.zh}</span>
+              <span style={{ fontSize: 9, fontWeight: 700, lineHeight: "12px", opacity: 0.9, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{VI ? t.vi : t.en}</span>
+            </button>
+          );
+        })}
+      </div>
+      {tab ? (
+        <div className={`ward-panel ward-panel-${tab}`} role="tabpanel" style={{ marginTop: 8 }}>
+          {tab === "acc" ? (acc.length ? <WardStrip key={s.equip.acc || "a"}>{wardSort(s, acc).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.acc} shop="acc" setCat={setCat} />) : null}
+          {tab === "outfit" ? (outfits.length ? <WardStrip key={s.equip.outfit || "o"}>{wardSort(s, outfits).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.outfit} shop="outfit" setCat={setCat} />) : null}
+          {tab === "food" ? (foods.length ? <WardStrip>{foods.map((f) => {
+            const dis = st === 0 || s.hunger >= 100;
+            return <WardChip key={f.id} it={f} count={s.bag[f.id] || 0} disabled={dis} onClick={() => { if (!dis) onFeed(f.id); }} />;
+          })}</WardStrip> : <WardEmpty text={emptyMsg.food} shop="food" setCat={setCat} />) : null}
+          {tab === "furn" ? (rooms.length + furn.length ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="ward-sub" style={{ fontSize: 11.5, fontWeight: 800, color: "var(--head)", padding: "0 4px" }}>🌸 {L3("房间", "Phòng", "Rooms")}</div>
+              {rooms.length ? <WardStrip key={s.equip.room || "r"}>{wardSort(s, rooms).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip>
+                : <div style={{ fontSize: 12, color: "var(--muted)", padding: "0 4px 4px" }}>{VI ? "Chưa có phòng. " : "No rooms yet. "}<button type="button" onClick={() => goShopCat(setCat, "room")} style={{ ...btn(), padding: "3px 10px", fontSize: 11 }}>{L3("去商店", "Cửa hàng", "Shop")}</button></div>}
+              <div className="ward-sub" style={{ fontSize: 11.5, fontWeight: 800, color: "var(--head)", padding: "0 4px" }}>🧸 {L3("家具", "Nội thất", "Furniture")}</div>
+              {furn.length ? <WardStrip key={(s.equip.furn || []).join(",")}>{wardSort(s, furn).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip>
+                : <div style={{ fontSize: 12, color: "var(--muted)", padding: "0 4px 4px" }}>{VI ? "Chưa có nội thất. " : "No furniture yet. "}<button type="button" onClick={() => goShopCat(setCat, "furn")} style={{ ...btn(), padding: "3px 10px", fontSize: 11 }}>{L3("去商店", "Cửa hàng", "Shop")}</button></div>}
+            </div>
+          ) : <WardEmpty text={emptyMsg.furn} shop="furn" setCat={setCat} />) : null}
+          {tab === "limited" ? (limited.length ? <WardStrip key={"l-" + [s.equip.acc, s.equip.outfit, s.equip.room, s.equip.hold].join()}>{wardSort(s, limited).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.limited} shop="hold" setCat={setCat} />) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+
 const TEACHER = typeof location !== "undefined" && /[?&]teacher=1/.test(location.search);
 export function PetTab() { return <>{TEACHER ? <TeacherView vi={VI} /> : null}<PetTabInner /></>; }
 function PetTabInner() {
@@ -705,7 +812,8 @@ function PetTabInner() {
             {line ? <div className="bubble" style={{ position: "absolute", left: 10, right: 10, top: 10, background: "rgba(var(--sf),0.95)", borderRadius: 18, padding: "8px 12px", boxShadow: "0 4px 14px rgba(var(--dp),0.15)", fontSize: 13, lineHeight: "19px", color: "var(--ink-c)", zIndex: 4 }}>
               <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, color: "var(--head)", fontWeight: 700 }}>🔊 {line.zh}</div>{VI ? line.vi : line.en}</div> : null}
           </div>
-          <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{VI ? "Chạm vào bạn ấy để nghe nói chuyện 🔊" : "Tap your pet to hear it talk 🔊"}</div>
+          <div className="pet-talk-hint" style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{VI ? "Chạm vào bạn ấy để nghe nói chuyện 🔊" : "Tap your pet to hear it talk 🔊"}</div>
+          <QuickWardrobe s={s} st={st} setCat={setCat} onFeed={(id) => { const r = feedBag(id); if (r.ok) triggerCare("eat", r.line); }} />
         </div>
         <div style={{ flex: "1 1 240px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ ...box }}>

@@ -96,6 +96,10 @@ PV_CSS = """
 @keyframes pspark{0%{opacity:1;transform:scale(.5)}45%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-16px) scale(1.35)}}
 .widget-care{animation:pu 2s ease-in-out infinite}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick-ward{min-width:0}
+.ward-strip{-webkit-overflow-scrolling:touch;scrollbar-color:rgba(var(--pr),0.35) transparent}
+.ward-strip::-webkit-scrollbar{height:5px}
+.ward-strip::-webkit-scrollbar-thumb{background:rgba(var(--pr),0.35);border-radius:99px}
 @media (min-width:640px){.shop{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pet-fx-bit:nth-child(2){animation-delay:.08s}
 .pet-fx-bit:nth-child(3){animation-delay:.16s}

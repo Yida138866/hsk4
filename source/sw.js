@@ -1,5 +1,5 @@
 /* HSK4 shell: network-first for same-origin GET. Never cache API or non-GET. */
-const CACHE = "hsk4-v1";
+const CACHE = "hsk4-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
