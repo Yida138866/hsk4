@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, ZH_FONT } from "./kit";
 import { PetSvg, stageOf, usePet } from "./pet";
 import { isSpeechMuted, speakText, stopSpeech, useSpeaking } from "./audio";
 import { IS_EN, L, LT } from "./vocab";
-import { MODES, SCENES, cannedRefuse, cuteError, hasAi, parseReply, streamChat, systemPrompt, type ChatMode, type RoleScene } from "./gemini";
+import { MODES, SCENES, cannedRefuse, cuteError, hasAi, parseReply, streamChat, systemPrompt, stripPinyin, type ChatMode, type RoleScene } from "./gemini";
 import { CHAT_DAILY_CAP, canSendChat, chatHistory, chatLeft, claimChatXp, clearChat, pushChat, turnsForSend } from "./chat";
 
 
@@ -81,14 +81,13 @@ function labScene(id: RoleScene) { const s = SCENES.find((x) => x.id === id)!; r
 
 function Bubble({ text, pending }: { text: string; pending?: boolean }) {
   const p = parseReply(text);
-  const has = p.zh || p.py || p.tr;
+  const has = p.zh || p.tr;
   const fixNone = !p.fix || /^(无|無|none)$/i.test(p.fix);
   const speaking = useSpeaking();
-  const zh = p.zh || (!has ? text : "");
+  const zh = p.zh || (!has ? stripPinyin(text) : "");
   return (
     <div className="hsk-chat-bubble" style={{ background: "var(--sf-c)", border: "1.5px solid rgba(var(--bd),0.8)", borderRadius: 18, padding: "10px 12px", maxWidth: "100%" }}>
       {zh ? <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)", lineHeight: "22px" }}>{zh}{pending ? "…" : ""}</div> : (pending ? <div style={{ color: "var(--muted)" }}>…</div> : null)}
-      {p.py ? <div style={{ fontSize: 13, color: "var(--acc)", marginTop: 3 }}>{p.py}</div> : null}
       {p.tr ? <div style={{ fontSize: 13, color: "var(--ink-c)", marginTop: 4, lineHeight: "19px" }}>{p.tr}</div> : null}
       {!fixNone ? <div style={{ fontSize: 12.5, marginTop: 8, padding: "6px 8px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", lineHeight: "18px" }}>✏️ {p.fix}</div> : null}
       {p.tip ? <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{p.tip}</div> : null}
@@ -213,7 +212,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
         <div className="hsk-chat-log" ref={box} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "8px 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
           {msgs.length === 0 && !stream ? (
             <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: "20px", padding: "8px 4px" }}>
-              {LT("Xin chào! Gửi một câu tiếng Trung, mình sẽ trả lời ngắn, có pinyin và nghĩa tiếng Việt, đồng thời sửa nhẹ giúp bạn.", "Hi! Send a Chinese sentence and I’ll reply in short Chinese with pinyin and an English translation, and gently correct you.")}
+              {LT("Xin chào! Gửi một câu tiếng Trung, mình sẽ trả lời ngắn, có nghĩa tiếng Việt, đồng thời sửa nhẹ giúp bạn.", "Hi! Send a Chinese sentence and I’ll reply in short Chinese with an English translation, and gently correct you.")}
             </div>
           ) : null}
           {msgs.map((m, i) => m.role === "user"

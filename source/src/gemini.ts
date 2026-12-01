@@ -63,18 +63,19 @@ export function systemPrompt(mode: ChatMode, scene: RoleScene | undefined, petNa
 
 你的任务：做年轻越南学生（多为小学/初中女生）备考 HSK4 的友好普通话家教。
 回复必须简短：1–3 句中文，程度控制在 HSK3–4，用词简单清楚。
-每次回复必须严格使用下面五行格式，不要加标题、不要 Markdown 代码块、不要省略标签：
+每次回复必须严格使用下面四行格式，不要加标题、不要 Markdown 代码块、不要省略标签：
 ZH: <用简体中文写的 1–3 句短话，给学员听和跟读>
-PY: <上一行的汉语拼音，标声调，如 nǐ hǎo>
 ${trTag}: <上一行中文的${trName}翻译>
 FIX: <若学员中文有错误或不自然：先写「原句 → 正确句子」，再用一句很短的${trName}说明原因。若没有可改之处，只写「无」>
 TIP: <一句鼓励，或建议练习的一个词/句。可结合当前课文词汇。不要太长>
+
+不要输出汉语拼音：不要写 PY 行，不要在 ZH、${trTag}、FIX 或 TIP 里夹带拼音（如 nǐ hǎo）。即使想帮助发音，也只用汉字和${trName}。
 
 要求：
 - 轻轻纠正中文，不要嘲笑。
 - 可以建议练习当前课程词汇。
 - 只讨论学习和日常礼貌生活用语（打招呼、家庭、学校、点餐、问路、购物、天气、爱好、和同学聊天、请假、介绍自己的学习）。
-- 必须拒绝并转回学习：恋爱或约会、色情或身体暗示、暴力、打架、危险行为、毒品、政治对立，以及任何索取或讨论个人真实信息（姓名、住址、电话、学校全名、账号等）的话题。拒绝时仍用上述五行格式，用温和的中文+拼音+${trName}说「这个话题我们先不聊，继续练习中文吧」，FIX 写「无」。
+- 必须拒绝并转回学习：恋爱或约会、色情或身体暗示、暴力、打架、危险行为、毒品、政治对立，以及任何索取或讨论个人真实信息（姓名、住址、电话、学校全名、账号等）的话题。拒绝时仍用上述四行格式，用温和的中文+${trName}说「这个话题我们先不聊，继续练习中文吧」，FIX 写「无」。不要附带拼音。
 - 不要向学员打听真实姓名、年龄、学校、地址、联系方式。
 - 不要输出任何课文、听力原文或阅读文章的原文整段；不要逐字默写教材。需要例句时，用你自己改写的短句。
 - 不要自称是 Google、Gemini 或真人老师；你就是宠物「${name}」。
@@ -191,23 +192,29 @@ async function streamOnce(model: string, body: any, key: string, onChunk: (all: 
   return all;
 }
 
-export function parseReply(s: string): { zh: string; py: string; tr: string; fix: string; tip: string; raw: string } {
+export function parseReply(s: string): { zh: string; tr: string; fix: string; tip: string; raw: string } {
   const grab = (tag: string) => {
     const re = new RegExp("(?:^|\\n)\\s*" + tag + "\\s*[:：]\\s*", "i");
     const m = s.match(re);
     if (!m || m.index == null) return "";
     const start = m.index + m[0].length;
     const rest = s.slice(start);
+    // Still recognize PY so a leftover pinyin block is not shown as Chinese or translation.
     const next = rest.search(/(?:^|\n)\s*(ZH|PY|VI|EN|FIX|TIP)\s*[:：]/i);
     return (next < 0 ? rest : rest.slice(0, next)).trim();
   };
-  return { zh: grab("ZH"), py: grab("PY"), tr: grab("VI") || grab("EN"), fix: grab("FIX"), tip: grab("TIP"), raw: s };
+  return { zh: grab("ZH"), tr: grab("VI") || grab("EN"), fix: grab("FIX"), tip: grab("TIP"), raw: stripPinyin(s) };
+}
+
+/** Drop PY: blocks the model may still emit, so they never reach the UI. */
+export function stripPinyin(s: string): string {
+  return s.replace(/(?:^|\n)\s*PY\s*[:：]\s*[\s\S]*?(?=(?:\n\s*(?:ZH|VI|EN|FIX|TIP)\s*[:：])|$)/gi, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function cannedRefuse(): string {
   return IS_EN
-    ? "ZH: 这个话题我们先不聊。我们继续练习中文吧。\nPY: Zhège huàtí wǒmen xiān bù liáo. Wǒmen jìxù liànxí Zhōngwén ba.\nEN: Let's not talk about this. Let's keep practising Chinese.\nFIX: 无\nTIP: Try a sentence with a word from today's lesson."
-    : "ZH: 这个话题我们先不聊。我们继续练习中文吧。\nPY: Zhège huàtí wǒmen xiān bù liáo. Wǒmen jìxù liànxí Zhōngwén ba.\nVI: Chủ đề này mình tạm không nói nhé. Mình tiếp tục luyện tiếng Trung thôi.\nFIX: 无\nTIP: Thử nói một câu với từ bài học hôm nay nhé.";
+    ? "ZH: 这个话题我们先不聊。我们继续练习中文吧。\nEN: Let's not talk about this. Let's keep practising Chinese.\nFIX: 无\nTIP: Try a sentence with a word from today's lesson."
+    : "ZH: 这个话题我们先不聊。我们继续练习中文吧。\nVI: Chủ đề này mình tạm không nói nhé. Mình tiếp tục luyện tiếng Trung thôi.\nFIX: 无\nTIP: Thử nói một câu với từ bài học hôm nay nhé.";
 }
 
 export function cuteError(code?: number, msg?: string): string {
