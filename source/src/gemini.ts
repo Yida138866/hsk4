@@ -69,7 +69,7 @@ ${trTag}: <上一行中文的${trName}翻译>
 FIX: <若学员中文有错误或不自然：先写「原句 → 正确句子」，再用一句很短的${trName}说明原因。若没有可改之处，只写「无」>
 TIP: <一句鼓励，或建议练习的一个词/句。可结合当前课文词汇。不要太长>
 
-不要输出汉语拼音：不要写 PY 行，不要在 ZH、${trTag}、FIX 或 TIP 里夹带拼音（如 nǐ hǎo）。即使想帮助发音，也只用汉字和${trName}。
+绝对不要写汉语拼音或任何汉字的拉丁转写（romanization）。不要写 PY 行，不要单独一行拼音，不要在括号或引号里加拼音（例如「感动」(gǎndòng) 或（nǐ hǎo）），也不要在 ZH、${trTag}、FIX、TIP 或任何其它地方夹带带声调的拼音（如 ā á ǎ à、ü、nǐ hǎo）。即使用户问怎么发音，也只用汉字和${trName}说明，绝不写拼音。
 
 要求：
 - 轻轻纠正中文，不要嘲笑。
@@ -192,6 +192,48 @@ async function streamOnce(model: string, body: any, key: string, onChunk: (all: 
   return all;
 }
 
+/** Pinyin-only diacritics (macrons, carons, ü-tones). Vietnamese never uses these. */
+const PY_MARK = /[āēīōūĀĒĪŌŪǎěǐǒǔǍĚǏǑǓǖǘǚǜǕǗǙǛüÜ]/;
+/** Letters that mark Vietnamese, not Hanyu pinyin. */
+const VI_MARK = /[ăâêôơưđĂÂÊÔƠƯĐắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữựạảãẹẻẽịỉĩọỏõụủũỵỷỹ]/;
+const LATIN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g;
+const LETTER = /[\p{L}\p{N}]/gu;
+
+function hasPyMark(s: string): boolean { return PY_MARK.test(s); }
+function hasViMark(s: string): boolean { return VI_MARK.test(s); }
+function latinRatio(s: string): number {
+  const letters = s.match(LETTER) || [];
+  if (!letters.length) return 0;
+  const latin = s.match(LATIN) || [];
+  return latin.length / letters.length;
+}
+
+/** A line that is mostly romanized pinyin and should not be shown. */
+export function isPinyinLine(line: string): boolean {
+  const t = line.trim();
+  if (!t) return false;
+  if (/^PY\s*[:：]/i.test(t)) return true;
+  if (!hasPyMark(t)) return false;
+  if (hasViMark(t)) return false;
+  return latinRatio(t) >= 0.55;
+}
+
+function stripParenPinyin(s: string): string {
+  return s.replace(/[（(]\s*[^）)]*[āēīōūĀĒĪŌŪǎěǐǒǔǍĚǏǑǓǖǘǚǜǕǗǙǛüÜ][^）)]*\s*[）)]/g, "").replace(/[ \t]{2,}/g, " ");
+}
+
+/** Remove pinyin blocks, lines, and parentheticals; keep Chinese and Vietnamese/English. */
+export function sanitizePinyin(s: string): string {
+  if (!s) return "";
+  let t = s.replace(/(?:^|\n)\s*PY\s*[:：]\s*[\s\S]*?(?=(?:\n\s*(?:ZH|VI|EN|FIX|TIP)\s*[:：])|$)/gi, "\n");
+  t = t.split(/\n/).filter((line) => !isPinyinLine(line)).join("\n");
+  t = stripParenPinyin(t);
+  return t.replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").trim();
+}
+
+/** @deprecated use sanitizePinyin */
+export function stripPinyin(s: string): string { return sanitizePinyin(s); }
+
 export function parseReply(s: string): { zh: string; tr: string; fix: string; tip: string; raw: string } {
   const grab = (tag: string) => {
     const re = new RegExp("(?:^|\\n)\\s*" + tag + "\\s*[:：]\\s*", "i");
@@ -199,16 +241,32 @@ export function parseReply(s: string): { zh: string; tr: string; fix: string; ti
     if (!m || m.index == null) return "";
     const start = m.index + m[0].length;
     const rest = s.slice(start);
-    // Still recognize PY so a leftover pinyin block is not shown as Chinese or translation.
+    // Recognize PY so a leftover pinyin block is not swallowed into ZH/VI.
     const next = rest.search(/(?:^|\n)\s*(ZH|PY|VI|EN|FIX|TIP)\s*[:：]/i);
     return (next < 0 ? rest : rest.slice(0, next)).trim();
   };
-  return { zh: grab("ZH"), tr: grab("VI") || grab("EN"), fix: grab("FIX"), tip: grab("TIP"), raw: stripPinyin(s) };
+  return {
+    zh: sanitizePinyin(grab("ZH")),
+    tr: sanitizePinyin(grab("VI") || grab("EN")),
+    fix: sanitizePinyin(grab("FIX")),
+    tip: sanitizePinyin(grab("TIP")),
+    raw: sanitizePinyin(s),
+  };
 }
 
-/** Drop PY: blocks the model may still emit, so they never reach the UI. */
-export function stripPinyin(s: string): string {
-  return s.replace(/(?:^|\n)\s*PY\s*[:：]\s*[\s\S]*?(?=(?:\n\s*(?:ZH|VI|EN|FIX|TIP)\s*[:：])|$)/gi, "\n").replace(/\n{3,}/g, "\n\n").trim();
+/** History sent back to the model: same fields, no pinyin for it to imitate. */
+export function sanitizeTurnForModel(role: "user" | "model", text: string): string {
+  if (role !== "model" || !text) return text;
+  const p = parseReply(text);
+  if (p.zh || p.tr) {
+    const parts: string[] = [];
+    if (p.zh) parts.push("ZH: " + p.zh);
+    if (p.tr) parts.push((IS_EN ? "EN: " : "VI: ") + p.tr);
+    if (p.fix) parts.push("FIX: " + p.fix);
+    if (p.tip) parts.push("TIP: " + p.tip);
+    return parts.join("\n");
+  }
+  return sanitizePinyin(text);
 }
 
 export function cannedRefuse(): string {

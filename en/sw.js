@@ -1,5 +1,5 @@
 /* HSK4 shell: network-first for same-origin GET. Never cache API or non-GET. */
-const CACHE = "hsk4-v4";
+const CACHE = "hsk4-v5";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
   if (/generativelanguage|googleapis\.com/i.test(u.href)) return;
   e.respondWith((async () => {
     try {
-      const net = await fetch(req);
+      const net = await fetch(req, { cache: "no-store" });
       if (net && net.ok) {
         const cache = await caches.open(CACHE);
         cache.put(req, net.clone());

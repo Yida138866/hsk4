@@ -1,5 +1,6 @@
 import { awardChatXp } from "./pet";
 import type { ChatMode } from "./gemini";
+import { sanitizeTurnForModel } from "./gemini";
 
 export type ChatMsg = { role: "user" | "model"; text: string; at: number; mode?: ChatMode };
 type Box = { by: Record<string, ChatMsg[]>; day: string; sent: number; xp: number };
@@ -41,7 +42,7 @@ export function clearChat(id = "pet") {
   save(b);
 }
 export function turnsForSend(id = "pet"): { role: "user" | "model"; text: string }[] {
-  return chatHistory(id).slice(-24).map((m) => ({ role: m.role, text: m.text }));
+  return chatHistory(id).slice(-24).map((m) => ({ role: m.role, text: sanitizeTurnForModel(m.role, m.text) }));
 }
 export function claimChatXp(): number {
   const b = load();

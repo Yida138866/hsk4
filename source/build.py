@@ -1,4 +1,4 @@
-import re, json, os, shutil, subprocess
+import re, json, os, shutil, subprocess, hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 # The pet system is part of the official site. PREVIEW=1 is ignored (no badge, no
 # [预览] title, no hsk4pv- storage rewrite). Output always goes to dist/.
@@ -200,6 +200,7 @@ for k, c in cfg.items():
     js = "window.HSK_DATA = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n"
     open(f"{c['dir']}/assets/data.js", "w").write(js)
     subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
+    app_v = hashlib.sha1(open(f"{c['dir']}/assets/app.js", "rb").read()).hexdigest()[:10]
     html = f"""<!doctype html>
 <html lang="{c['lang']}">
 <head>
@@ -246,8 +247,8 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 <script src="{'../' if k=='en' else ''}assets/listen.js"></script>
 <script src="assets/bank.js"></script>
 <script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script>if("serviceWorker" in navigator){{navigator.serviceWorker.register("./sw.js").catch(function(){{}})}}</script>
+<script src="assets/app.js?v={app_v}"></script>
+<script>if("serviceWorker" in navigator){{navigator.serviceWorker.register("./sw.js?v={app_v}").catch(function(){{}})}}</script>
 </body>
 </html>
 """
