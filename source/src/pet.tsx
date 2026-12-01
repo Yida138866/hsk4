@@ -669,7 +669,7 @@ function WardChip({ it, on, count, disabled, onClick }: { it: { id: string; icon
   );
 }
 function WardStrip({ children }: { children: (JSX.Element | null)[] | JSX.Element | null }) {
-  return <div className="ward-strip" style={{ display: "flex", gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch", padding: "2px 2px 6px", scrollbarWidth: "thin" }}>{children}</div>;
+  return <div className="ward-strip">{children}</div>;
 }
 function WardEmpty({ text, shop, setCat }: { text: string; shop: Item["cat"]; setCat: (c: Item["cat"]) => void }) {
   return (
@@ -695,27 +695,26 @@ function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (
     limited: VI ? "Chưa có quà giới hạn. Học trong dịp lễ là nhận được!" : "No limited gifts yet. Just study during a festival to receive them!",
   };
   return (
-    <div className="quick-ward" style={{ ...box, padding: "10px 8px 8px", marginTop: 8 }}>
-      <div className="ward-tabs" role="tablist" style={{ display: "flex", gap: 4, justifyContent: "space-between" }}>
+    <div className="quick-ward" style={{ ...box, padding: "8px 6px 7px", marginTop: 8, minWidth: 0, overflow: "hidden" }}>
+      <div className="ward-tabs" role="tablist">
         {WARD_TABS.map((t) => {
           const on = tab === t.id;
           return (
             <button key={t.id} type="button" role="tab" aria-selected={on} aria-expanded={on} className={`ward-tab ward-tab-${t.id}${on ? " on" : ""}`} onClick={() => setTab(on ? null : t.id)} style={{
-              flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "7px 2px 6px",
-              cursor: "pointer", fontFamily: "inherit", borderRadius: 16,
-              border: on ? "none" : "1.5px solid rgba(var(--pr),0.28)",
               background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)",
-              color: on ? "#fff" : "var(--head)", boxShadow: on ? "0 4px 10px rgba(var(--pr),0.26)" : "none",
+              color: on ? "#fff" : "var(--head)",
+              border: on ? "none" : "1.5px solid rgba(var(--pr),0.28)",
+              boxShadow: on ? "0 3px 8px rgba(var(--pr),0.26)" : "none",
             }}>
-              <span className="ward-ico" aria-hidden style={{ fontSize: 22, lineHeight: "24px" }}>{t.icon}</span>
-              <span lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 11.5, fontWeight: 800, lineHeight: "14px" }}>{t.zh}</span>
-              <span style={{ fontSize: 9, fontWeight: 700, lineHeight: "12px", opacity: 0.9, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{VI ? t.vi : t.en}</span>
+              <span className="ward-ico" aria-hidden>{t.icon}</span>
+              <span className="ward-zh" lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{t.zh}</span>
+              <span className="ward-sublab">{VI ? t.vi : t.en}</span>
             </button>
           );
         })}
       </div>
       {tab ? (
-        <div className={`ward-panel ward-panel-${tab}`} role="tabpanel" style={{ marginTop: 8 }}>
+        <div className={`ward-panel ward-panel-${tab}`} role="tabpanel">
           {tab === "acc" ? (acc.length ? <WardStrip key={s.equip.acc || "a"}>{wardSort(s, acc).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.acc} shop="acc" setCat={setCat} />) : null}
           {tab === "outfit" ? (outfits.length ? <WardStrip key={s.equip.outfit || "o"}>{wardSort(s, outfits).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.outfit} shop="outfit" setCat={setCat} />) : null}
           {tab === "food" ? (foods.length ? <WardStrip>{foods.map((f) => {
@@ -798,7 +797,7 @@ function PetTabInner() {
       <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "var(--head)" }}>✿ {L3("我的宠物", "Thú cưng", "My Pet")}</h2>
       {evNow() ? <EventBanner s={s} e={evNow() as Ev} /> : null}
       <div className="pet-main" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
-        <div style={{ flex: "1 1 260px", maxWidth: 360, position: "relative" }}>
+        <div style={{ flex: "1 1 260px", maxWidth: 360, minWidth: 0, width: "100%", position: "relative" }}>
           <div className="pet-stage-box" style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 8px 24px rgba(var(--dp),0.15)" }}>
             <button aria-label="pet" onClick={talk} style={{ cursor: "pointer", border: "none", padding: 0, background: "transparent", width: "100%", display: "block" }}>
               <PetSvg kind={s.pet} stage={st} mood={mood} equip={s.equip} size={"100%"} room tap={pop} care={care} dirty={st > 0 && s.dirty} />

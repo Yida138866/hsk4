@@ -217,8 +217,14 @@ rt{user-select:none}
 @keyframes pspark{0%{opacity:1;transform:scale(.5)}45%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-16px) scale(1.35)}}
 .widget-care{animation:pu 2s ease-in-out infinite}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.quick-ward{min-width:0}
-.ward-strip{-webkit-overflow-scrolling:touch;scrollbar-color:rgba(var(--pr),0.35) transparent}
+.quick-ward{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.ward-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%;min-width:0}
+.ward-tab{min-width:0;width:100%;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:5px 1px 4px;border-radius:14px;cursor:pointer;font-family:inherit;overflow:hidden}
+.ward-tab .ward-ico{font-size:18px;line-height:20px}
+.ward-tab .ward-zh{font-size:10px;font-weight:800;line-height:13px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ward-tab .ward-sublab{font-size:8px;font-weight:700;line-height:10px;opacity:.9;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ward-panel{min-width:0;max-width:100%;overflow:hidden;margin-top:7px}
+.ward-strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(var(--pr),0.35) transparent;min-width:0;max-width:100%}
 .ward-strip::-webkit-scrollbar{height:5px}
 .ward-strip::-webkit-scrollbar-thumb{background:rgba(var(--pr),0.35);border-radius:99px}
 @media (min-width:640px){.shop{grid-template-columns:repeat(4,minmax(0,1fr))}}
