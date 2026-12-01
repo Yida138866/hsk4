@@ -6,6 +6,7 @@ import { PET_ON, PetTab, petEvent, quizWrong } from "./pet";
 import { FavStar, useFavs, extraGloss } from "./fav";
 import { QuizCelebrate, pickFx } from "./celebrate";
 import { ListenTab, stopListen } from "./listen";
+import { rememberView } from "./dock";
 import type { FxKind } from "./celebrate";
 
 type Word = { h: string; p: string; pos: string; m: string; l: number };
@@ -1122,10 +1123,11 @@ function Flashcards({ words }: { words: Word[] }) {
 export default function App() {
   const t = useGrokTheme();
   const [tab, setTab] = useState<string>("plan");
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; if (typeof d === "string") { setTab(d); setTimeout(() => { const el = document.getElementById("pet-top"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); } }; window.addEventListener("hsk4-goto", f); return () => window.removeEventListener("hsk4-goto", f); }, []);
+  useEffect(() => { const f = (e: Event) => { const raw = (e as CustomEvent).detail; const tab = typeof raw === "string" ? raw : raw && raw.tab; const scroll = typeof raw === "string" ? (raw === "pet" ? "pet-top" : "") : (raw && (raw.scroll || (raw.tab === "pet" ? "pet-top" : ""))) || ""; if (typeof tab === "string") { if (tab !== "listen") stopListen(); setTab(tab); rememberView(tab); if (scroll) setTimeout(() => { const el = document.getElementById(scroll); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } }; window.addEventListener("hsk4-goto", f); return () => window.removeEventListener("hsk4-goto", f); }, []);
   const [week, setWeek] = useState<string>("0");
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [lesson, setLesson] = useState<string>("1");
+  useEffect(() => { rememberView(tab, lesson); }, [tab, lesson]);
   const [view, setView] = useState<string>("words");
   const [lLesson, setLLesson] = useState<string>("1");
   const [pAns, setPAns] = useState<Record<string, number>>({});

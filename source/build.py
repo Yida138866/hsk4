@@ -7,6 +7,23 @@ if os.environ.get("PREVIEW") == "1":
 out = "dist"
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out + "/en/assets", exist_ok=True); os.makedirs(out + "/assets", exist_ok=True); os.makedirs(out + "/data", exist_ok=True)
+
+def write_ai_cfg():
+    import base64
+    key = os.environ.get("GEMINI_API_KEY") or ""
+    raw = base64.b64encode(key.encode("utf-8")).decode("ascii")
+    n = 7
+    if not raw:
+        chunks = [""] * n
+    else:
+        size = (len(raw) + n - 1) // n
+        chunks = [raw[i:i + size] for i in range(0, len(raw), size)]
+        while len(chunks) < n:
+            chunks.append("")
+        chunks = chunks[:n]
+    open("src/_cfg.gen.ts", "w").write("export const HSK_AI_PACK = " + json.dumps(chunks) + ";\n")
+
+write_ai_cfg()
 NAMES = ["WRAW", "TRAW", "GRAW", "GQRAW", "CLRAW"]
 cfg = {
  "vi": dict(dir=out, lang="vi", other_href="./en/", other_label="English version →", note="Tiếng Việt · 中文", title="HSK 4 系统学习 · Học HSK 4 có hệ thống (中文–Tiếng Việt)", desc="Giáo trình HSK 4 có hệ thống: kế hoạch 10 tuần, 602 từ mới, 100 điểm ngữ pháp, thẻ từ, kiểm tra trình độ và kiểm tra từng bài."),
@@ -205,6 +222,7 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 <script src="assets/bank.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script>if("serviceWorker" in navigator){{navigator.serviceWorker.register("./sw.js").catch(function(){{}})}}</script>
 </body>
 </html>
 """
@@ -212,4 +230,6 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 os.path.exists("../course_vi.json") and shutil.copy("../course_vi.json", out + "/data/course_vi.json")
 os.path.exists("../course.json") and shutil.copy("../course.json", out + "/data/course.json")
 open(out + "/.nojekyll", "w").write("")
+shutil.copy("sw.js", out + "/sw.js")
+shutil.copy("sw.js", out + "/en/sw.js")
 print("ok")

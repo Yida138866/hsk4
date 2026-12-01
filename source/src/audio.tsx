@@ -58,12 +58,23 @@ let sp: HTMLAudioElement | null = null;
 let spToken = 0;
 const speechSubs = new Set<() => void>();
 export let speaking = "";
+let speechMuted = false;
+export function setSpeechMuted(v: boolean) { speechMuted = !!v; if (speechMuted) stopSpeech(); }
+export function isSpeechMuted() { return speechMuted; }
+export async function speakText(text: string, k = "tts"): Promise<boolean> {
+  if (speechMuted || !text) return false;
+  stopSpeech(); const tok = ++spToken; duckOn(); setSpeaking(k);
+  await tts(text);
+  if (tok === spToken) { duckOff(); setSpeaking(""); return true; }
+  return false;
+}
 const setSpeaking = (k: string) => { speaking = k; speechSubs.forEach((f) => f()); };
 export function useSpeaking(): string { const [, f] = useState(0); useEffect(() => { const g = () => f((x: number) => x + 1); speechSubs.add(g); return () => { speechSubs.delete(g); }; }, []); return speaking; }
 const duckOn = () => { duck = 0.12; applyVol(); };
 const duckOff = () => { duck = 1; applyVol(); };
 function tts(text: string): Promise<void> {
   return new Promise((res) => {
+    if (speechMuted) { res(); return; }
     try {
       const s = window.speechSynthesis; if (!s) { res(); return; }
       const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; u.rate = 0.9;
@@ -86,6 +97,7 @@ function playFile(path: string, text: string, tok: number): Promise<void> {
 export function stopSpeech() { spToken++; if (sp) { sp.pause(); } try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } duckOff(); setSpeaking(""); }
 /** Play a list of [audioPath, text, key] items in order. */
 export async function speakSeq(items: [string, string, string][]): Promise<boolean> {
+  if (speechMuted) return false;
   stopSpeech(); const tok = ++spToken; duckOn();
   for (const [p, t, k] of items) { if (tok !== spToken) return false; setSpeaking(k); await playFile(p, t, tok); if (tok !== spToken) return false; await new Promise((r) => setTimeout(r, 250)); }
   if (tok === spToken) { duckOff(); setSpeaking(""); return true; }

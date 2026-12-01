@@ -8,6 +8,8 @@ import { LINES } from "./pet_lines";
 import { activeEvent, EVENTS, EV_STEPS } from "./petevents";
 import type { Ev } from "./petevents";
 import { ClassCard, TeacherView } from "./petcard";
+import { PetMenu, DockPeek, type Panel } from "./pmenu";
+import { useDockState } from "./dock";
 import type { CardData } from "./petcard";
 
 declare const __PET__: boolean;
@@ -158,6 +160,17 @@ function addFood(id: "rice" | "milk" | "cake", n = 1): string {
   if (nxt <= cur) return "";
   const f = FOODS.find((x) => x.id === id);
   return f ? `+${nxt - cur}${f.icon}` : "";
+}
+/** Small XP for chatting. Does not consume the daily study cap of 60. */
+export function awardChatXp(n = 1): number {
+  if (!PET_ON || !S.pet || n <= 0) return 0;
+  touchDay();
+  S.xp += n;
+  evGain(n);
+  const before = S.stage, now = stageOf(S);
+  if (now > before) finish([]);
+  else { evUnlock(); save(); }
+  return n;
 }
 function gainXp(n: number): number {
   const bonus = ciCur(S) >= 7 ? 1.1 : 1;
@@ -739,7 +752,7 @@ function PetTabInner() {
       <CheckIn s={s} />
       <WrongBook s={s} />
       <PetQuiz s={s} />
-      <div style={{ ...box }}>
+      <div id="pet-shop" style={{ ...box }}>
         <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🛍️ {L3("商店", "Cửa hàng", "Shop")}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           {([["acc", "饰品", "Phụ kiện", "Accessories"], ["outfit", "衣服", "Trang phục", "Outfits"], ["food", "美食", "Đồ ăn", "Food"], ["room", "房间", "Phòng", "Rooms"], ["furn", "家具", "Nội thất", "Furniture"], ["hold", "限定", "Quà dịp lễ", "Festival gifts"]] as [Item["cat"], string, string, string][]).map(([c, zh, v, e]) => <button key={c} onClick={() => setCat(c)} style={btn(cat === c)}>{zh} · {VI ? v : e}</button>)}
@@ -1076,19 +1089,23 @@ function ImportBox({ code, setCode, msg, setMsg }: { code: string; setCode: (s: 
 
 export function PetWidget() {
   const s = usePet(); const ts = useToasts();
-  if (!PET_ON) return null;
-  const st = stageOf(s); const next = STAGES[Math.min(4, st + 1)];
-  const go = () => window.dispatchEvent(new CustomEvent("hsk4-goto", { detail: "pet" }));
+  const dock = useDockState();
+  const [menu, setMenu] = useState(false);
+  const [panel, setPanel] = useState<Panel>("menu");
   const [wTap, setWTap] = useState(0);
+  const go = () => window.dispatchEvent(new CustomEvent("hsk4-goto", { detail: "pet" }));
+  const openMenu = () => { setPanel("menu"); setMenu((x) => !x); };
+  const closeMenu = () => { setMenu(false); setPanel("menu"); };
   useEffect(() => {
     if (PET_ON && TEACHER) setTimeout(() => { go(); setTimeout(() => { const e = document.getElementById("teacher-top"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" }); }, 120); }, 60);
     const id = window.setInterval(() => { if (syncCare(S)) save(); }, 60000);
     return () => clearInterval(id);
   }, []);
+  if (!PET_ON) return null;
+  const st = stageOf(s); const next = STAGES[Math.min(4, st + 1)];
   const ev = evNow();
   const careNeed = needsCare(s);
-  return (
-    <>
+  const toasts = (
       <div className="toasts" aria-live="polite" style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 96, zIndex: 80, display: "flex", flexDirection: "column", gap: 8, alignItems: "center", pointerEvents: "none", width: "min(92vw, 420px)" }}>
         {ts.slice(-3).map((t) => t.kind === "level"
           ? <div key={t.id} className="levelup" style={{ pointerEvents: "none", background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(var(--dp),0.3)", textAlign: "center", border: "2px solid var(--pri)", width: "100%" }}>
@@ -1100,7 +1117,14 @@ export function PetWidget() {
           </div>
           : <div key={t.id} className="toast" style={{ background: t.kind === "gift" ? "linear-gradient(135deg,var(--warm),var(--soft1))" : "var(--sf-c)", borderRadius: 9999, padding: "9px 16px", boxShadow: "0 8px 24px rgba(var(--dp),0.22)", fontSize: 14, fontWeight: 800, color: "var(--head)", border: "1.5px solid rgba(var(--bd),0.95)", display: "inline-flex", alignItems: "center", gap: 6 }}>{t.iconId && CUSTOM_ICONS.has(t.iconId) ? <ItemIcon id={t.iconId} fallback="" size={20} /> : null}{t.text}</div>)}
       </div>
-      <button className="pet-widget" aria-label={VI ? "Thú cưng của tôi" : "My pet"} onClick={() => { setWTap((x) => x + 1); go(); }} style={{ position: "fixed", right: 12, bottom: 12, zIndex: 70, cursor: "pointer", border: "2px solid rgba(var(--bd),0.95)", background: "rgba(var(--sf),0.95)", borderRadius: 24, padding: "6px 10px 8px", boxShadow: "0 8px 22px rgba(var(--dp),0.2)", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, width: 84, overflow: "hidden" }}>
+  );
+  if (dock.hidden) return <><DockPeek kind="hide" />{toasts}</>;
+  if (dock.minimized) return <><DockPeek kind="min" />{toasts}<PetMenu open={menu} panel={panel} setPanel={setPanel} onClose={closeMenu} /></>;
+  return (
+    <>
+      {toasts}
+      <PetMenu open={menu} panel={panel} setPanel={setPanel} onClose={closeMenu} />
+      <button className="pet-widget" aria-label={VI ? "Thú cưng của tôi" : "My pet"} aria-expanded={menu} onClick={() => { setWTap((x) => x + 1); openMenu(); }} style={{ position: "fixed", right: 12, bottom: "calc(12px + env(safe-area-inset-bottom, 0px))", zIndex: 70, cursor: "pointer", border: "2px solid rgba(var(--bd),0.95)", background: "rgba(var(--sf),0.95)", borderRadius: 24, padding: "6px 10px 8px", boxShadow: "0 8px 22px rgba(var(--dp),0.2)", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, width: 84, overflow: "hidden" }}>
         {ev ? <span className="widget-ev" aria-hidden style={{ position: "absolute", top: -10, left: -8, fontSize: 22 }}>{ev.icon}</span> : null}
         {careNeed ? <span className="widget-care" aria-label={VI ? "Cần chăm sóc" : "Needs care"} style={{ position: "absolute", top: 4, right: 6, minWidth: 20, height: 20, padding: "0 4px", borderRadius: 9999, background: "#ff5fa2", color: "#fff", fontSize: 11, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(var(--pr),0.45)", zIndex: 2 }}>{careNeed.poop ? "💩" : careNeed.dirty ? "🫧" : "🍙"}</span> : null}
         {s.pet ? <PetSvg kind={s.pet} stage={st} mood={moodOf(s)} equip={s.equip} size={58} lite tap={wTap} dirty={st > 0 && s.dirty} /> : <span style={{ fontSize: 34, lineHeight: "50px" }}>🥚</span>}
