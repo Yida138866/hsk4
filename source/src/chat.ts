@@ -1,11 +1,11 @@
 import { awardChatXp } from "./pet";
-import type { ChatMode } from "./gemini";
+import { normalizeMode, type ChatMode, type StoredChatMode } from "./gemini";
 import { sanitizeTurnForModel } from "./gemini";
 
-export type ChatMsg = { role: "user" | "model"; text: string; at: number; mode?: ChatMode };
+export type ChatMsg = { role: "user" | "model"; text: string; at: number; mode?: StoredChatMode };
 type Box = { by: Record<string, ChatMsg[]>; day: string; sent: number; xp: number };
 const KEY = "hsk4-chat-v1";
-const MAX_STORE = 50;
+const MAX_STORE = 120;
 const DAILY_CAP = 80;
 const XP_CAP = 10;
 
@@ -19,12 +19,26 @@ function load(): Box {
   try { b = { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* */ }
   if (!b.by || typeof b.by !== "object") b.by = {};
   if (b.day !== today()) { b.day = today(); b.sent = 0; b.xp = 0; }
+  let dirty = false;
+  for (const id of Object.keys(b.by)) {
+    const list = b.by[id];
+    if (!Array.isArray(list)) continue;
+    for (const m of list) {
+      const next = normalizeMode(m.mode);
+      if (m.mode !== next) { m.mode = next; dirty = true; }
+    }
+  }
+  if (dirty) save(b);
   return b;
 }
 function save(b: Box) { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* */ } }
 
 export const CHAT_DAILY_CAP = DAILY_CAP;
-export function chatHistory(id = "pet"): ChatMsg[] { return (load().by[id] || []).slice(); }
+export function chatHistory(id = "pet", mode?: ChatMode): ChatMsg[] {
+  const all = (load().by[id] || []).slice();
+  if (!mode) return all;
+  return all.filter((m) => normalizeMode(m.mode) === mode);
+}
 export function chatLeft(): number { const b = load(); return Math.max(0, DAILY_CAP - (b.sent || 0)); }
 export function canSendChat(): boolean { return chatLeft() > 0; }
 
@@ -41,8 +55,9 @@ export function clearChat(id = "pet") {
   b.by[id] = [];
   save(b);
 }
-export function turnsForSend(id = "pet"): { role: "user" | "model"; text: string }[] {
-  return chatHistory(id).slice(-24).map((m) => ({ role: m.role, text: sanitizeTurnForModel(m.role, m.text) }));
+export function turnsForSend(id = "pet", mode?: ChatMode, limit = 24): { role: "user" | "model"; text: string }[] {
+  const list = mode ? chatHistory(id, mode) : chatHistory(id);
+  return list.slice(-limit).map((m) => ({ role: m.role, text: sanitizeTurnForModel(m.role, m.text) }));
 }
 export function claimChatXp(): number {
   const b = load();
