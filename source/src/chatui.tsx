@@ -75,6 +75,21 @@ function useChatFrame(onClose: () => void, histKey: string) {
   return { rootRef, close };
 }
 
+
+function TypingDots({ label }: { label: string }) {
+  return (
+    <div style={{ display: "flex", gap: 5, padding: "8px 4px", alignItems: "center" }} aria-live="polite" aria-label={label}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} style={{
+          width: 7, height: 7, borderRadius: 99, background: "var(--acc)",
+          animation: `hsk-dot 1s ease-in-out ${i * 0.16}s infinite`,
+        }} />
+      ))}
+      <style>{`@keyframes hsk-dot{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}`}</style>
+    </div>
+  );
+}
+
 function labMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; return IS_EN ? `${m.zh} · ${m.en}` : `${m.zh} · ${m.vi}`; }
 function hintMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; return IS_EN ? m.hintEn : m.hintVi; }
 function labScene(id: RoleScene) { const s = SCENES.find((x) => x.id === id)!; return IS_EN ? `${s.zh} · ${s.en}` : `${s.zh} · ${s.vi}`; }
@@ -110,26 +125,32 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
   const [err, setErr] = useState("");
   const [left, setLeft] = useState(() => chatLeft());
   const [stream, setStream] = useState("");
+  const [canRetry, setCanRetry] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const recRef = useRef<any>(null);
   const [listening, setListening] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const lastUser = useRef("");
 
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [msgs, stream, busy]);
   useEffect(() => () => { abort.current?.abort(); stopSpeech(); try { recRef.current?.stop(); } catch { /* */ } }, []);
 
   const hasMic = typeof window !== "undefined" && !!( (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition );
 
-  const send = async (text: string) => {
+  const send = async (text: string, opts?: { reuseUser?: boolean }) => {
     const t = text.trim();
     if (!t || busy) return;
     setErr("");
+    setCanRetry(false);
     if (!hasAi()) { setErr(cuteError(0, "no-key")); return; }
-    if (!canSendChat()) { setErr(IS_EN ? `Today's chat limit (${CHAT_DAILY_CAP}) is reached. See you tomorrow!` : `Hôm nay đã đủ ${CHAT_DAILY_CAP} lượt trò chuyện. Mai mình nói tiếp nhé!`); return; }
-    const user: { role: "user"; text: string; at: number; mode: ChatMode } = { role: "user", text: t, at: Date.now(), mode };
-    pushChat("pet", user);
-    setMsgs(chatHistory("pet"));
-    setDraft("");
+    if (!opts?.reuseUser) {
+      if (!canSendChat()) { setErr(IS_EN ? `Today's chat limit (${CHAT_DAILY_CAP}) is reached. See you tomorrow!` : `Hôm nay đã đủ ${CHAT_DAILY_CAP} lượt trò chuyện. Mai mình nói tiếp nhé!`); return; }
+      const user: { role: "user"; text: string; at: number; mode: ChatMode } = { role: "user", text: t, at: Date.now(), mode };
+      pushChat("pet", user);
+      setMsgs(chatHistory("pet"));
+      setDraft("");
+    }
+    lastUser.current = t;
     setBusy(true);
     setStream("");
     const ac = new AbortController();
@@ -147,19 +168,22 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
         if (zh) speakText(zh, "chat:" + zh);
       }
     } catch (e: any) {
-      if (e?.message === "abort") { setBusy(false); setStream(""); setLeft(chatLeft()); return; }
-      if (e?.code === 451 || e?.message === "safety") {
+      if (e?.message === "abort") {
+        /* user stopped or left */
+      } else if (e?.code === 451 || e?.message === "safety") {
         const out = cannedRefuse();
         pushChat("pet", { role: "model", text: out, at: Date.now(), mode });
         setMsgs(chatHistory("pet"));
       } else {
         setErr(cuteError(e?.code, e?.message));
+        setCanRetry(true);
       }
+    } finally {
+      setStream("");
+      setBusy(false);
+      setLeft(chatLeft());
+      abort.current = null;
     }
-    setStream("");
-    setBusy(false);
-    setLeft(chatLeft());
-    abort.current = null;
   };
 
   const toggleMic = () => {
@@ -220,14 +244,23 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
             : <div key={i} style={{ alignSelf: "flex-start", maxWidth: "92%" }}><Bubble text={m.text} /></div>
           )}
           {busy && stream ? <div style={{ alignSelf: "flex-start", maxWidth: "92%" }}><Bubble text={stream} pending /></div> : null}
-          {busy && !stream ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{LT("Đang nghĩ…", "Thinking…")}</div> : null}
+          {busy && !stream ? <TypingDots label={LT("Đang nghĩ…", "Thinking…")} /> : null}
         </div>
-        {err ? <div style={{ margin: "0 12px 8px", padding: "8px 10px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", fontSize: 13 }}>{err}</div> : null}
+        {err ? (
+          <div style={{ margin: "0 12px 8px", padding: "8px 10px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
+            <span style={{ flex: 1 }}>{err}</span>
+            {canRetry ? (
+              <button type="button" onClick={() => send(lastUser.current, { reuseUser: true })} style={{ cursor: "pointer", flex: "0 0 auto", border: "none", borderRadius: 999, padding: "6px 10px", background: "linear-gradient(135deg,var(--g1),var(--g2))", color: "#fff", fontWeight: 800, fontFamily: "inherit", fontSize: 12 }}>
+                {LT("重试 · Thử lại", "Retry")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <form className="hsk-chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ display: "flex", gap: 6, padding: "8px 10px calc(10px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid rgba(var(--bd),0.6)", alignItems: "flex-end", flex: "0 0 auto" }}>
           {hasMic ? (
             <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto" }}>🎤</button>
           ) : null}
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2}
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} disabled={busy}
             placeholder={LT("Nhập tiếng Trung…", "Type in Chinese…")}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft); } }}
             style={{ flex: 1, resize: "none", borderRadius: 14, border: "1.5px solid rgba(var(--bd),0.8)", background: "var(--sf-c)", color: "var(--ink-c)", padding: "8px 10px", fontFamily: "inherit", fontSize: 15, lineHeight: "20px" }} />
