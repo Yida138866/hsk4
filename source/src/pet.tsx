@@ -29,11 +29,26 @@ export const DAILY_CAP = 60; // study XP per day; check-in and the pet quiz are 
 export const XP_RULES = { task: 10, cards: 8, listen: 6, quizPerPoint: 2, rtestPerPoint: 1 };
 export const PQ_RULES = { perRight: 4, perRightStars: 1, perfectXp: 5, perfectHearts: 1, n: 5 };
 export function ciReward(day: number) { return day <= 3 ? { xp: 10, s: 1 } : day <= 6 ? { xp: 15, s: 2 } : { xp: 20, s: 3 }; }
-export const CARE_RULES = { stepMs: 30 * 60 * 1000, maxSteps: 144, hungerPerHr: 2, cleanPerHr: 1, cleanPerPoopHr: 1.5, poopIntervalMin: 360, maxPoop: 3, bagMax: 20, neglectXpMult: 0.85 };
+export const CARE_RULES = {
+  stepMs: 30 * 60 * 1000, // 30 minutes
+  maxSteps: 96, // catch-up cap: 48 hours
+  hungerPerHr: 2.75, // ~23.6h from 100 until hunger < 35
+  cleanPerHr: 1.05, // ~42.9h from 100 until clean <= 55 (no poop)
+  cleanPerPoopHr: 0.25,
+  poopIntervalMin: 36 * 60, // 36 hours
+  poopCleanHit: 3,
+  maxPoop: 2,
+  bagMax: 20,
+  neglectXpMult: 0.85,
+  floorHunger: 20,
+  floorClean: 30,
+  hungryAt: 35,
+  dirtyAt: 55,
+};
 export const FOODS: { id: "rice" | "milk" | "cake"; icon: string; zh: string; vi: string; en: string; fill: number; happy: number }[] = [
-  { id: "rice", icon: "🍙", zh: "饭团", vi: "Cơm nắm", en: "Rice ball", fill: 15, happy: 4 },
-  { id: "milk", icon: "🍓", zh: "草莓奶", vi: "Sữa dâu", en: "Berry milk", fill: 25, happy: 6 },
-  { id: "cake", icon: "🍰", zh: "小蛋糕", vi: "Bánh kem", en: "Shortcake", fill: 40, happy: 10 },
+  { id: "rice", icon: "🍙", zh: "饭团", vi: "Cơm nắm", en: "Rice ball", fill: 25, happy: 4 },
+  { id: "milk", icon: "🍓", zh: "草莓奶", vi: "Sữa dâu", en: "Berry milk", fill: 40, happy: 6 },
+  { id: "cake", icon: "🍰", zh: "小蛋糕", vi: "Bánh kem", en: "Shortcake", fill: 60, happy: 10 },
 ];
 export const PETS: [Kind, string, string, string][] = [["bunny", "小兔子", "Thỏ con", "Bunny"], ["panda", "小熊猫", "Gấu trúc nhỏ", "Little panda"], ["kitten", "小灰猫", "Mèo xám", "Grey kitten"], ["tiger", "小老虎", "Hổ con", "Little tiger"], ["dragon", "小龙", "Rồng con", "Little dragon"], ["puppy", "小狗", "Cún con", "Puppy"]];
 
@@ -41,7 +56,7 @@ type PQ = { day: string; items: { id: string; perm: number[] }[]; ans: number[];
 type Grad = { pet: Kind; name: string; equip: Equip; date: string; xp: number; born: number };
 type St = {
   v: 2; pet: Kind | null; name: string; xp: number; stars: number; hearts: number; happy: number;
-  hunger: number; clean: number; poop: number; dirty: boolean; careAt: number; poopIn: number; bag: Record<string, number>;
+  hunger: number; clean: number; poop: number; dirty: boolean; careAt: number; poopIn: number; careV?: number; bag: Record<string, number>;
   owned: string[]; equip: Equip; lessons: number[]; ready: boolean; best: number;
   day: string; dayXp: number; claims: Record<string, string>; streak: number; maxStreak: number; lastDay: string;
   stats: { lquiz?: number; cards: number; listen: number; quiz100: number; quiz: number; rtest: number; fed: number; tasks: number; checkins: number; pq: number; pq5: number; cleaned: number; bathed: number };
@@ -54,7 +69,7 @@ type WB = { src: string; l: number; ty: string; t: number; n?: number };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dayStr = (off: number) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00") - Date.parse(a + "T00:00:00")) / 86400000);
-const fresh = (): St => ({ v: 2, pet: null, name: "", xp: 0, stars: 0, hearts: 0, happy: 70, hunger: 100, clean: 100, poop: 0, dirty: false, careAt: Date.now(), poopIn: CARE_RULES.poopIntervalMin, bag: { rice: 1, milk: 0, cake: 0 }, owned: [], equip: { furn: [] }, lessons: [], ready: false, best: -1, day: today(), dayXp: 0, claims: {}, streak: 0, maxStreak: 0, lastDay: "", stats: { cards: 0, listen: 0, quiz100: 0, quiz: 0, rtest: 0, fed: 0, tasks: 0, checkins: 0, pq: 0, pq5: 0, cleaned: 0, bathed: 0 }, gifts: [], stage: 0, born: Date.now(), minStage: 0, ciLast: "", ciStreak: 0, ciMax: 0, ciDays: [], pq: null, grads: [], gradDone: false, gradDate: "", earned: [], wb: {}, wbCleared: 0, lastPass: null, evXp: {}, cardName: "", cardClass: "" });
+const fresh = (): St => ({ v: 2, pet: null, name: "", xp: 0, stars: 0, hearts: 0, happy: 70, hunger: 100, clean: 100, poop: 0, dirty: false, careAt: Date.now(), poopIn: CARE_RULES.poopIntervalMin, careV: 2, bag: { rice: 1, milk: 0, cake: 0 }, owned: [], equip: { furn: [] }, lessons: [], ready: false, best: -1, day: today(), dayXp: 0, claims: {}, streak: 0, maxStreak: 0, lastDay: "", stats: { cards: 0, listen: 0, quiz100: 0, quiz: 0, rtest: 0, fed: 0, tasks: 0, checkins: 0, pq: 0, pq5: 0, cleaned: 0, bathed: 0 }, gifts: [], stage: 0, born: Date.now(), minStage: 0, ciLast: "", ciStreak: 0, ciMax: 0, ciDays: [], pq: null, grads: [], gradDone: false, gradDate: "", earned: [], wb: {}, wbCleared: 0, lastPass: null, evXp: {}, cardName: "", cardClass: "" });
 // Pet name: the student's own name (required), whitespace-trimmed.
 export function petName(n: string | undefined | null): string { return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12); }
 // v1 → v2 + care migration: never demote a pet; existing pets start full & clean.
@@ -75,6 +90,12 @@ function migrate(o: Record<string, unknown>): St {
   m.dirty = !!m.dirty;
   m.careAt = Number(m.careAt || Date.now());
   m.poopIn = Number(m.poopIn ?? CARE_RULES.poopIntervalMin);
+  // careV 2: rebalance poop timer (old interval was 360 minutes). Run once; do not rewind hunger/clean.
+  if (o.careV !== 2) {
+    const oldInt = 360;
+    if (m.poopIn > 0 && m.poopIn <= oldInt) m.poopIn = Math.round(m.poopIn * (CARE_RULES.poopIntervalMin / oldInt));
+    m.careV = 2;
+  }
   return m;
 }
 function syncCare(s: St, now = Date.now()): boolean {
@@ -87,17 +108,20 @@ function syncCare(s: St, now = Date.now()): boolean {
   const dt = Math.max(0, now - (s.careAt || now));
   const steps = Math.min(CARE_RULES.maxSteps, Math.floor(dt / CARE_RULES.stepMs));
   if (steps <= 0) return false;
+  const stepHr = CARE_RULES.stepMs / 3600000;
+  const stepMin = CARE_RULES.stepMs / 60000;
   for (let i = 0; i < steps; i++) {
-    s.hunger = Math.max(0, s.hunger - 1);
-    s.clean = Math.max(0, Math.round((s.clean - (0.5 + 0.75 * s.poop)) * 10) / 10);
-    s.poopIn = (s.poopIn ?? CARE_RULES.poopIntervalMin) - 30;
+    s.hunger = Math.max(0, s.hunger - CARE_RULES.hungerPerHr * stepHr);
+    s.clean = Math.max(0, s.clean - (CARE_RULES.cleanPerHr + CARE_RULES.cleanPerPoopHr * s.poop) * stepHr);
+    s.poopIn = (s.poopIn ?? CARE_RULES.poopIntervalMin) - stepMin;
     while (s.poopIn <= 0) {
       s.poopIn += CARE_RULES.poopIntervalMin;
-      if (s.poop < CARE_RULES.maxPoop) { s.poop += 1; s.clean = Math.max(0, Math.round((s.clean - 8) * 10) / 10); }
+      if (s.poop < CARE_RULES.maxPoop) { s.poop += 1; s.clean = Math.max(0, s.clean - CARE_RULES.poopCleanHit); }
     }
   }
-  if (s.clean <= 55) s.dirty = true;
-  else if (!s.dirty && steps >= 4 && Math.random() < (s.poop > 0 ? 0.35 : 0.12)) { s.dirty = true; s.clean = Math.min(s.clean, 75); }
+  s.hunger = Math.max(CARE_RULES.floorHunger, Math.min(100, Math.round(s.hunger * 10) / 10));
+  s.clean = Math.max(CARE_RULES.floorClean, Math.min(100, Math.round(s.clean * 10) / 10));
+  if (s.clean <= CARE_RULES.dirtyAt) s.dirty = true;
   s.careAt = dt > CARE_RULES.maxSteps * CARE_RULES.stepMs ? now : (s.careAt || now) + steps * CARE_RULES.stepMs;
   return true;
 }
@@ -131,11 +155,11 @@ export function moodOf(s: St): string {
 }
 export function xpMult(s: St): number {
   if (!s.pet || stageOf(s) <= 0) return 1;
-  return s.hunger < 30 || s.dirty || s.poop >= 2 || happyOf(s) < 40 ? CARE_RULES.neglectXpMult : 1;
+  return s.hunger < 25 || s.dirty || s.poop >= 2 || happyOf(s) < 40 ? CARE_RULES.neglectXpMult : 1;
 }
 export function needsCare(s: St): { hungry: boolean; poop: boolean; dirty: boolean } | null {
   if (!s.pet || stageOf(s) <= 0) return null;
-  const hungry = s.hunger < 35; const poop = s.poop > 0; const dirty = s.dirty || s.clean < 55;
+  const hungry = s.hunger < CARE_RULES.hungryAt; const poop = s.poop > 0; const dirty = s.dirty || s.clean < CARE_RULES.dirtyAt;
   return hungry || poop || dirty ? { hungry, poop, dirty } : null;
 }
 export function ciCur(s: St): number { if (!s.ciLast) return 0; return dayDiff(s.ciLast, today()) <= 1 ? s.ciStreak : 0; }
@@ -484,8 +508,6 @@ function afterEat(fill: number, happyGain: number, icon: string, iconId?: string
   S.hunger = Math.min(100, S.hunger + fill);
   S.happy = Math.min(100, S.happy + happyGain);
   S.stats.fed++;
-  S.poopIn = (S.poopIn ?? CARE_RULES.poopIntervalMin) - 180;
-  if (S.poopIn <= 0) { S.poopIn += CARE_RULES.poopIntervalMin; if (S.poop < CARE_RULES.maxPoop) { S.poop += 1; S.clean = Math.max(0, Math.round((S.clean - 8) * 10) / 10); } }
   const l = say(S.hunger >= 95 ? "full" : "fed");
   toast(iconId && CUSTOM_ICONS.has(iconId) ? `+${fill}% ${VI ? "độ no" : "full"}${l ? " · " + l.zh : ""}` : `${icon} +${fill}% ${VI ? "độ no" : "full"}${l ? " · " + l.zh : ""}`, "info", undefined, iconId);
   finish([]);
