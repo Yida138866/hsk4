@@ -226,7 +226,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
             <div className="hsk-chat-av" aria-hidden="true">{s.pet ? <PetSvg kind={s.pet} stage={st} equip={s.equip} size={36} lite /> : <span>🐾</span>}</div>
             <div className="hsk-chat-who-text">
               <div className="hsk-chat-name">{name}</div>
-              <div className="hsk-chat-left">{IS_EN ? `${left} left today` : `Hôm nay còn ${left} lượt`}</div>
+              <div className="hsk-chat-left">{IS_EN ? `${left} left today` : `Còn ${left} lượt`}</div>
             </div>
           </div>
           <button type="button" className="hsk-chat-clear" onClick={() => { if (confirm(LT("Xóa lịch sử trò chuyện?", "Clear chat history?"))) { clearChat("pet"); setMsgs([]); } }}>{LT("Xóa", "Clear")}</button>

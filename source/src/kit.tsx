@@ -76,7 +76,7 @@ export function Page({ title, summary, width, lang, children }: { title: string;
   useEffect(() => { document.title = title; if (lang) document.documentElement.lang = lang; }, [title, lang]);
   const max = width === "full" ? 1600 : width === "wide" ? 1280 : 700;
   return (
-    <main lang={lang} style={{ maxWidth: max, margin: "0 auto", padding: "14px 14px 64px", fontFamily: t.font.family, color: t.text.primary }}>
+    <main lang={lang} style={{ maxWidth: max, margin: "0 auto", padding: "14px 14px calc(128px + env(safe-area-inset-bottom, 0px))", fontFamily: t.font.family, color: t.text.primary }}>
       <header className="hero" style={{ position: "relative", marginBottom: 20, padding: "22px 20px 20px", borderRadius: 30, background: "var(--hero)", boxShadow: "0 12px 32px rgba(var(--sh),0.18), inset 0 0 0 2px rgba(var(--hl),0.35)", overflow: "hidden" }}>
         <span aria-hidden style={{ position: "absolute", right: -40, top: -50, width: 170, height: 170, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--hl),var(--glow)), rgba(var(--hl),0) 70%)", pointerEvents: "none" }} />
         <span aria-hidden style={{ position: "absolute", left: -30, bottom: -60, width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--pr),0.16), rgba(var(--pr),0) 70%)", pointerEvents: "none" }} />
