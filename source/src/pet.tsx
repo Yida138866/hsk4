@@ -31,11 +31,11 @@ export const PQ_RULES = { perRight: 4, perRightStars: 1, perfectXp: 5, perfectHe
 export function ciReward(day: number) { return day <= 3 ? { xp: 10, s: 1 } : day <= 6 ? { xp: 15, s: 2 } : { xp: 20, s: 3 }; }
 export const CARE_RULES = {
   stepMs: 30 * 60 * 1000, // 30 minutes
-  maxSteps: 96, // catch-up cap: 48 hours
-  hungerPerHr: 2.75, // ~23.6h from 100 until hunger < 35
-  cleanPerHr: 1.05, // ~42.9h from 100 until clean <= 55 (no poop)
-  cleanPerPoopHr: 0.25,
-  poopIntervalMin: 36 * 60, // 36 hours
+  maxSteps: 96, // catch-up cap: still 48 hours
+  hungerPerHr: 3.6667, // 2.75/0.75, ~17.7h from 100 until hunger < 35
+  cleanPerHr: 1.4, // 1.05/0.75, ~32.1h from 100 until clean <= 55 (no poop)
+  cleanPerPoopHr: 0.3333, // 0.25/0.75
+  poopIntervalMin: 27 * 60, // 27 hours (36*0.75)
   poopCleanHit: 3,
   maxPoop: 2,
   bagMax: 20,
@@ -69,7 +69,7 @@ type WB = { src: string; l: number; ty: string; t: number; n?: number };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dayStr = (off: number) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00") - Date.parse(a + "T00:00:00")) / 86400000);
-const fresh = (): St => ({ v: 2, pet: null, name: "", xp: 0, stars: 0, hearts: 0, happy: 70, hunger: 100, clean: 100, poop: 0, dirty: false, careAt: Date.now(), poopIn: CARE_RULES.poopIntervalMin, careV: 2, bag: { rice: 1, milk: 0, cake: 0 }, owned: [], equip: { furn: [] }, lessons: [], ready: false, best: -1, day: today(), dayXp: 0, claims: {}, streak: 0, maxStreak: 0, lastDay: "", stats: { cards: 0, listen: 0, quiz100: 0, quiz: 0, rtest: 0, fed: 0, tasks: 0, checkins: 0, pq: 0, pq5: 0, cleaned: 0, bathed: 0 }, gifts: [], stage: 0, born: Date.now(), minStage: 0, ciLast: "", ciStreak: 0, ciMax: 0, ciDays: [], pq: null, grads: [], gradDone: false, gradDate: "", earned: [], wb: {}, wbCleared: 0, lastPass: null, evXp: {}, cardName: "", cardClass: "" });
+const fresh = (): St => ({ v: 2, pet: null, name: "", xp: 0, stars: 0, hearts: 0, happy: 70, hunger: 100, clean: 100, poop: 0, dirty: false, careAt: Date.now(), poopIn: CARE_RULES.poopIntervalMin, careV: 3, bag: { rice: 1, milk: 0, cake: 0 }, owned: [], equip: { furn: [] }, lessons: [], ready: false, best: -1, day: today(), dayXp: 0, claims: {}, streak: 0, maxStreak: 0, lastDay: "", stats: { cards: 0, listen: 0, quiz100: 0, quiz: 0, rtest: 0, fed: 0, tasks: 0, checkins: 0, pq: 0, pq5: 0, cleaned: 0, bathed: 0 }, gifts: [], stage: 0, born: Date.now(), minStage: 0, ciLast: "", ciStreak: 0, ciMax: 0, ciDays: [], pq: null, grads: [], gradDone: false, gradDate: "", earned: [], wb: {}, wbCleared: 0, lastPass: null, evXp: {}, cardName: "", cardClass: "" });
 // Pet name: the student's own name (required), whitespace-trimmed.
 export function petName(n: string | undefined | null): string { return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12); }
 // v1 → v2 + care migration: never demote a pet; existing pets start full & clean.
@@ -90,11 +90,17 @@ function migrate(o: Record<string, unknown>): St {
   m.dirty = !!m.dirty;
   m.careAt = Number(m.careAt || Date.now());
   m.poopIn = Number(m.poopIn ?? CARE_RULES.poopIntervalMin);
-  // careV 2: rebalance poop timer (old interval was 360 minutes). Run once; do not rewind hunger/clean.
-  if (o.careV !== 2) {
-    const oldInt = 360;
-    if (m.poopIn > 0 && m.poopIn <= oldInt) m.poopIn = Math.round(m.poopIn * (CARE_RULES.poopIntervalMin / oldInt));
-    m.careV = 2;
+  // careV 3: scale remaining poop timer once to the 27h interval. Do not rewind hunger/clean or scale twice.
+  if (o.careV !== 3) {
+    if (o.careV === 2) {
+      // already on the 36h interval (2160 min) from careV 2
+      if (m.poopIn > 0) m.poopIn = Math.round(m.poopIn * 0.75);
+    } else {
+      // original 6h interval (360 min)
+      const oldInt = 360;
+      if (m.poopIn > 0 && m.poopIn <= oldInt) m.poopIn = Math.round(m.poopIn * (CARE_RULES.poopIntervalMin / oldInt));
+    }
+    m.careV = 3;
   }
   return m;
 }
