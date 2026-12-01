@@ -94,6 +94,17 @@ function labMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; retu
 function hintMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; return IS_EN ? m.hintEn : m.hintVi; }
 function labScene(id: RoleScene) { const s = SCENES.find((x) => x.id === id)!; return IS_EN ? `${s.zh} · ${s.en}` : `${s.zh} · ${s.vi}`; }
 
+
+const ZH_LINE = { fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)", lineHeight: "22px" } as const;
+
+/** Chinese to read aloud: main line, then a Chinese follow-up tip if present. Never includes Vietnamese. */
+export function spokenChatZh(zh: string, tip?: string): string {
+  const a = (zh || "").trim();
+  const b = (tip || "").trim();
+  if (b && /[\u4e00-\u9fff]/.test(b)) return a ? a + "\n" + b : b;
+  return a;
+}
+
 function Bubble({ text, pending }: { text: string; pending?: boolean }) {
   const p = parseReply(text);
   const has = p.zh || p.tr;
@@ -102,12 +113,12 @@ function Bubble({ text, pending }: { text: string; pending?: boolean }) {
   const zh = p.zh || (!has ? stripPinyin(text) : "");
   return (
     <div className="hsk-chat-bubble" style={{ background: "var(--sf-c)", border: "1.5px solid rgba(var(--bd),0.8)", borderRadius: 18, padding: "10px 12px", maxWidth: "100%" }}>
-      {zh ? <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)", lineHeight: "22px" }}>{zh}{pending ? "…" : ""}</div> : (pending ? <div style={{ color: "var(--muted)" }}>…</div> : null)}
+      {zh ? <div lang="zh-Hans" className="hsk-chat-zh" style={ZH_LINE}>{zh}{pending ? "…" : ""}</div> : (pending ? <div style={{ color: "var(--muted)" }}>…</div> : null)}
       {p.tr ? <div style={{ fontSize: 13, color: "var(--ink-c)", marginTop: 4, lineHeight: "19px" }}>{p.tr}</div> : null}
       {!fixNone ? <div style={{ fontSize: 12.5, marginTop: 8, padding: "6px 8px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", lineHeight: "18px" }}>✏️ {p.fix}</div> : null}
-      {p.tip ? <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{p.tip}</div> : null}
+      {p.tip ? <div lang="zh-Hans" className="hsk-chat-tip" style={{ ...ZH_LINE, marginTop: 6 }}>{p.tip}</div> : null}
       {zh && !pending ? (
-        <button type="button" className="hsk-chat-tts" aria-label="播放" onClick={() => { if (speaking === "chat:" + zh) stopSpeech(); else speakText(zh, "chat:" + zh); }}
+        <button type="button" className="hsk-chat-tts" aria-label="播放" onClick={() => { const said = spokenChatZh(zh, p.tip); if (speaking === "chat:" + said) stopSpeech(); else speakText(said, "chat:" + said); }}
           style={{ marginTop: 8, cursor: "pointer", border: "1.5px solid rgba(var(--pr),0.3)", background: speaking.startsWith("chat:") ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)", color: speaking.startsWith("chat:") ? "#fff" : "var(--acc)", borderRadius: 999, padding: "4px 10px", fontSize: 12, fontWeight: 800, fontFamily: "inherit" }}>🔊</button>
       ) : null}
     </div>
@@ -164,8 +175,9 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
       setMsgs(chatHistory("pet"));
       const got = claimChatXp();
       if (got && !isSpeechMuted()) {
-        const zh = parseReply(out).zh;
-        if (zh) speakText(zh, "chat:" + zh);
+        const parsed = parseReply(out);
+        const said = spokenChatZh(parsed.zh, parsed.tip);
+        if (said) speakText(said, "chat:" + said);
       }
     } catch (e: any) {
       if (e?.message === "abort") {
