@@ -1,9 +1,79 @@
 import { useEffect, useRef, useState, ZH_FONT } from "./kit";
-import { usePet } from "./pet";
+import { PetSvg, stageOf, usePet } from "./pet";
 import { isSpeechMuted, speakText, stopSpeech, useSpeaking } from "./audio";
 import { IS_EN, L, LT } from "./vocab";
 import { MODES, SCENES, cannedRefuse, cuteError, hasAi, parseReply, streamChat, systemPrompt, type ChatMode, type RoleScene } from "./gemini";
 import { CHAT_DAILY_CAP, canSendChat, chatHistory, chatLeft, claimChatXp, clearChat, pushChat, turnsForSend } from "./chat";
+
+
+/** Keep the chat sheet inside the visual viewport, lock page scroll, and close on back / Esc. */
+function useChatFrame(onClose: () => void, histKey: string) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const popped = useRef(false);
+  const close = () => {
+    try {
+      if (history.state && history.state[histKey]) { history.back(); return; }
+    } catch { /* */ }
+    onCloseRef.current();
+  };
+  useEffect(() => {
+    popped.current = false;
+    try { history.pushState({ ...(history.state && typeof history.state === "object" ? history.state : {}), [histKey]: 1 }, "", location.href); } catch { /* */ }
+    const onPop = () => { popped.current = true; onCloseRef.current(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); close(); } };
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY;
+    const prev = { overflow: body.style.overflow, position: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right, width: body.style.width, htmlOv: html.style.overflow };
+    html.classList.add("hsk-chat-lock");
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    const el = rootRef.current;
+    const apply = () => {
+      if (!el) return;
+      const vv = window.visualViewport;
+      if (!vv) { el.style.top = "0px"; el.style.left = "0px"; el.style.width = "100%"; el.style.height = ""; el.style.right = ""; el.style.bottom = ""; return; }
+      el.style.top = `${vv.offsetTop}px`;
+      el.style.left = `${vv.offsetLeft}px`;
+      el.style.width = `${vv.width}px`;
+      el.style.height = `${vv.height}px`;
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    };
+    apply();
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", apply);
+    vv?.addEventListener("scroll", apply);
+    window.addEventListener("resize", apply);
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("keydown", onKey);
+      vv?.removeEventListener("resize", apply);
+      vv?.removeEventListener("scroll", apply);
+      window.removeEventListener("resize", apply);
+      html.classList.remove("hsk-chat-lock");
+      body.style.overflow = prev.overflow;
+      html.style.overflow = prev.htmlOv;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      body.style.width = prev.width;
+      window.scrollTo(0, scrollY);
+      try { if (!popped.current && history.state && history.state[histKey]) history.back(); } catch { /* */ }
+    };
+  }, [histKey]);
+  return { rootRef, close };
+}
 
 function labMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; return IS_EN ? `${m.zh} · ${m.en}` : `${m.zh} · ${m.vi}`; }
 function hintMode(id: ChatMode) { const m = MODES.find((x) => x.id === id)!; return IS_EN ? m.hintEn : m.hintVi; }
@@ -106,21 +176,28 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
     try { rec.start(); setListening(true); } catch { setListening(false); }
   };
 
+  const { rootRef, close } = useChatFrame(onClose, "hsk4Chat");
+  const st = stageOf(s);
+
   return (
-    <div className="hsk-chat-sheet" role="dialog" aria-label={L("和我聊天", "Trò chuyện với mình", "Chat with me")}
-      style={{ position: "fixed", inset: 0, zIndex: 240, background: "rgba(var(--page-rgb),0.45)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div style={{ width: "min(100vw, 520px)", height: "min(94vh, 760px)", background: "var(--page)", borderRadius: "24px 24px 0 0", boxShadow: "0 -8px 40px rgba(var(--dp),0.25)", display: "flex", flexDirection: "column", border: "1.5px solid rgba(var(--bd),0.8)", borderBottom: "none" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderBottom: "1px solid rgba(var(--bd),0.6)" }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 800, color: "var(--head)", fontSize: 15 }}>{L("和我聊天", "Trò chuyện với mình", "Chat with me")}</div>
-            <div style={{ fontSize: 11, color: "var(--muted)" }}>{name} · {IS_EN ? `${left} left today` : `Hôm nay còn ${left} lượt`}</div>
+    <div className="hsk-chat-sheet" ref={rootRef} role="dialog" aria-modal="true" aria-label={L("和我聊天", "Trò chuyện với mình", "Chat with me")}>
+      <div className="hsk-chat-panel">
+        <header className="hsk-chat-head">
+          <button type="button" className="hsk-chat-back" onClick={close} aria-label={L("返回", "Quay lại", "Back")}>
+            <span aria-hidden="true">←</span>
+            <span>{L("返回", "Quay lại", "Back")}</span>
+          </button>
+          <div className="hsk-chat-who">
+            <div className="hsk-chat-av" aria-hidden="true">{s.pet ? <PetSvg kind={s.pet} stage={st} equip={s.equip} size={36} lite /> : <span>🐾</span>}</div>
+            <div className="hsk-chat-who-text">
+              <div className="hsk-chat-name">{name}</div>
+              <div className="hsk-chat-left">{IS_EN ? `${left} left today` : `Hôm nay còn ${left} lượt`}</div>
+            </div>
           </div>
-          <button type="button" onClick={() => { if (confirm(LT("Xóa lịch sử trò chuyện?", "Clear chat history?"))) { clearChat("pet"); setMsgs([]); } }}
-            style={{ cursor: "pointer", border: "none", background: "transparent", color: "var(--muted)", fontSize: 12, fontFamily: "inherit" }}>{LT("Xóa", "Clear")}</button>
-          <button type="button" onClick={onClose} aria-label={LT("Đóng", "Close")}
-            style={{ cursor: "pointer", width: 36, height: 36, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: "var(--sf-c)", color: "var(--head)", fontWeight: 800, fontFamily: "inherit" }}>×</button>
-        </div>
-        <div style={{ display: "flex", gap: 6, padding: "8px 10px 4px", overflowX: "auto" }}>
+          <button type="button" className="hsk-chat-clear" onClick={() => { if (confirm(LT("Xóa lịch sử trò chuyện?", "Clear chat history?"))) { clearChat("pet"); setMsgs([]); } }}>{LT("Xóa", "Clear")}</button>
+          <button type="button" className="hsk-chat-x" onClick={close} aria-label={LT("Đóng", "Close")}>×</button>
+        </header>
+        <div className="hsk-chat-modes" style={{ display: "flex", gap: 6, padding: "8px 10px 4px", overflowX: "auto" }}>
           {MODES.map((m) => (
             <button key={m.id} type="button" onClick={() => setMode(m.id)} style={{ cursor: "pointer", flex: "0 0 auto", borderRadius: 999, border: mode === m.id ? "none" : "1.5px solid rgba(var(--pr),0.3)", background: mode === m.id ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: mode === m.id ? "#fff" : "var(--head)", padding: "6px 10px", fontSize: 12, fontWeight: 800, fontFamily: "inherit" }}>{labMode(m.id)}</button>
           ))}
@@ -133,7 +210,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         ) : null}
-        <div ref={box} style={{ flex: 1, overflowY: "auto", padding: "8px 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="hsk-chat-log" ref={box} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "8px 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
           {msgs.length === 0 && !stream ? (
             <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: "20px", padding: "8px 4px" }}>
               {LT("Xin chào! Gửi một câu tiếng Trung, mình sẽ trả lời ngắn, có pinyin và nghĩa tiếng Việt, đồng thời sửa nhẹ giúp bạn.", "Hi! Send a Chinese sentence and I’ll reply in short Chinese with pinyin and an English translation, and gently correct you.")}
@@ -147,7 +224,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
           {busy && !stream ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{LT("Đang nghĩ…", "Thinking…")}</div> : null}
         </div>
         {err ? <div style={{ margin: "0 12px 8px", padding: "8px 10px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", fontSize: 13 }}>{err}</div> : null}
-        <form onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ display: "flex", gap: 6, padding: "8px 10px calc(10px + env(safe-area-inset-bottom))", borderTop: "1px solid rgba(var(--bd),0.6)", alignItems: "flex-end" }}>
+        <form className="hsk-chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ display: "flex", gap: 6, padding: "8px 10px calc(10px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid rgba(var(--bd),0.6)", alignItems: "flex-end", flex: "0 0 auto" }}>
           {hasMic ? (
             <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto" }}>🎤</button>
           ) : null}
