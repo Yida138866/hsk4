@@ -281,7 +281,7 @@ os.path.exists("../course.json") and shutil.copy("../course.json", out + "/data/
 open(out + "/.nojekyll", "w").write("")
 _sw = open("sw.js").read()
 if LOVE_PV:
-    _sw = _sw.replace('const CACHE = "hsk4-v8"', 'const CACHE = "hsklove-v1"').replace('k.startsWith("hsk4-")', 'k.startsWith("hsklove-")')
+    _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hsklove-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hsklove-")')
     assert 'hsklove-v1' in _sw and 'startsWith("hsklove-")' in _sw
 open(out + "/sw.js", "w").write(_sw)
 open(out + "/en/sw.js", "w").write(_sw)
