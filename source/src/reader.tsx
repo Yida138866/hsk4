@@ -1,5 +1,6 @@
 // 课文 reader: original practice texts (written for this site) with toggleable pinyin and translation.
 import { useState, useEffect, useLayoutEffect, useRef, ZH_FONT, Sparkle } from "./kit";
+import { loveCheer } from "./love";
 import type { ReactNode, CSSProperties } from "./kit";
 import { SpeakBtn, useSpeaking, wordAudio } from "./audio";
 import { petEvent } from "./pet";
@@ -256,7 +257,7 @@ function FillGame({ lang, lesson, les, all }: { lang: "vi" | "en"; lesson: numbe
             <button key={k} type="button" disabled={answered} onClick={() => {
               if (answered) return;
               const p2 = pick.slice(); p2[i] = k; setPick(p2);
-              if (opt === q.w) petEvent("fill", { key: `${lesson}:${q.w}` });
+              if (opt === q.w) { petEvent("fill", { key: `${lesson}:${q.w}` }); loveCheer("last"); }
             }} style={{ cursor: answered ? "default" : "pointer", textAlign: "center", borderRadius: 16, padding: "10px 8px", fontFamily: ZH_FONT, fontWeight: 800, fontSize: 18, background: answered && isRight ? "var(--okbg)" : answered && mine ? "var(--sf2)" : "var(--sf-c)", border: answered && isRight ? "1.5px solid #7ad8c8" : "1.5px solid rgba(var(--pr),0.3)", color: "var(--head)" }}>{opt}{answered && isRight ? " ✓" : ""}</button>
           );
         })}

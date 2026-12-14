@@ -1,5 +1,6 @@
 // Minimal standalone re-implementation of the page kit used by the HSK 4 pages.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState, useMemo, useRef, useCallback, useReducer, Fragment } from "react";
+import { loveNote } from "./love";
 import type { ReactNode, CSSProperties } from "react";
 export { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useReducer, Fragment };
 export type { ReactNode, CSSProperties };
@@ -81,6 +82,7 @@ export function Page({ title, summary, width, lang, children }: { title: string;
         <span aria-hidden style={{ position: "absolute", right: -40, top: -50, width: 170, height: 170, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--hl),var(--glow)), rgba(var(--hl),0) 70%)", pointerEvents: "none" }} />
         <span aria-hidden style={{ position: "absolute", left: -30, bottom: -60, width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--pr),0.16), rgba(var(--pr),0) 70%)", pointerEvents: "none" }} />
         <span aria-hidden className="hero-deco" style={{ position: "absolute", right: 16, top: 12, fontSize: 17, color: "var(--acc)", opacity: 0.75, letterSpacing: 6 }}>♡ ✿ ♡</span>
+        <svg aria-hidden className="love-art" viewBox="0 0 120 84" width="118" height="83"><defs><linearGradient id="lah1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7f9d"/><stop offset="1" stopColor="#e23e69"/></linearGradient><linearGradient id="lah2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc09a"/><stop offset="1" stopColor="#ff8f86"/></linearGradient></defs><path d="M18 76C48 66 74 70 108 52" fill="none" stroke="#f6a3b3" strokeWidth="1.6" strokeDasharray="2 5" strokeLinecap="round"/><path className="lh1" d="M42 70C42 70 14 51 14 30A15 15 0 0 1 42 22 15 15 0 0 1 70 30C70 51 42 70 42 70Z" fill="url(#lah1)"/><path d="M26 28a9 9 0 0 1 8-8" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round"/><path className="lh2" d="M88 54C88 54 68 41 68 27A10.5 10.5 0 0 1 88 21.5 10.5 10.5 0 0 1 108 27C108 41 88 54 88 54Z" fill="url(#lah2)"/><path d="M96 8l1.6 4.4 4.4 1.6-4.4 1.6L96 20l-1.6-4.4L90 14l4.4-1.6z" fill="#ffd27a"/><path d="M62 10l1 2.8 2.8 1-2.8 1L62 17.6l-1-2.8-2.8-1 2.8-1z" fill="#ffb7a0"/><circle cx="112" cy="40" r="2" fill="#ffc9a8"/><circle cx="8" cy="12" r="2.4" fill="#f6a3b3"/></svg>
         <div style={{ position: "relative", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <Mascot />
           <div style={{ flex: "1 1 260px", minWidth: 0 }}>
@@ -88,8 +90,13 @@ export function Page({ title, summary, width, lang, children }: { title: string;
             {summary ? <p style={{ margin: "10px 0 0", fontSize: t.font.subtext.fontSize, lineHeight: t.font.subtext.lineHeight, color: t.text.secondary }}>{summary}</p> : null}
           </div>
         </div>
+        <div className="love-note" style={{ position: "relative" }}>
+          <svg aria-hidden className="ln-h" viewBox="0 0 24 24"><path d="M12 21.2C12 21.2 3 15.2 3 8.8A4.9 4.9 0 0 1 12 6.1 4.9 4.9 0 0 1 21 8.8C21 15.2 12 21.2 12 21.2Z" fill="#e23e69"/></svg>
+          <div><b lang="zh-Hans">{loveNote()[0]}</b><small>{loveNote()[1]}</small></div>
+        </div>
       </header>
       <div style={stack}>{children}</div>
+      <div className="love-foot"><span lang="zh-Hans">学累了就休息一下，我一直在你身边 💗</span><span>Mệt thì nghỉ chút nhé, anh luôn ở bên em</span></div>
     </main>
   );
 }

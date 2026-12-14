@@ -5,6 +5,7 @@ import { RandomTest } from "./rtest";
 import { PET_ON, PetTab, petEvent, quizWrong } from "./pet";
 import { FavStar, useFavs, extraGloss } from "./fav";
 import { QuizCelebrate, pickFx } from "./celebrate";
+import { loveCheer } from "./love";
 import { ListenTab, stopListen } from "./listen";
 import { rememberView } from "./dock";
 import type { FxKind } from "./celebrate";
@@ -1251,7 +1252,7 @@ export default function App() {
             <QBlock key={`${qSeed}-${q.id}`} q={q} idx={i + 1} chosen={qAns[q.id]} done={qDone} onPick={(k: number) => setQAns((a: Record<string, number>) => ({ ...a, [q.id]: k }))} />
           ))}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            {!qDone ? <Button label="交卷" variant="primary" onClick={() => { setQDone(true); if (qScore === quiz.length && quiz.length === 10) setCeleb((c) => ({ fx: pickFx(), seq: (c?.seq || 0) + 1 })); petEvent("quiz", { lesson: Number(qLesson), score: qScore, wrong: PET_ON ? quizWrong(quiz, qAns) : [] }); }} /> : <Button label="换一套题" variant="primary" onClick={() => { setQSeed(qSeed + 1); setQAns({}); setQDone(false); setCeleb(null); }} />}
+            {!qDone ? <Button label="交卷" variant="primary" onClick={() => { setQDone(true); if (qScore >= 8 && qScore < 10) setTimeout(() => loveCheer(null), 200); if (qScore === quiz.length && quiz.length === 10) setCeleb((c) => ({ fx: pickFx(), seq: (c?.seq || 0) + 1 })); petEvent("quiz", { lesson: Number(qLesson), score: qScore, wrong: PET_ON ? quizWrong(quiz, qAns) : [] }); }} /> : <Button label="换一套题" variant="primary" onClick={() => { setQSeed(qSeed + 1); setQAns({}); setQDone(false); setCeleb(null); }} />}
             <Button label="重做本套" onClick={() => { setQAns({}); setQDone(false); setCeleb(null); }} />
             {qDone ? <span style={{ color: t.text.primary, fontSize: t.font.body1.fontSize }}>得分 {qScore} / 10{qScore >= 8 ? "，不错！" : "，把错词放进闪卡多复习几遍。"}</span> : null}
           </div>

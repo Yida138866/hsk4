@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, ZH_FONT } from "./kit";
 import { Select } from "./kit";
 import { stopSpeech, duckMusic, AUDIO_BASE } from "./audio";
+import { loveCheer } from "./love";
 import { petEvent } from "./pet";
 import { QuizCelebrate, pickFx } from "./celebrate";
 import type { FxKind } from "./celebrate";
@@ -141,7 +142,7 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
   const back = () => { stopListen(); setSel(null); setPlaying(-1); setSt({ idx: -1, pass: 0, wait: 0, run: false, end: false }); };
   const pick = (i: number, k: number, o: number) => {
     if (done) return; const key = `${i}-${k}`;
-    if (mode === "p") { if (ans[key] !== undefined) return; const a = { ...ans, [key]: o }; setAns(a); if (Object.keys(a).length === total) setTimeout(() => finish(a), 400); }
+    if (mode === "p") { if (ans[key] !== undefined) return; const a = { ...ans, [key]: o }; setAns(a); if (set && set.items[i].qs[k].a === o) setTimeout(() => loveCheer("last"), 60); if (Object.keys(a).length === total) setTimeout(() => finish(a), 400); }
     else setAns({ ...ans, [key]: o });
   };
   const playPractice = async (i: number) => {
