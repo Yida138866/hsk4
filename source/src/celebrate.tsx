@@ -1,10 +1,13 @@
 import { useEffect } from "./kit";
+import { LOVE_ON } from "./love";
 
 export type FxKind = "fireworks" | "hearts" | "stars";
 const KINDS: FxKind[] = ["fireworks", "hearts", "stars"];
 const COLORS = ["#ff4d94", "#ff7eb6", "#a864ff", "#ffb830", "#49b6ff", "#45c486"];
+const LOVE_COLORS = ["#e23e69", "#ff6f8f", "#ff9a86", "#ffb27a", "#f48fa6", "#d93d69"];
 
 export function pickFx(): FxKind {
+  if (LOVE_ON()) return "hearts";
   try {
     if (typeof location !== "undefined") {
       const p = new URLSearchParams(location.search).get("fx");
@@ -37,7 +40,7 @@ const HEARTS = Array.from({ length: 34 }, (_, i) => ({
   dur: (2.2 + (i % 5) * 0.24).toFixed(2),
   sway: (i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 7),
   rot: (i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 6),
-  c: COLORS[i % 4],
+  c: i,
   topStatic: 14 + ((i * 23) % 72),
 }));
 
@@ -52,6 +55,7 @@ const STARS = Array.from({ length: 34 }, (_, i) => ({
 }));
 
 export function QuizCelebrate({ fx, seq, vi, onDone }: { fx: FxKind; seq: number; vi?: boolean; onDone: () => void }) {
+  const love = LOVE_ON();
   useEffect(() => {
     const reduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t = window.setTimeout(onDone, reduced ? 2400 : 3700);
@@ -61,9 +65,9 @@ export function QuizCelebrate({ fx, seq, vi, onDone }: { fx: FxKind; seq: number
   return (
     <div key={seq} className={`celeb-overlay celeb-${fx}`} data-fx={fx} aria-hidden="true">
       <div className="celeb-pill">
-        <span>🎉 10/10</span>
+        <span>{love ? "💗 10/10" : "🎉 10/10"}</span>
         <span>·</span>
-        <span lang="zh-Hans">{vi ? "满分！Tuyệt vời!" : "满分！Perfect!"}</span>
+        <span lang="zh-Hans">{love ? (vi ? "满分！宝贝太棒了 · Tuyệt vời, em yêu!" : "满分！宝贝太棒了 · Perfect, my love!") : (vi ? "满分！Tuyệt vời!" : "满分！Perfect!")}</span>
       </div>
 
       {fx === "fireworks" ? BURSTS.map((b, bi) => (
@@ -102,7 +106,7 @@ export function QuizCelebrate({ fx, seq, vi, onDone }: { fx: FxKind; seq: number
             ["--st" as string]: `${h.topStatic}%`,
           }}
         >
-          <path d="M12 21.2 C12 21.2 3 15.2 3 8.8 A5 5 0 0 1 12 5.9 A5 5 0 0 1 21 8.8 C21 15.2 12 21.2 12 21.2 Z" fill={h.c} stroke="#fff" strokeWidth="1.2" />
+          <path d="M12 21.2 C12 21.2 3 15.2 3 8.8 A5 5 0 0 1 12 5.9 A5 5 0 0 1 21 8.8 C21 15.2 12 21.2 12 21.2 Z" fill={love ? LOVE_COLORS[h.c % LOVE_COLORS.length] : COLORS[h.c % 4]} stroke="#fff" strokeWidth="1.2" />
         </svg>
       )) : null}
 

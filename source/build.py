@@ -4,7 +4,14 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 # [预览] title, no hsk4pv- storage rewrite). Output always goes to dist/.
 if os.environ.get("PREVIEW") == "1":
     print("note: PREVIEW=1 is ignored; pets are in the official build", flush=True)
-out = "dist"
+# LOVE_PV=1 builds the isolated preview of the love theme into dist_love/ (to be copied to
+# /preview-love/): own theme storage key, own SW cache name (not hsk4-*), noindex, and
+# HSK_BASE pointing at the repo-root audio/ + music/. Without it this is the normal build.
+LOVE_PV = os.environ.get("LOVE_PV") == "1"
+THEME_KEY = "hsk4love-theme-v1" if LOVE_PV else "hsk4-theme-v1"
+# Love theme is the default look for visitors who never picked a theme (a stored pick always wins).
+LOVE_DEFAULT = os.environ.get("LOVE_DEFAULT", "1") == "1"
+out = "dist_love" if LOVE_PV else "dist"
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out + "/en/assets", exist_ok=True); os.makedirs(out + "/assets", exist_ok=True); os.makedirs(out + "/data", exist_ok=True)
 
@@ -191,9 +198,10 @@ html.hsk-chat-lock,html.hsk-chat-lock body{overflow:hidden;overscroll-behavior:n
 }
 """
 THEME_CSS = open("theme/themes.css").read()
-BOOT = '<script>(function(){var d=document.documentElement,T={"sakura":"#ffd6e8","mint":"#d4f3e4","starry":"#1a1538","ocean":"#d6ebfc","milktea":"#f3e2cc"},s={};try{s=JSON.parse(localStorage.getItem("hsk4-theme-v1")||"{}")||{}}catch(e){}var t=T[s.id]?s.id:"sakura";d.setAttribute("data-theme",t);d.setAttribute("data-veil",String(s.veil===0||s.veil===2?s.veil:1));if(s.bg)d.className+=" has-cbg";var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",T[t]);})();</script>'
+BOOT = ('<script>(function(){var d=document.documentElement,T={"sakura":"#ffd6e8","mint":"#d4f3e4","starry":"#1a1538","ocean":"#d6ebfc","milktea":"#f3e2cc","love":"#ffe0e6"},K="%s",DF="%s",s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}try{var q=new URLSearchParams(location.search).get("theme");if(q&&T[q]){s.id=q;localStorage.setItem(K,JSON.stringify({id:q,veil:s.veil===0||s.veil===2?s.veil:1,bg:!!s.bg}))}}catch(e){}var t=T[s.id]?s.id:DF;d.setAttribute("data-theme",t);d.setAttribute("data-veil",String(s.veil===0||s.veil===2?s.veil:1));if(s.bg)d.className+=" has-cbg";var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",T[t]);})();</script>' % (THEME_KEY, "love" if LOVE_DEFAULT else "sakura"))
 for k, c in cfg.items():
-    PV_HEAD = "\n<script>window.HSK_BASE=" + ('"../"' if k == "en" else '""') + ";</script>"
+    _hb = ("../../" if k == "en" else "../") if LOVE_PV else ("../" if k == "en" else "")
+    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if LOVE_PV else "")
     src = open(f"src/{k}.tsx").read()
     data = {}
     for n in NAMES:
@@ -213,7 +221,7 @@ for k, c in cfg.items():
     open(f"{c['dir']}/assets/bank.js", "w").write("window.HSK_BANK = " + open(f"bank_{k}.json").read() + ";\n")
     js = "window.HSK_DATA = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n"
     open(f"{c['dir']}/assets/data.js", "w").write(js)
-    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
+    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--define:__THEME_KEY__=\"{THEME_KEY}\"", f"--define:__LOVE_DEFAULT__={'true' if LOVE_DEFAULT else 'false'}", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
     app_v = hashlib.sha1(open(f"{c['dir']}/assets/app.js", "rb").read()).hexdigest()[:10]
     html = f"""<!doctype html>
 <html lang="{c['lang']}">
@@ -248,6 +256,7 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 </style>
 </head>
 <body>
+<div id="love-float" aria-hidden="true"><i style="--x:6%;--s:16px;--d:19s;--dl:-3s;--sw:18px"></i><i style="--x:19%;--s:11px;--d:24s;--dl:-11s;--sw:-22px"></i><i style="--x:33%;--s:20px;--d:21s;--dl:-7s;--sw:26px"></i><i style="--x:47%;--s:13px;--d:26s;--dl:-15s;--sw:-16px"></i><i style="--x:61%;--s:17px;--d:20s;--dl:-1s;--sw:22px"></i><i style="--x:74%;--s:12px;--d:25s;--dl:-9s;--sw:-26px"></i><i style="--x:86%;--s:18px;--d:22s;--dl:-13s;--sw:16px"></i><i style="--x:94%;--s:10px;--d:27s;--dl:-5s;--sw:-14px"></i></div>
 <div id="custom-bg" aria-hidden="true"><div class="cbg-img"></div><div class="cbg-veil"></div></div>
 <nav class="langbar" aria-label="Language"><div id="theme-root"></div><div id="music-root"></div><span class="lnote">{c['note']}</span><a href="{c['other_href']}" hreflang="{'en' if k=='vi' else 'vi'}">{c['other_label']}</a></nav>
 <svg class="deco d1" aria-hidden="true" style="left:2%;top:140px" width="46" height="46" viewBox="0 0 20 20"><path d="M10 0l2.4 7.6 7.6 2.4-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#ffc46b"/></svg>
@@ -270,6 +279,10 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 os.path.exists("../course_vi.json") and shutil.copy("../course_vi.json", out + "/data/course_vi.json")
 os.path.exists("../course.json") and shutil.copy("../course.json", out + "/data/course.json")
 open(out + "/.nojekyll", "w").write("")
-shutil.copy("sw.js", out + "/sw.js")
-shutil.copy("sw.js", out + "/en/sw.js")
+_sw = open("sw.js").read()
+if LOVE_PV:
+    _sw = _sw.replace('const CACHE = "hsk4-v8"', 'const CACHE = "hsklove-v1"').replace('k.startsWith("hsk4-")', 'k.startsWith("hsklove-")')
+    assert 'hsklove-v1' in _sw and 'startsWith("hsklove-")' in _sw
+open(out + "/sw.js", "w").write(_sw)
+open(out + "/en/sw.js", "w").write(_sw)
 print("ok")

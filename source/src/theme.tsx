@@ -1,7 +1,10 @@
 // Theme picker + device-only custom background (IndexedDB, fallback localStorage).
 import { useEffect, useRef, useState } from "react";
 
+declare const __THEME_KEY__: string;
+declare const __LOVE_DEFAULT__: boolean;
 export const THEMES = [
+  { id: "love", zh: "爱意满满", vi: "Ngập tràn yêu thương", en: "Full of Love", sw: "radial-gradient(circle at 30% 35%,#fff8 0 3px,transparent 4px),linear-gradient(135deg,#ff6f8f,#ffa38a 70%,#ffd0a8)", meta: "#ffe0e6" },
   { id: "sakura", zh: "樱花粉", vi: "Hồng anh đào", en: "Sakura Pink", sw: "linear-gradient(135deg,#ff9cc6,#c58bff)", meta: "#ffd6e8" },
   { id: "mint", zh: "薄荷绿", vi: "Vườn bạc hà", en: "Mint Garden", sw: "linear-gradient(135deg,#5fd6ad,#3aa6c9)", meta: "#d4f3e4" },
   { id: "starry", zh: "星空紫", vi: "Bầu trời sao", en: "Starry Night", sw: "radial-gradient(circle at 70% 30%,#fff6 0 2px,transparent 3px),linear-gradient(135deg,#2b1f5c,#8b6cff 70%,#d966c8)", meta: "#1a1538" },
@@ -9,11 +12,12 @@ export const THEMES = [
   { id: "milktea", zh: "奶茶", vi: "Trà sữa", en: "Milk Tea", sw: "linear-gradient(135deg,#e8c39a,#a8704e)", meta: "#f3e2cc" },
 ] as const;
 type TId = (typeof THEMES)[number]["id"];
-const KEY = "hsk4-theme-v1";
+const KEY: string = typeof __THEME_KEY__ === "string" ? __THEME_KEY__ : "hsk4-theme-v1";
+const DEF: TId = typeof __LOVE_DEFAULT__ === "boolean" && __LOVE_DEFAULT__ ? "love" : "sakura";
 const LSBG = "hsk4-theme-bg-v1";
 type Cfg = { id: TId; veil: 0 | 1 | 2; bg: boolean };
 function load(): Cfg {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { id: THEMES.some((t) => t.id === s.id) ? s.id : "sakura", veil: s.veil === 0 || s.veil === 2 ? s.veil : 1, bg: !!s.bg }; } catch { return { id: "sakura", veil: 1, bg: false }; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { id: THEMES.some((t) => t.id === s.id) ? s.id : DEF, veil: s.veil === 0 || s.veil === 2 ? s.veil : 1, bg: !!s.bg }; } catch { return { id: DEF, veil: 1, bg: false }; }
 }
 function save(c: Cfg) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* ignore */ } }
 function apply(c: Cfg) {

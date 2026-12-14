@@ -4,3 +4,4 @@ source/src/build_*.tsx
 source/src/entry_*.tsx
 source/dist_preview/
 source/src/_cfg.gen.ts
+source/dist_love/
