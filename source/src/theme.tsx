@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // Theme picker + device-only custom background (IndexedDB, fallback localStorage).
 import { useEffect, useRef, useState } from "react";
 
@@ -102,14 +103,14 @@ export function ThemePicker({ lang }: { lang: "vi" | "en" }) {
         if (b.size > 700_000) b = await shrink(f, 1024, 0.65);
         src = await blobToDataUrl(b);
         try { localStorage.setItem(LSBG, src); } catch {
-          setMsg("😢 " + T("手机空间不够，存不下这张图。换一张小一点的图片试试吧！", "Bộ nhớ trình duyệt đầy, không lưu được ảnh này. Thử ảnh nhỏ hơn nhé!", "Not enough browser storage for this picture. Try a smaller one!"));
+          setMsg(T("手机空间不够，存不下这张图。换一张小一点的图片试试吧！", "Bộ nhớ trình duyệt đầy, không lưu được ảnh này. Thử ảnh nhỏ hơn nhé!", "Not enough browser storage for this picture. Try a smaller one!"));
           setBusy(false); return;
         }
       }
       showBg(src); setThumb(src); upd({ bg: true });
-      setMsg("✨ " + T("背景换好啦！", "Đã đổi ảnh nền!", "Background set!"));
+      setMsg(T("背景换好啦！", "Đã đổi ảnh nền!", "Background set!"));
     } catch {
-      setMsg("😢 " + T("这张图片打不开，换一张试试吧", "Không mở được ảnh này, thử ảnh khác nhé", "Couldn't open this picture — try another one"));
+      setMsg(T("这张图片打不开，换一张试试吧", "Không mở được ảnh này, thử ảnh khác nhé", "Couldn't open this picture — try another one"));
     }
     setBusy(false);
     if (fileRef.current) fileRef.current.value = "";
@@ -124,11 +125,11 @@ export function ThemePicker({ lang }: { lang: "vi" | "en" }) {
   return (
     <div ref={wrap} style={{ position: "relative" }}>
       <button type="button" className="tp-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} title={T("更换主题", "Đổi giao diện", "Change theme")}>
-        <span aria-hidden>🎨</span><span className="tp-dot" aria-hidden style={{ background: cur.sw }} /><span className="tp-lbl">{T("主题", "Chủ đề", "Theme")}</span>
+        <NavIcon name="theme" size={16} /><span className="tp-dot" aria-hidden style={{ background: cur.sw }} /><span className="tp-lbl">{T("主题", "Chủ đề", "Theme")}</span>
       </button>
       {open ? (
         <div className="tp-panel" role="dialog" aria-label={T("主题", "Chủ đề", "Theme")}>
-          <div className="tp-h"><span>🎨 {T("选择主题", "Chọn giao diện", "Pick a theme")}</span><button type="button" className="tp-chip" onClick={() => setOpen(false)} aria-label="close" style={{ padding: "2px 9px" }}>✕</button></div>
+          <div className="tp-h"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="theme" size={17} /> {T("选择主题", "Chọn giao diện", "Pick a theme")}</span><button type="button" className="tp-chip" onClick={() => setOpen(false)} aria-label="close" style={{ padding: "2px 9px" }}>✕</button></div>
           <div className="tp-grid" role="radiogroup">
             {THEMES.map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={cfg.id === t.id} className="tp-sw" data-theme-id={t.id} onClick={() => upd({ id: t.id })}>
@@ -137,13 +138,13 @@ export function ThemePicker({ lang }: { lang: "vi" | "en" }) {
             ))}
           </div>
           <div className="tp-sec">
-            <div className="tp-h"><span>🖼️ {T("自定义背景", "Ảnh nền riêng", "Custom background")}</span>{thumb && cfg.bg ? <span className="tp-thumb" style={{ backgroundImage: `url("${thumb}")` }} /> : null}</div>
+            <div className="tp-h"><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="image" size={15} /> {T("自定义背景", "Ảnh nền riêng", "Custom background")}</span>{thumb && cfg.bg ? <span className="tp-thumb" style={{ backgroundImage: `url("${thumb}")` }} /> : null}</div>
             <div className="tp-row">
               <label className="tp-chip pri" style={{ opacity: busy ? 0.6 : 1 }}>
-                {busy ? "⏳ …" : `📷 ${T("上传图片", "Tải ảnh lên", "Upload picture")}`}
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name={busy ? "timer" : "camera"} size={14} active /> {busy ? "…" : T("上传图片", "Tải ảnh lên", "Upload picture")}</span>
                 <input ref={fileRef} type="file" accept="image/*" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }} />
               </label>
-              {cfg.bg ? <button type="button" className="tp-chip cbg-remove" onClick={removeBg}>🗑️ {T("移除", "Xoá", "Remove")}</button> : null}
+              {cfg.bg ? <button type="button" className="tp-chip cbg-remove" onClick={removeBg}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><NavIcon name="trash" size={13} /> {T("移除", "Xoá", "Remove")}</span></button> : null}
             </div>
             {cfg.bg ? (
               <div className="tp-row" style={{ marginTop: 8 }}>
@@ -152,7 +153,7 @@ export function ThemePicker({ lang }: { lang: "vi" | "en" }) {
               </div>
             ) : null}
             {msg ? <div className="tp-msg" role="status">{msg}</div> : null}
-            <div className="tp-note">🔒 {T("图片只保存在这台设备上，不会上传。", "Ảnh chỉ lưu trên máy này, không tải lên đâu cả.", "The picture stays on this device and is never uploaded.")}</div>
+            <div className="tp-note" style={{ display: "flex", alignItems: "flex-start", gap: 5 }}><NavIcon name="lock" size={13} /><span>{T("图片只保存在这台设备上，不会上传。", "Ảnh chỉ lưu trên máy này, không tải lên đâu cả.", "The picture stays on this device and is never uploaded.")}</span></div>
           </div>
         </div>
       ) : null}

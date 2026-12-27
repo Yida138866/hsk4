@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 import { ZH_FONT } from "./kit";
 import { checkIn, ciCur, usePet } from "./pet";
 import { ChatSheet } from "./chatui";
@@ -34,12 +35,12 @@ function MenuIcon({ id, size = 48 }: { id: string; size?: number }) {
   );
   else if (id === "pet") art = (
     <>
-      <path d="M14 24.5 L24 15.5 L34 24.5 V34.2 A3 3 0 0 1 31 37 H17 A3 3 0 0 1 14 34.2 Z" fill="#fff" />
-      <path d="M20.5 37 V29.2 A3.3 3.3 0 0 1 23.8 26 h1.4 A3.3 3.3 0 0 1 28.5 29.2 V37" fill={a} opacity="0.85" />
-      <circle cx="19" cy="18.5" r="3.1" fill="#fff" />
-      <circle cx="29" cy="18.5" r="3.1" fill="#fff" />
-      <circle cx="18.4" cy="18.1" r="0.85" fill="#5a3a4a" />
-      <circle cx="28.4" cy="18.1" r="0.85" fill="#5a3a4a" />
+      <ellipse cx="24" cy="30" rx="8.2" ry="6.6" fill="#fff" />
+      <ellipse cx="14.6" cy="23.2" rx="3.1" ry="3.8" fill="#fff" transform="rotate(-18 14.6 23.2)" />
+      <ellipse cx="20.6" cy="17.6" rx="3" ry="3.8" fill="#fff" />
+      <ellipse cx="27.4" cy="17.6" rx="3" ry="3.8" fill="#fff" />
+      <ellipse cx="33.4" cy="23.2" rx="3.1" ry="3.8" fill="#fff" transform="rotate(18 33.4 23.2)" />
+      <ellipse cx="24" cy="30.6" rx="4.2" ry="3.2" fill="#ff8fb8" opacity="0.55" />
     </>
   );
   else if (id === "checkin") art = (
@@ -90,7 +91,7 @@ function CheckinPanel({ onBack }: { onBack: () => void }) {
   return sheet(
     <div style={{ textAlign: "center", padding: "6px 4px" }}>
       {!s.pet ? <div style={{ fontSize: 13, color: "var(--muted)" }}>{LT("Hãy nhận nuôi thú cưng trước đã nhé.", "Adopt a pet first, then you can check in.")}</div> : null}
-      <div style={{ fontSize: 28, fontWeight: 800, color: "var(--head)", fontFamily: ZH_FONT }}>🔥 {streak}</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: "var(--head)", fontFamily: ZH_FONT }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="fire" size={24} /> {streak}</span></div>
       <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>{LT("ngày liên tiếp", "day streak")}{s.ciMax ? ` · ${LT("kỷ lục", "best")} ${s.ciMax}` : ""}</div>
       <button type="button" disabled={!s.pet || done} onClick={() => checkIn()}
         style={{ cursor: !s.pet || done ? "default" : "pointer", border: "none", borderRadius: 999, padding: "8px 16px", background: done ? "var(--track)" : "linear-gradient(135deg,var(--g1),var(--g2))", color: done ? "var(--muted)" : "#fff", fontWeight: 800, fontFamily: "inherit" }}>
@@ -167,7 +168,7 @@ export function DockPeek({ kind }: { kind: "min" | "hide" }) {
       style={kind === "hide"
         ? { position: "fixed", right: 0, bottom: 120, zIndex: 70, width: 28, height: 44, borderRadius: "10px 0 0 10px", border: "1.5px solid rgba(var(--bd),0.9)", borderRight: "none", background: "rgba(var(--sf),0.95)", boxShadow: "0 4px 12px rgba(var(--dp),0.18)", cursor: "pointer", fontSize: 16 }
         : { position: "fixed", right: 12, bottom: 12, zIndex: 70, width: 52, height: 52, borderRadius: 18, border: "2px solid rgba(var(--bd),0.95)", background: "rgba(var(--sf),0.95)", boxShadow: "0 8px 22px rgba(var(--dp),0.2)", cursor: "pointer", fontSize: 22 }}>
-      🐾
+      <NavIcon name="paw" size={22} />
     </button>
   );
 }

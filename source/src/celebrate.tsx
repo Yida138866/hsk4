@@ -65,7 +65,7 @@ export function QuizCelebrate({ fx, seq, vi, onDone }: { fx: FxKind; seq: number
   return (
     <div key={seq} className={`celeb-overlay celeb-${fx}`} data-fx={fx} aria-hidden="true">
       <div className="celeb-pill">
-        <span>{love ? "💗 10/10" : "🎉 10/10"}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name={love ? "heart" : "trophy"} size={18} active /> 10/10</span>
         <span>·</span>
         <span lang="zh-Hans">{love ? (vi ? "满分！宝贝太棒了 · Tuyệt vời, em yêu!" : "满分！宝贝太棒了 · Perfect, my love!") : (vi ? "满分！Tuyệt vời!" : "满分！Perfect!")}</span>
       </div>

@@ -1,4 +1,5 @@
 // 课文 reader: original practice texts (written for this site) with toggleable pinyin and translation.
+import { NavIcon } from "./uiicons";
 import { useState, useEffect, useLayoutEffect, useRef, ZH_FONT, Sparkle } from "./kit";
 import { loveCheer } from "./love";
 import type { ReactNode, CSSProperties } from "./kit";
@@ -228,7 +229,7 @@ function FillGame({ lang, lesson, les, all }: { lang: "vi" | "en"; lesson: numbe
     return (
       <div className="fill-game" style={{ borderRadius: 22, padding: "16px 14px", background: "linear-gradient(180deg,var(--warm),var(--sf2))", border: "1.5px solid rgba(var(--bd),0.8)" }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: "var(--acc)" }}>✦ {vi ? "ĐIỀN TỪ" : "FILL-IN"} · {vi ? `Bài ${lesson}` : `Lesson ${lesson}`}</div>
-        <div className="fill-result" style={{ fontSize: 22, fontWeight: 800, color: "var(--head)", margin: "8px 0 4px" }}>🌸 {right}/{n}</div>
+        <div className="fill-result" style={{ fontSize: 22, fontWeight: 800, color: "var(--head)", margin: "8px 0 4px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><NavIcon name="trophy" size={22} /> {right}/{n}</span></div>
         <div style={{ fontSize: 14, color: "var(--ink-c)", lineHeight: "21px" }}>{right === n ? (vi ? "Tuyệt quá, làm đúng hết rồi! Không sao nếu chỉ muốn ôn lại — không có điểm trừ đâu." : "Lovely, you got them all! You can replay any time — no penalty.") : (vi ? "Làm rất chăm rồi. Câu chưa đúng cũng không sao, xem lại bài khoá rồi chơi lại nhé." : "A gentle try. You can look back at the text and play again whenever you like.")}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
           <button type="button" className="fill-again" onClick={start} style={{ cursor: "pointer", border: "none", background: "linear-gradient(135deg,var(--g1),var(--g2))", color: "#fff", fontWeight: 800, borderRadius: 9999, padding: "8px 14px", fontFamily: "inherit" }}>{vi ? "Chơi lại" : "Play again"}</button>
@@ -306,7 +307,7 @@ export function Reader({ lang, titles }: { lang: "vi" | "en"; titles: [string, s
   const lineItem = (tx: Txt, i: number): [string, string, string] => [`t/${st.l}_${tx.n}_${i}.mp3`, tx.lines[i].t, `t:${st.l}_${tx.n}_${i}`];
   return (
     <section id="reader-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 16, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)", minWidth: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 800, color: "var(--head)" }}><span aria-hidden style={{ color: "var(--acc)", marginRight: 6 }}>✿</span>{T.head}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 10 }}><span aria-hidden className="sec-icon-badge"><NavIcon name="read" size={18} active /></span><span>{T.head}</span></h2>
       <div style={{ padding: "12px 14px", borderRadius: 18, background: "linear-gradient(135deg,var(--sf2),var(--sf2))", color: "var(--ink-c)", fontSize: 14, lineHeight: "21px" }}><Sparkle color="#c58bff" /> {T.note}</div>
       <div style={{ padding: "8px 12px", borderRadius: 14, background: "linear-gradient(135deg,var(--warm),var(--soft1))", color: "var(--head)", fontSize: 13, lineHeight: "19px", fontWeight: 600 }}>✎ {T.hint}</div>
       <div role="tablist" aria-label="lessons" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(44px, 1fr))", gap: 8 }}>

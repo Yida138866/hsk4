@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // 听力练习 · Luyện nghe · Listening practice — 3 original sets per lesson in the HSK 4 listening format.
 // Audio: pre-recorded MP3 per line (female / male / announcer voices); falls back to the browser's zh-CN speech voice.
 import { useState, useEffect, useRef, ZH_FONT } from "./kit";
@@ -175,8 +176,8 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
   const controls = (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
       <div role="group" aria-label="mode" style={{ display: "flex", gap: 6 }}>
-        <button className="lmode-p" aria-pressed={mode === "p"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "p" })} style={pill(mode === "p")}>🎧 {vi ? "练习 · Luyện tập" : "练习 · Practice"}</button>
-        <button className="lmode-e" aria-pressed={mode === "e"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "e" })} style={pill(mode === "e")}>⏱️ {vi ? "考试 · Thi thử" : "考试 · Exam"}</button>
+        <button className="lmode-p" aria-pressed={mode === "p"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "p" })} style={{ ...pill(mode === "p"), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="listen" size={16} active={mode === "p"} /><span>{vi ? "练习 · Luyện tập" : "练习 · Practice"}</span></button>
+        <button className="lmode-e" aria-pressed={mode === "e"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "e" })} style={{ ...pill(mode === "e"), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="timer" size={16} active={mode === "e"} /><span>{vi ? "考试 · Thi thử" : "考试 · Exam"}</span></button>
       </div>
       <div role="group" aria-label="speed" style={{ display: "flex", gap: 4, alignItems: "center" }}>
         <span style={{ fontSize: 13, color: "var(--muted)", fontWeight: 700 }}>{vi ? "语速 · Tốc độ" : "语速 · Speed"}</span>
@@ -184,16 +185,16 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
       </div>
     </div>
   );
-  const note = msg === "novoice" ? (vi ? "⚠️ Máy này không có giọng đọc tiếng Trung và không tải được file âm thanh. Hãy kiểm tra mạng, hoặc cài giọng «Tiếng Trung (Trung Quốc)» trong Cài đặt → Trợ năng → Nội dung được đọc (iPhone) / Chuyển văn bản thành giọng nói (Android)." : "⚠️ No Chinese speech voice on this device and the audio files could not load. Check your connection, or install a “Chinese (China)” voice in Settings → Accessibility → Spoken Content (iPhone) / Text-to-speech (Android).")
-    : msg === "tts" ? (vi ? "ℹ️ Không tải được file âm thanh, đang dùng giọng đọc của máy (có thể kém tự nhiên hơn)." : "ℹ️ Audio files could not load; using the device's speech voice instead (may sound less natural).")
-    : msg === "tap" ? (vi ? "👆 Trình duyệt chặn tự phát âm thanh. Hãy bấm nút phát lần nữa." : "👆 The browser blocked autoplay. Tap play again.") : "";
+  const note = msg === "novoice" ? (vi ? "Máy này không có giọng đọc tiếng Trung và không tải được file âm thanh. Hãy kiểm tra mạng, hoặc cài giọng «Tiếng Trung (Trung Quốc)» trong Cài đặt → Trợ năng → Nội dung được đọc (iPhone) / Chuyển văn bản thành giọng nói (Android)." : "No Chinese speech voice on this device and the audio files could not load. Check your connection, or install a “Chinese (China)” voice in Settings → Accessibility → Spoken Content (iPhone) / Text-to-speech (Android).")
+    : msg === "tts" ? (vi ? "Không tải được file âm thanh, đang dùng giọng đọc của máy (có thể kém tự nhiên hơn)." : "Audio files could not load; using the device's speech voice instead (may sound less natural).")
+    : msg === "tap" ? (vi ? "Trình duyệt chặn tự phát âm thanh. Hãy bấm nút phát lần nữa." : "The browser blocked autoplay. Tap play again.") : "";
 
   if (!set) {
     const all = Object.keys(rec.b).length;
     return (
       <section id="listen-top" className="listen" style={{ display: "flex", flexDirection: "column", gap: 12, fontFamily: `"Nunito", ${ZH_FONT}` }}>
         <div style={{ ...card, background: "var(--hero)" }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: "var(--head)" }} lang="zh-Hans">🎧 听力练习 · {vi ? "Luyện nghe" : "Listening practice"}</div>
+          <div style={{ fontSize: 20, fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 9 }} lang="zh-Hans"><span className="sec-icon-badge"><NavIcon name="listen" size={18} active /></span><span>听力练习 · {vi ? "Luyện nghe" : "Listening practice"}</span></div>
           <div style={{ fontSize: 13.5, color: "var(--ink-c)", lineHeight: "20px", marginTop: 6 }}>{vi ? "Mỗi bài có 3 đề, mỗi đề 10 câu theo đúng 3 phần của đề nghe HSK 4: đúng/sai, hội thoại ngắn, hội thoại dài/đoạn văn. Nội dung tự soạn, dùng từ mới của bài. «Luyện tập»: nghe lại bao nhiêu lần cũng được. «Thi thử»: mỗi câu phát đúng 2 lần, tự chuyển câu như khi thi thật." : "Each lesson has 3 sets of 10 questions in the three parts of the HSK 4 listening paper: true/false, short dialogues, long dialogues/passages. Original content using the lesson's words. Practice: replay as often as you like. Exam: each item plays exactly twice and moves on automatically, like the real test."}</div>
           <div className="listen-summary" style={{ fontSize: 13, color: "var(--head)", fontWeight: 800, marginTop: 8 }}>{vi ? `Đã làm ${all}/${LSETS.length} đề` : `Done ${all}/${LSETS.length} sets`}{rec.tn ? (vi ? ` · Tỉ lệ đúng ${Math.round((rec.tc / rec.tn) * 100)}%` : ` · Accuracy ${Math.round((rec.tc / rec.tn) * 100)}%`) : ""}</div>
         </div>
@@ -210,18 +211,18 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
                   <div style={{ fontSize: 13, color: "var(--muted)" }}>{vi ? `Đề ${s.n}: ${s.t[1]}` : `Set ${s.n}: ${s.t[2]}`}</div>
                 </div>
                 <div className="listen-best" style={{ textAlign: "right", flex: "0 0 auto" }}>
-                  {b ? <><div style={{ fontWeight: 800, fontSize: 18, color: b.s === b.n ? "var(--ok)" : "var(--head)" }}>{b.s === b.n ? "🏆 " : b.s >= 8 ? "⭐ " : ""}{b.s}/{b.n}</div><div style={{ fontSize: 11, color: "var(--muted)" }}>{vi ? "最佳 · Cao nhất" : "最佳 · Best"}</div></> : <div style={{ fontSize: 12, color: "var(--muted)" }}>{vi ? "未做 · Chưa làm" : "未做 · Not yet"}</div>}
+                  {b ? <><div style={{ fontWeight: 800, fontSize: 18, color: b.s === b.n ? "var(--ok)" : "var(--head)" }}>{b.s === b.n ? " " : b.s >= 8 ? " " : ""}{b.s}/{b.n}</div><div style={{ fontSize: 11, color: "var(--muted)" }}>{vi ? "最佳 · Cao nhất" : "最佳 · Best"}</div></> : <div style={{ fontSize: 12, color: "var(--muted)" }}>{vi ? "未做 · Chưa làm" : "未做 · Not yet"}</div>}
                 </div>
               </div>
               <div lang="zh-Hans" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>{s.w.slice(0, 10).map((w) => <span key={w} style={{ fontSize: 12, fontFamily: ZH_FONT, padding: "2px 8px", borderRadius: 9999, background: "rgba(var(--chip),0.8)", color: "var(--head)" }}>{w}</span>)}{s.w.length > 10 ? <span style={{ fontSize: 12, color: "var(--muted)" }}>+{s.w.length - 10}</span> : null}</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button className="listen-open" onClick={() => open(s.id, "p")} style={pill(true)}>🎧 {vi ? "练习 · Luyện tập" : "练习 · Practice"}</button>
-                <button className="listen-exam" onClick={() => open(s.id, "e")} style={pill(false)}>⏱️ {vi ? "考试 · Thi thử" : "考试 · Exam"}</button>
+                <button className="listen-open" onClick={() => open(s.id, "p")} style={{ ...pill(true), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="listen" size={16} active /><span>{vi ? "练习 · Luyện tập" : "练习 · Practice"}</span></button>
+                <button className="listen-exam" onClick={() => open(s.id, "e")} style={{ ...pill(false), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="timer" size={16} /><span>{vi ? "考试 · Thi thử" : "考试 · Exam"}</span></button>
               </div>
             </div>); })}
           {!lsets.length ? <div style={{ ...card, fontSize: 14 }}>{vi ? "Bài này chưa có đề nghe." : "No listening sets for this lesson yet."}</div> : null}
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: "18px" }}>{vi ? "Điểm và kết quả chỉ lưu trên máy này. ≥8/10 được +1💗 +1⭐, mỗi câu đúng +2 XP (mỗi đề 1 lần/ngày, tính trong giới hạn XP học mỗi ngày)." : "Scores are saved on this device only. ≥8/10 earns +1💗 +1⭐, +2 XP per correct answer (once per set per day, within the daily study XP cap)."}</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: "18px" }}>{vi ? "Điểm và kết quả chỉ lưu trên máy này. ≥8/10 được +1 +1, mỗi câu đúng +2 XP (mỗi đề 1 lần/ngày, tính trong giới hạn XP học mỗi ngày)." : "Scores are saved on this device only. ≥8/10 earns +1 +1, +2 XP per correct answer (once per set per day, within the daily study XP cap)."}</div>
       </section>
     );
   }
@@ -242,9 +243,9 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
       {note ? <div className="listen-note" style={{ fontSize: 13, color: "var(--ink-c)", background: "var(--warm)", borderRadius: 14, padding: "8px 12px" }}>{note}</div> : null}
       {exam && !done ? (
         <div className="listen-exambar" style={{ ...card, padding: "10px 12px", position: "sticky", top: 6, zIndex: 5, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {!st.run ? <button className="listen-start" onClick={runExam} style={pill(true)}>▶ {st.idx >= 0 ? (vi ? "从头再来 · Bắt đầu lại" : "从头再来 · Restart") : (vi ? "开始考试 · Bắt đầu" : "开始考试 · Start")}</button> : <button onClick={stopExam} style={pill(false)}>■ {vi ? "停止 · Dừng" : "停止 · Stop"}</button>}
+          {!st.run ? <button className="listen-start" onClick={runExam} style={{ ...pill(true), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="play" size={15} active /> {st.idx >= 0 ? (vi ? "从头再来 · Bắt đầu lại" : "从头再来 · Restart") : (vi ? "开始考试 · Bắt đầu" : "开始考试 · Start")}</button> : <button onClick={stopExam} style={pill(false)}>■ {vi ? "停止 · Dừng" : "停止 · Stop"}</button>}
           <div className="listen-status" style={{ fontSize: 13.5, color: "var(--ink-c)", fontWeight: 700 }}>
-            {st.run ? (st.wait ? `⏳ ${vi ? "Thời gian làm bài" : "Answer time"}: ${st.wait}s` : `🔊 ${vi ? `Câu ${qNo(set, st.idx)} · lần ${st.pass}/2` : `Question ${qNo(set, st.idx)} · play ${st.pass}/2`}`) : (vi ? "Mỗi câu phát 2 lần rồi tự chuyển. Nghe xong sẽ tự nộp bài." : "Each item plays twice, then moves on. Submits automatically at the end.")}
+            {st.run ? (st.wait ? <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="timer" size={15} />{vi ? "Thời gian làm bài" : "Answer time"}: {st.wait}s</span> : <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="speaker" size={15} />{vi ? `Câu ${qNo(set, st.idx)} · lần ${st.pass}/2` : `Question ${qNo(set, st.idx)} · play ${st.pass}/2`}</span>) : (vi ? "Mỗi câu phát 2 lần rồi tự chuyển. Nghe xong sẽ tự nộp bài." : "Each item plays twice, then moves on. Submits automatically at the end.")}
           </div>
           <button className="listen-submit" onClick={() => finish(ans)} style={{ ...pill(false), marginLeft: "auto", padding: "6px 12px", fontSize: 13 }}>{vi ? "交卷 · Nộp bài" : "交卷 · Submit"} ({answered}/{total})</button>
         </div>
@@ -261,9 +262,9 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
             const reveal = done || (!exam && allAns);
             const cur = exam && st.run && st.idx === i;
             return (
-              <div key={i} id={`li-${i}`} className={`listen-item${reveal ? " revealed" : ""}`} style={{ ...card, scrollMarginTop: exam && !done ? 150 : 12, outline: cur ? "3px solid rgba(var(--pr),0.55)" : "none", display: "flex", flexDirection: "column", gap: 10 }}>
+              <div key={i} id={`li-${i}`} className={`listen-item q-card${reveal ? " revealed" : ""}`} style={{ marginBottom: 0, scrollMarginTop: exam && !done ? 150 : 12, outline: cur ? "3px solid rgba(var(--pr),0.55)" : "none", display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  {!exam || done ? <button className="listen-play" aria-label="play" onClick={() => playPractice(i)} style={{ ...pill(playing === i), width: 44, height: 44, padding: 0, flex: "0 0 auto", fontSize: 16 }}>{playing === i ? "■" : "▶"}</button> : <div style={{ width: 44, height: 44, flex: "0 0 auto", borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: cur ? "linear-gradient(135deg,var(--g1),var(--g2))" : "rgba(var(--chip),0.8)", color: cur ? "#fff" : "var(--muted)", fontSize: 18 }}>{cur ? "🔊" : "🎧"}</div>}
+                  {!exam || done ? <button className="listen-play" aria-label="play" onClick={() => playPractice(i)} style={{ ...pill(playing === i), width: 44, height: 44, padding: 0, flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><NavIcon name={playing === i ? "pause" : "play"} size={18} active={playing === i} /></button> : <div style={{ width: 44, height: 44, flex: "0 0 auto", borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: cur ? "linear-gradient(135deg,var(--g1),var(--g2))" : "rgba(var(--chip),0.8)", color: cur ? "#fff" : "var(--muted)", fontSize: 18 }}>{cur ? <NavIcon name="speaker" size={18} active /> : <NavIcon name="listen" size={18} />}</div>}
                   <div style={{ fontWeight: 800, color: "var(--head)", fontSize: 14 }}>{it.qs.length > 1 ? `${first}–${first + it.qs.length - 1}` : first}{it.p === 3 ? <span style={{ fontWeight: 600, color: "var(--muted)", marginLeft: 6 }} lang="zh-Hans">{vi ? (it.segs.some((g) => g.sp) ? "对话 · hội thoại" : "短文 · đoạn văn") : (it.segs.some((g) => g.sp) ? "对话 · dialogue" : "短文 · passage")}</span> : null}</div>
                 </div>
                 {it.qs.map((q, k) => {
@@ -271,14 +272,15 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
                   return (
                     <div key={k} className="listen-q" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {it.p === 1 ? <div lang="zh-Hans" style={{ fontSize: 17, fontFamily: ZH_FONT, color: "var(--ink-c)", fontWeight: 700 }}>★ {q.zh}</div> : it.qs.length > 1 ? <div style={{ fontSize: 13, color: "var(--muted)", fontWeight: 800 }}>{first + k}.</div> : null}
-                      <div style={{ display: "grid", gridTemplateColumns: it.p === 1 ? "1fr 1fr" : "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
+                      <div className="q-opts" style={it.p === 1 ? { gridTemplateColumns: "1fr 1fr" } : undefined}>
                         {q.o.map((o, j) => {
                           const right = qDone && j === q.a; const wrong = qDone && c === j && j !== q.a; const chosen = c === j;
-                          const label = it.p === 1 ? (j === 0 ? (vi ? "√ 对 · Đúng" : "√ 对 · True") : (vi ? "× 错 · Sai" : "× 错 · False")) : `${LET[j]}  ${o}`;
-                          return <button key={j} className={`listen-opt${right ? " right" : ""}${wrong ? " wrong" : ""}${chosen ? " chosen" : ""}`} onClick={() => pick(i, k, j)} lang="zh-Hans"
-                            style={{ textAlign: "left", cursor: qDone ? "default" : "pointer", padding: "10px 12px", borderRadius: 14, fontFamily: ZH_FONT, fontSize: 16, lineHeight: "22px", color: right ? "var(--ok)" : wrong ? "var(--t-danger)" : "var(--ink-c)", fontWeight: right || chosen ? 800 : 600,
-                              background: right ? "var(--okbg)" : wrong ? "rgba(var(--pr),0.10)" : chosen ? "var(--sel)" : "var(--sf2)", border: right ? "2px solid var(--t-success)" : wrong ? "2px solid var(--t-danger)" : chosen ? "2px solid rgba(var(--pr),0.7)" : "1.5px solid rgba(var(--bd),0.8)" }}>
-                            {label}{right ? "  ✓" : wrong ? "  ✗" : ""}
+                          const stateCls = right ? (chosen ? " q-opt-right" : " q-opt-missed") : wrong ? " q-opt-wrong" : chosen ? " q-opt-sel" : "";
+                          const badge = it.p === 1 ? (j === 0 ? "✓" : "✗") : LET[j];
+                          const label = it.p === 1 ? (j === 0 ? (vi ? "对 · Đúng" : "对 · True") : (vi ? "错 · Sai" : "错 · False")) : o;
+                          return <button key={j} type="button" className={`listen-opt q-opt${stateCls}${right ? " right" : ""}${wrong ? " wrong" : ""}${chosen ? " chosen" : ""}`} onClick={() => pick(i, k, j)} lang="zh-Hans" style={{ cursor: qDone ? "default" : "pointer", fontFamily: ZH_FONT, fontSize: 15.5 }}>
+                            <span className="q-badge">{badge}</span>
+                            <span className="q-opt-txt">{label}{right ? <span style={{ marginLeft: 5, fontWeight: 800 }}>✓</span> : wrong ? <span style={{ marginLeft: 5, fontWeight: 800 }}>✗</span> : null}</span>
                           </button>;
                         })}
                       </div>
@@ -287,7 +289,7 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
                 })}
                 {reveal ? (
                   <div className="listen-tx" style={{ borderRadius: 16, padding: "10px 12px", background: "var(--sf2)", border: "1.5px dashed rgba(var(--bd),0.9)", display: "flex", flexDirection: "column", gap: 8 }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: "var(--muted)" }}>📜 {vi ? "原文 · Lời thoại" : "原文 · Transcript"}</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: "var(--muted)", display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="read" size={14} /> {vi ? "原文 · Lời thoại" : "原文 · Transcript"}</div>
                     {it.segs.map((g, k) => (
                       <div key={k} style={{ display: "flex", gap: 8 }}>
                         {g.sp ? <span lang="zh-Hans" style={{ flex: "0 0 auto", fontSize: 12, fontWeight: 800, color: "#fff", background: g.s === "M" ? "#4f8fe0" : "#e06aa5", borderRadius: 9999, padding: "2px 8px", height: 20, lineHeight: "16px", marginTop: 2 }}>{g.s === "M" ? (vi ? "男 Nam" : "男 M") : (vi ? "女 Nữ" : "女 W")}</span> : null}
@@ -314,7 +316,7 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
       {!exam && !done ? <div style={{ fontSize: 13, color: "var(--muted)" }}>{vi ? `Đã trả lời ${answered}/${total}. Mỗi câu chỉ chọn 1 lần; trả lời xong sẽ hiện lời thoại.` : `Answered ${answered}/${total}. One try per question; the transcript appears once you answer.`}</div> : null}
       {done && result ? (
         <div className="listen-result" style={{ ...card, background: "var(--hero)", display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--head)" }}>{result.s === result.n ? "🏆" : result.s >= 8 ? "🌟" : result.s >= 6 ? "👍" : "💪"} {vi ? "得分 · Điểm" : "得分 · Score"}: {result.s} / {result.n}{result.best ? (vi ? " · Kỷ lục mới!" : " · New best!") : ""}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--head)", display: "inline-flex", alignItems: "center", gap: 8 }}><NavIcon name={result.s >= 8 ? "trophy" : "star"} size={22} /> {vi ? "得分 · Điểm" : "得分 · Score"}: {result.s} / {result.n}{result.best ? (vi ? " · Kỷ lục mới!" : " · New best!") : ""}</div>
           <div style={{ fontSize: 13.5, color: "var(--ink-c)" }}>{result.s >= 8 ? (vi ? "Giỏi lắm! Tai nghe tiếng Trung của cậu ngày càng tốt." : "Great job! Your listening is getting better and better.") : (vi ? "Mở lời thoại ra đọc, rồi bật 0.75x nghe lại những câu sai nhé." : "Read the transcripts, then replay the missed items at 0.75x.")}</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button className="listen-retry" onClick={() => open(set.id)} style={pill(true)}>↻ {vi ? "重做 · Làm lại" : "重做 · Try again"}</button>

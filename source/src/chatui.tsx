@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 import { useEffect, useRef, useState, ZH_FONT } from "./kit";
 import { PetSvg, stageOf, usePet } from "./pet";
 import { isSpeechMuted, speakText, stopSpeech, useSpeaking } from "./audio";
@@ -127,12 +128,12 @@ function Bubble({ text, pending }: { text: string; pending?: boolean }) {
     <div className="hsk-chat-bubble" style={{ background: "var(--sf-c)", border: "1.5px solid rgba(var(--bd),0.8)", borderRadius: 18, padding: "10px 12px", maxWidth: "100%" }}>
       {zh ? <div lang="zh-Hans" className="hsk-chat-zh" style={ZH_LINE}>{zh}{pending ? "…" : ""}</div> : (pending ? <div style={{ color: "var(--muted)" }}>…</div> : null)}
       {p.tr ? <div style={{ fontSize: 13, color: "var(--ink-c)", marginTop: 4, lineHeight: "19px" }}>{p.tr}</div> : null}
-      {!fixNone ? <div style={{ fontSize: 12.5, marginTop: 8, padding: "6px 8px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", lineHeight: "18px", whiteSpace: "pre-wrap" }}>✏️ {p.fix}</div> : null}
+      {!fixNone ? <div style={{ fontSize: 12.5, marginTop: 8, padding: "6px 8px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", lineHeight: "18px", whiteSpace: "pre-wrap" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="edit" size={14} /><span>{p.fix}</span></span></div> : null}
       {!noteNone ? <div style={{ fontSize: 12.5, marginTop: 8, padding: "6px 8px", borderRadius: 12, background: "var(--soft1)", color: "var(--head)", lineHeight: "18px", whiteSpace: "pre-wrap" }}>{p.note}</div> : null}
       {p.tip ? <div lang="zh-Hans" className="hsk-chat-tip" style={{ ...ZH_LINE, marginTop: 6 }}>{p.tip}</div> : null}
       {zh && !pending ? (
         <button type="button" className="hsk-chat-tts" aria-label="播放" onClick={() => { const said = spokenChatZh(zh, p.tip); if (speaking === "chat:" + said) stopSpeech(); else speakText(said, "chat:" + said); }}
-          style={{ marginTop: 8, cursor: "pointer", border: "1.5px solid rgba(var(--pr),0.3)", background: speaking.startsWith("chat:") ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)", color: speaking.startsWith("chat:") ? "#fff" : "var(--acc)", borderRadius: 999, padding: "4px 10px", fontSize: 12, fontWeight: 800, fontFamily: "inherit" }}>🔊</button>
+          style={{ marginTop: 8, cursor: "pointer", border: "1.5px solid rgba(var(--pr),0.3)", background: speaking.startsWith("chat:") ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)", color: speaking.startsWith("chat:") ? "#fff" : "var(--acc)", borderRadius: 999, padding: "4px 10px", fontSize: 12, fontWeight: 800, fontFamily: "inherit" }}><NavIcon name="speaker" size={14} active={speaking.startsWith("chat:")} /></button>
       ) : null}
     </div>
   );
@@ -385,7 +386,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
             <span>{L("返回", "Quay lại", "Back")}</span>
           </button>
           <div className="hsk-chat-who">
-            <div className="hsk-chat-av" aria-hidden="true">{s.pet ? <PetSvg kind={s.pet} stage={st} equip={s.equip} size={36} lite /> : <span>🐾</span>}</div>
+            <div className="hsk-chat-av" aria-hidden="true">{s.pet ? <PetSvg kind={s.pet} stage={st} equip={s.equip} size={36} lite /> : <NavIcon name="paw" size={20} />}</div>
             <div className="hsk-chat-who-text">
               <div className="hsk-chat-name">{name}</div>
               <div className="hsk-chat-left">{IS_EN ? `${left} left today` : `Còn ${left} lượt`}</div>
@@ -426,8 +427,15 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
         ) : null}
         <div className="hsk-chat-log" ref={box} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "8px 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
           {!intro && msgs.length === 0 && !stream ? (
-            <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: "20px", padding: "8px 4px" }}>
-              {LT("Xin chào! Gửi một câu tiếng Trung, mình sẽ trả lời ngắn, có nghĩa tiếng Việt, đồng thời sửa nhẹ giúp bạn.", "Hi! Send a Chinese sentence and I’ll reply in short Chinese with an English translation, and gently correct you.")}
+            <div className="hsk-chat-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "18px 8px 8px", gap: 4 }}>
+              <div style={{ width: 132, height: 132, filter: "drop-shadow(0 8px 14px rgba(var(--dp),0.18))" }}>
+                {s.pet ? <PetSvg kind={s.pet} stage={Math.max(1, st)} equip={s.equip} size={132} /> : <div style={{ display: "flex", justifyContent: "center", paddingTop: 40 }}><NavIcon name="paw" size={56} /></div>}
+              </div>
+              <div style={{ position: "relative", maxWidth: 320, background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", border: "1.5px solid rgba(var(--bd),0.95)", borderRadius: 20, padding: "12px 16px", boxShadow: "0 8px 22px rgba(var(--dp),0.14)", fontSize: 13.5, color: "var(--ink-c)", lineHeight: "20px", textAlign: "center" }}>
+                <span aria-hidden style={{ position: "absolute", top: -8, left: "50%", width: 14, height: 14, transform: "translateX(-50%) rotate(45deg)", background: "var(--sf-c)", borderLeft: "1.5px solid rgba(var(--bd),0.95)", borderTop: "1.5px solid rgba(var(--bd),0.95)" }} />
+                <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)", marginBottom: 4 }}>你好！我是{s.pet && s.name ? s.name : "你的小伙伴"}</div>
+                <div>{LT("Xin chào! Gửi một câu tiếng Trung, mình sẽ trả lời ngắn, có nghĩa tiếng Việt, đồng thời sửa nhẹ giúp bạn.", "Hi! Send a Chinese sentence and I’ll reply in short Chinese with an English translation, and gently correct you.")}</div>
+              </div>
             </div>
           ) : null}
           {showPicker ? (
@@ -463,7 +471,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
         ) : null}
         <form className="hsk-chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ display: "flex", gap: 6, padding: "8px 10px calc(10px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid rgba(var(--bd),0.6)", alignItems: "flex-end", flex: "0 0 auto" }}>
           {hasMic ? (
-            <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto" }}>🎤</button>
+            <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="mic" size={18} active={listening} /></button>
           ) : null}
           <textarea ref={ta} value={draft} onChange={(e) => setDraft(e.target.value)} rows={mode === "write" ? 5 : 2} disabled={busy}
             placeholder={ph}

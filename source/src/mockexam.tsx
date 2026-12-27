@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 import React from "react";
 import { useState, useEffect, useMemo, useRef, Section, Button, Callout, ZH_FONT } from "./kit";
 import { ExamScene } from "./examart";
@@ -224,7 +225,7 @@ function AudioClip({ file, plays, onPlay, vi, label }: { file: string; plays: nu
           boxShadow: "0 2px 8px rgba(var(--pr),.24)", flex: "0 0 auto"
         }}
       >
-        {playing ? (vi ? "⏸ 暂停 · Tạm dừng" : "⏸ Pause") : (vi ? "▶ 播放音频 · Nghe" : "▶ Play")}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name={playing ? "pause" : "play"} size={14} active />{playing ? (vi ? "暂停 · Tạm dừng" : "Pause") : (vi ? "播放音频 · Nghe" : "Play")}</span>
       </button>
       <div style={{ flex: "1 1 110px", minWidth: 90 }}>
         <div style={{ height: 6, borderRadius: 999, background: "rgba(var(--ink),.12)", overflow: "hidden" }}>
@@ -302,7 +303,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
 
   if (!papers.length) {
     return (
-      <Section heading={vi ? "📝 HSK 4 全真模拟考 · Thi thử HSK 4" : "📝 HSK 4 Mock Exam"}>
+      <Section icon="mock" heading={vi ? "HSK 4 全真模拟考 · Thi thử HSK 4" : "HSK 4 Mock Exam"}>
         <Callout tone="warning" lead={vi ? "题库未加载 · Chưa tải được đề thi" : "Exam data not loaded"}>
           {vi ? "请刷新页面重试。· Vui lòng tải lại trang." : "Please refresh the page."}
         </Callout>
@@ -429,17 +430,17 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
   if (!activePaper || !attempt) {
     return (
       <Section
-        heading={vi ? "📝 HSK 4 全真模拟考 · Thi thử HSK 4 (Chuẩn 3.0)" : "📝 HSK 4 Full Mock Exam (3.0 Format)"}
+        icon="mock" heading={vi ? "HSK 4 全真模拟考 · Thi thử HSK 4 (Chuẩn 3.0)" : "HSK 4 Full Mock Exam (3.0 Format)"}
         caption={vi
           ? "按照官网 HSK 3.0 四级题型编制：听力 32 题 + 阅读 32 题 + 写作 6 题 = 70 题，80 分钟，满分 300 分（180 分合格）。作答进度自动保存，刷新不丢失。"
           : "Follows the HSK 3.0 Level 4 format: 32 Listening + 32 Reading + 6 Writing = 70 items, 80 min, 300 pts max (180 to pass). Progress auto-saves."}
       >
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 8, marginBottom: 14 }}>
           {[
-            { icon: "🎧", zh: "听力 · Nghe", sub: vi ? "32 题 · 约 20 分钟" : "32 Qs · ~20 min" },
-            { icon: "📖", zh: "阅读 · Đọc", sub: vi ? "32 题 · 30 分钟" : "32 Qs · 30 min" },
-            { icon: "✍️", zh: "写作 · Viết", sub: vi ? "6 题 · 25 分钟" : "6 Qs · 25 min" },
-            { icon: "🏆", zh: "满分 / 合格", sub: vi ? "300 分 · 180 分过关" : "300 pts · Pass 180" },
+            { icon: <NavIcon name="listen" size={22} />, zh: "听力 · Nghe", sub: vi ? "32 题 · 约 20 分钟" : "32 Qs · ~20 min" },
+            { icon: <NavIcon name="read" size={22} />, zh: "阅读 · Đọc", sub: vi ? "32 题 · 30 分钟" : "32 Qs · 30 min" },
+            { icon: <NavIcon name="write" size={22} />, zh: "写作 · Viết", sub: vi ? "6 题 · 25 分钟" : "6 Qs · 25 min" },
+            { icon: <NavIcon name="trophy" size={22} />, zh: "满分 / 合格", sub: vi ? "300 分 · 180 分过关" : "300 pts · Pass 180" },
           ].map((c) => (
             <div key={c.zh} style={{ padding: "10px 12px", borderRadius: 14, background: "var(--sf-c)", border: "1.5px solid var(--bd)", textAlign: "center" }}>
               <div style={{ fontSize: 20 }}>{c.icon}</div>
@@ -451,7 +452,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
 
         <div style={{ padding: "12px 14px", borderRadius: 14, background: "var(--sf2)", border: "1.5px solid var(--bd)", marginBottom: 16 }}>
           <div style={{ fontWeight: 800, fontSize: 13.5, color: "var(--head)", marginBottom: 8 }}>
-            {vi ? "⏱️ 选择计时模式 · Chọn chế độ thời gian" : "⏱️ Timer mode"}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="timer" size={17} /> {vi ? "选择计时模式 · Chọn chế độ thời gian" : "Timer mode"}</span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <button
@@ -465,7 +466,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                 color: timedPick ? "#fff" : "var(--head)",
               }}
             >
-              ⏱️ {vi ? "计时模式（80分钟）· Bấm giờ 80 phút" : "Timed (80 min)"}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="timer" size={15} /> {vi ? "计时模式（80分钟）· Bấm giờ 80 phút" : "Timed (80 min)"}</span>
             </button>
             <button
               type="button"
@@ -478,7 +479,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                 color: !timedPick ? "#fff" : "var(--head)",
               }}
             >
-              🌿 {vi ? "自由练习（不限时）· Tự do không giới hạn" : "Untimed practice"}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="leaf" size={16} active={!timedPick} /> {vi ? "自由练习（不限时）· Tự do không giới hạn" : "Untimed practice"}</span>
             </button>
           </div>
         </div>
@@ -492,7 +493,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
               <div key={p.id} style={{ padding: "16px", borderRadius: 18, background: "var(--sf-c)", border: "1.5px solid var(--bd)", boxShadow: "0 4px 16px rgba(var(--pr),.08)" }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <div style={{ fontWeight: 800, fontSize: 16, color: "var(--head)" }}>
-                    {idx === 0 ? "📘" : "📙"} {p.titleZh}
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><NavIcon name={idx === 0 ? "bookBlue" : "bookAmber"} size={20} /> {p.titleZh}</span>
                   </div>
                   {sc ? (
                     <span style={{
@@ -594,7 +595,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
     };
 
     return (
-      <Section heading={vi ? "📊 成绩单 · Kết quả — " + activePaper.titleZh : "📊 Score Report — " + activePaper.titleEn}>
+      <Section icon="chart" heading={vi ? "成绩单 · Kết quả — " + activePaper.titleZh : "Score Report — " + activePaper.titleEn}>
         {celeb ? <QuizCelebrate fx={celeb.fx} seq={celeb.seq} vi={vi} onDone={() => setCeleb(null)} /> : null}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
@@ -610,12 +611,12 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
         }}>
           <div style={{ fontSize: 13.5, fontWeight: 800, color: sc.pass ? "var(--t-successD)" : "var(--t-warningD)" }}>
             {sc.pass
-              ? (vi ? "🎉 恭喜通过 HSK 4 合格线！· Chúc mừng bạn ĐẠT chuẩn HSK 4!" : "🎉 Congratulations — PASSED HSK 4!")
-              : (vi ? "💪 尚未达到 180 分合格线，查看错题继续加油！· Chưa đạt 180 điểm, xem lại câu sai nhé!" : "💪 Below 180 passing mark — review mistakes and try again!")}
+              ? (vi ? "恭喜通过 HSK 4 合格线！· Chúc mừng bạn ĐẠT chuẩn HSK 4!" : "Congratulations — PASSED HSK 4!")
+              : (vi ? "尚未达到 180 分合格线，查看错题继续加油！· Chưa đạt 180 điểm, xem lại câu sai nhé!" : "Below 180 passing mark — review mistakes and try again!")}
           </div>
           {sc.pass && isLove ? (
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--pri2)", marginTop: 4 }}>
-              💕 宝贝太棒啦！我为你感到骄傲 · Em yêu giỏi quá! Anh rất tự hào về em!
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="heart" size={15} /> 宝贝太棒啦！我为你感到骄傲 · Em yêu giỏi quá! Anh rất tự hào về em!</span>
             </div>
           ) : null}
           <div style={{ fontSize: 44, fontWeight: 900, color: "var(--head)", lineHeight: "52px", marginTop: 6 }}>
@@ -631,10 +632,10 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 8, marginTop: 14 }}>
             {[
-              { title: vi ? "🎧 听力 · Nghe" : "🎧 Listening", score: sc.lScore, sub: sc.lRight + "/32" },
-              { title: vi ? "📖 阅读 · Đọc" : "📖 Reading", score: sc.rScore, sub: sc.rRight + "/32" },
+              { title: vi ? "听力 · Nghe" : "Listening", score: sc.lScore, sub: sc.lRight + "/32" },
+              { title: vi ? "阅读 · Đọc" : "Reading", score: sc.rScore, sub: sc.rRight + "/32" },
               {
-                title: vi ? "✍️ 写作 · Viết" : "✍️ Writing",
+                title: vi ? "写作 · Viết" : "Writing",
                 score: sc.wScore,
                 sub: attempt.wSource === "ai" ? (vi ? "AI 批改" : "AI graded") : attempt.wSource === "self" ? (vi ? "自评 · Tự chấm" : "Self-checked") : (vi ? "自动初评 · Ước tính" : "Auto-est."),
               },
@@ -652,14 +653,14 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: 15, color: "var(--head)" }}>
-                ✍️ {vi ? "写作复盘与评分 · Chấm & xem đáp án phần Viết" : "Writing Review & Rubric"} ({sc.wScore}/100)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="write" size={17} /> {vi ? "写作复盘与评分 · Chấm & xem đáp án phần Viết" : "Writing Review & Rubric"}</span> ({sc.wScore}/100)
               </div>
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                 {vi ? "可对照参考范文与评分标准点击自评，或点击右侧按钮让 AI 一次性批改全部 6 题（仅用 1 次免费额度）。" : "Self-check against the rubric and model answers, or use optional 1-click AI review (1 API call)."}
               </div>
             </div>
             <Button
-              label={aiBusy ? (vi ? "⏳ AI 批改中… · Đang chấm…" : "⏳ Grading…") : attempt.aiReview ? (vi ? "✨ 重新 AI 批改 · Chấm AI lại" : "✨ Re-run AI Review") : (vi ? "✨ AI 批改写作 (1次额度) · AI chấm phần Viết" : "✨ Optional AI Review")}
+              label={aiBusy ? (vi ? "AI 批改中… · Đang chấm…" : "Grading…") : attempt.aiReview ? (vi ? "重新 AI 批改 · Chấm AI lại" : "Re-run AI Review") : (vi ? "AI 批改写作 (1次额度) · AI chấm phần Viết" : "Optional AI Review")}
               variant="primary"
               disabled={aiBusy}
               onClick={runAiWritingReview}
@@ -669,7 +670,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           {aiErr ? <Callout tone="warning">{aiErr}</Callout> : null}
           {attempt.aiReview ? (
             <div style={{ padding: "12px 14px", borderRadius: 12, background: "var(--sf2)", border: "1.5px solid rgba(var(--pr),.3)", marginBottom: 12, whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: "21px", color: "var(--ink-c)" }}>
-              <div style={{ fontWeight: 800, color: "var(--pri2)", marginBottom: 4 }}>✨ {vi ? "AI 老师写作点评 · Nhận xét từ giáo viên AI" : "AI Writing Feedback"}</div>
+              <div style={{ fontWeight: 800, color: "var(--pri2)", marginBottom: 4 }}>{vi ? "AI 老师写作点评 · Nhận xét từ giáo viên AI" : "AI Writing Feedback"}</div>
               {attempt.aiReview.text}
             </div>
           ) : null}
@@ -757,7 +758,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
               </div>
               <details style={{ marginTop: 10 }}>
                 <summary style={{ cursor: "pointer", fontWeight: 800, fontSize: 13, color: "var(--pri2)" }}>
-                  📖 {vi ? "查看高分范文与越语翻译 · Xem bài văn mẫu & dịch tiếng Việt" : "View model essay"}
+                  {vi ? "查看高分范文与越语翻译 · Xem bài văn mẫu & dịch tiếng Việt" : "View model essay"}
                 </summary>
                 <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 10, background: "var(--sf-c)", fontFamily: ZH_FONT, fontSize: 13.5, lineHeight: "22px", color: "var(--ink-c)" }}>
                   {activePaper.w2.modelZh}
@@ -770,7 +771,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
 
         <div style={{ marginBottom: 12, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <div style={{ fontWeight: 800, fontSize: 15, color: "var(--head)" }}>
-            🔍 {vi ? "听力与阅读逐题解析 · Xem lại câu hỏi (错 " + wrongCount + " 题)" : "Objective Review (" + wrongCount + " wrong)"}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="search" size={16} /> {vi ? "听力与阅读逐题解析 · Xem lại câu hỏi (错 " + wrongCount + " 题)" : "Objective Review (" + wrongCount + " wrong)"}</span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             <button type="button" onClick={() => setReviewFilter("wrong")} style={{ cursor: "pointer", padding: "5px 11px", borderRadius: 999, fontSize: 12, fontWeight: 800, fontFamily: "inherit", border: reviewFilter === "wrong" ? "none" : "1px solid var(--bd)", background: reviewFilter === "wrong" ? "var(--pri)" : "var(--sf-c)", color: reviewFilter === "wrong" ? "#fff" : "var(--head)" }}>
@@ -836,7 +837,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                     })}
                   </div>
                   <div style={{ fontSize: 12.5, lineHeight: "19px", color: "var(--ink-c)", padding: "7px 10px", borderRadius: 8, background: "rgba(var(--pr),.07)" }}>
-                    <strong>💡 Giải thích: </strong>{it.vi}
+                    <strong style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><NavIcon name="bulb" size={15} /> Giải thích: </strong>{it.vi}
                   </div>
                 </div>
               );
@@ -916,10 +917,10 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                   color: lowTime ? "var(--t-dangerD)" : "var(--head)"
                 }}
               >
-                {paused ? "▶" : "⏱️"} {fmtTime(attempt.remainSec)}
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><NavIcon name={paused ? "play" : "timer"} size={15} /> {fmtTime(attempt.remainSec)}</span>
               </button>
             ) : (
-              <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>🌿 {vi ? "不限时" : "Untimed"}</span>
+              <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}><NavIcon name="leaf" size={14} /> {vi ? "不限时" : "Untimed"}</span>
             )}
             <button
               type="button"
@@ -936,9 +937,9 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 6, marginTop: 8 }}>
           {([
-            { id: "L" as Sec, label: vi ? "🎧 听力 " + prog.l + "/32" : "🎧 L " + prog.l + "/32" },
-            { id: "R" as Sec, label: vi ? "📖 阅读 " + prog.r + "/32" : "📖 R " + prog.r + "/32" },
-            { id: "W" as Sec, label: vi ? "✍️ 写作 " + prog.w + "/6" : "✍️ W " + prog.w + "/6" },
+            { id: "L" as Sec, label: vi ? "听力 " + prog.l + "/32" : "Listening " + prog.l + "/32" },
+            { id: "R" as Sec, label: vi ? "阅读 " + prog.r + "/32" : "Reading " + prog.r + "/32" },
+            { id: "W" as Sec, label: vi ? "写作 " + prog.w + "/6" : "Writing " + prog.w + "/6" },
           ]).map((s) => (
             <button
               key={s.id}
@@ -990,17 +991,17 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           </Callout>
 
           {activePaper.l1.map((q) => (
-            <div key={q.id} id={"mock-q-" + q.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+            <div key={q.id} id={"mock-q-" + q.id} className="q-card" style={{ marginBottom: 0 }}>
               <div style={{ fontWeight: 800, fontSize: 14, color: "var(--head)", marginBottom: 8 }}>
                 {vi ? "第 " + q.id + " 题 · Câu " + q.id : "Question " + q.id}
               </div>
               <AudioClip file={q.audio} plays={attempt.plays[q.audio] || 0} onPlay={() => incPlay(q.audio)} vi={vi} label={"Q" + q.id} />
               <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 7 }}>
                 {q.o.map((opt, k) => (
-                  <button key={k} type="button" onClick={() => pickAns(q.id, k)} style={optBtn(attempt.ans[q.id] === k)}>
-                    <span style={{ fontWeight: 900, color: "var(--pri2)", minWidth: 18 }}>{LETTERS[k]}.</span>
-                    <span>{opt}</span>
-                  </button>
+                  <button key={k} type="button" onClick={() => pickAns(q.id, k)} className={"q-opt" + (attempt.ans[q.id] === k ? " q-opt-sel" : "")}>
+      <span className="q-badge">{LETTERS[k]}</span>
+      <span className="q-opt-txt">{opt}</span>
+    </button>
                 ))}
               </div>
             </div>
@@ -1011,7 +1012,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           </Callout>
 
           {activePaper.l2.map((b, bi) => (
-            <div key={b.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+            <div key={b.id} className="q-card" style={{ marginBottom: 0 }}>
               <div style={{ fontWeight: 800, fontSize: 14.5, color: "var(--head)", marginBottom: 8 }}>
                 {vi
                   ? "第 " + b.qs[0].id + "–" + b.qs[b.qs.length - 1].id + " 题（" + (b.kind === "dialogue" ? "长对话 · Hội thoại dài" : "短文 · Đoạn văn") + " " + (bi + 1) + "）"
@@ -1026,10 +1027,10 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 6 }}>
                       {q.o.map((opt, k) => (
-                        <button key={k} type="button" onClick={() => pickAns(q.id, k)} style={optBtn(attempt.ans[q.id] === k)}>
-                          <span style={{ fontWeight: 900, color: "var(--pri2)", minWidth: 18 }}>{LETTERS[k]}.</span>
-                          <span>{opt}</span>
-                        </button>
+                        <button key={k} type="button" onClick={() => pickAns(q.id, k)} className={"q-opt" + (attempt.ans[q.id] === k ? " q-opt-sel" : "")}>
+      <span className="q-badge">{LETTERS[k]}</span>
+      <span className="q-opt-txt">{opt}</span>
+    </button>
                       ))}
                     </div>
                   </div>
@@ -1053,7 +1054,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           {activePaper.r1.map((g, gi) => {
             const usedIdx = new Set(g.qs.map((q) => attempt.ans[q.id]).filter((x) => x !== undefined));
             return (
-              <div key={g.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+              <div key={g.id} className="q-card" style={{ marginBottom: 0 }}>
                 <div style={{ fontWeight: 800, fontSize: 14, color: "var(--head)", marginBottom: 8 }}>
                   {vi ? "选词组 " + (gi + 1) + "（第 " + g.qs[0].id + "–" + g.qs[g.qs.length - 1].id + " 题）· Nhóm từ " + (gi + 1) : "Word Bank " + (gi + 1)}
                 </div>
@@ -1109,17 +1110,17 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           </Callout>
 
           {activePaper.r2.map((q) => (
-            <div key={q.id} id={"mock-q-" + q.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+            <div key={q.id} id={"mock-q-" + q.id} className="q-card" style={{ marginBottom: 0 }}>
               <div style={{ fontSize: 14.5, fontFamily: ZH_FONT, lineHeight: "23px", color: "var(--ink-c)", padding: "10px 12px", borderRadius: 12, background: "var(--sf2)", whiteSpace: "pre-wrap", marginBottom: 10 }}>
                 <strong style={{ color: "var(--pri2)" }}>{q.id}. </strong>{q.passage}
               </div>
               <div style={{ fontWeight: 800, fontSize: 14, fontFamily: ZH_FONT, color: "var(--head)", marginBottom: 8 }}>{q.q}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 7 }}>
                 {q.o.map((opt, k) => (
-                  <button key={k} type="button" onClick={() => pickAns(q.id, k)} style={optBtn(attempt.ans[q.id] === k)}>
-                    <span style={{ fontWeight: 900, color: "var(--pri2)", minWidth: 18 }}>{LETTERS[k]}.</span>
-                    <span>{opt}</span>
-                  </button>
+                  <button key={k} type="button" onClick={() => pickAns(q.id, k)} className={"q-opt" + (attempt.ans[q.id] === k ? " q-opt-sel" : "")}>
+      <span className="q-badge">{LETTERS[k]}</span>
+      <span className="q-opt-txt">{opt}</span>
+    </button>
                 ))}
               </div>
             </div>
@@ -1130,8 +1131,8 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
           </Callout>
 
           {activePaper.r3.map((b) => (
-            <div key={b.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
-              <div style={{ fontWeight: 800, fontSize: 15.5, fontFamily: ZH_FONT, color: "var(--head)", marginBottom: 8 }}>📖 {b.title}</div>
+            <div key={b.id} className="q-card" style={{ marginBottom: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: 15.5, fontFamily: ZH_FONT, color: "var(--head)", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}><NavIcon name="read" size={17} /><span>{b.title}</span></div>
               <div style={{ fontSize: 14.5, fontFamily: ZH_FONT, lineHeight: "24px", color: "var(--ink-c)", padding: "12px", borderRadius: 12, background: "var(--sf2)", whiteSpace: "pre-wrap", marginBottom: 12 }}>
                 {b.passage}
               </div>
@@ -1143,10 +1144,10 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 6 }}>
                       {q.o.map((opt, k) => (
-                        <button key={k} type="button" onClick={() => pickAns(q.id, k)} style={optBtn(attempt.ans[q.id] === k)}>
-                          <span style={{ fontWeight: 900, color: "var(--pri2)", minWidth: 18 }}>{LETTERS[k]}.</span>
-                          <span>{opt}</span>
-                        </button>
+                        <button key={k} type="button" onClick={() => pickAns(q.id, k)} className={"q-opt" + (attempt.ans[q.id] === k ? " q-opt-sel" : "")}>
+      <span className="q-badge">{LETTERS[k]}</span>
+      <span className="q-opt-txt">{opt}</span>
+    </button>
                       ))}
                     </div>
                   </div>
@@ -1173,7 +1174,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
             const hasW = val.includes(q.word);
             const chars = countCjk(val);
             return (
-              <div key={q.id} id={"mock-q-" + q.id} style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+              <div key={q.id} id={"mock-q-" + q.id} className="q-card" style={{ marginBottom: 0 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 8 }}>
                   <span style={{ fontWeight: 800, fontSize: 14, color: "var(--head)" }}>{vi ? "第 " + q.id + " 题 · Câu " + q.id : "Question " + q.id}</span>
                   <span style={{ padding: "4px 12px", borderRadius: 999, background: "rgba(var(--pr),.14)", color: "var(--pri2)", fontWeight: 900, fontSize: 14, fontFamily: ZH_FONT }}>
@@ -1208,7 +1209,7 @@ export function MockExamTab({ lang }: { lang: "vi" | "en" }) {
             {vi ? activePaper.w2.promptVi : activePaper.w2.promptZh}
           </Callout>
 
-          <div id="mock-q-70" style={{ padding: "14px", borderRadius: 16, background: "var(--sf-c)", border: "1.5px solid var(--bd)" }}>
+          <div id="mock-q-70" className="q-card" style={{ marginBottom: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 14.5, fontFamily: ZH_FONT, color: "var(--head)", lineHeight: "22px", marginBottom: 8 }}>
               70. {activePaper.w2.promptZh}
             </div>

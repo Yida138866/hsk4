@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // 随机水平测验: random 30-question level test drawn from a ~2,100-item bank (lessons 1–20).
 import { useState, useEffect, ZH_FONT, Sparkle } from "./kit";
 import { loveCheer } from "./love";
@@ -52,7 +53,7 @@ function QView({ it, d, idx, chosen, done, onPick, vi }: { it: Item; d: Drawn; i
   const qline = it.q === "meaning" ? (vi ? "这句话是什么意思？· Câu này nghĩa là gì?" : "这句话是什么意思？· What does this sentence mean?") : null;
   const [showP, setShowP] = useState(false);
   return (
-    <div className="rq" style={{ ...card }}>
+    <div className="rq q-card">
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
         <span style={{ fontSize: 12, fontWeight: 800, color: "#fff", background: "linear-gradient(135deg,var(--g1),var(--g2))", borderRadius: 9999, padding: "3px 10px" }}>{idx}</span>
         <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)" }}>{lab[0]} · {vi ? lab[1] : lab[2]}</span>
@@ -66,15 +67,21 @@ function QView({ it, d, idx, chosen, done, onPick, vi }: { it: Item; d: Drawn; i
       ) : null}
       {qline ? <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>{qline}</div> : null}
       <div lang={zhStem ? "zh-Hans" : undefined} style={{ fontFamily: zhStem ? ZH_FONT : "inherit", fontSize: big ? 34 : zhStem ? 21 : 18, lineHeight: big ? "44px" : "32px", fontWeight: big ? 600 : 500, color: "var(--ink-c)", marginBottom: 12, textAlign: big ? "center" : "left" }}>{it.stem}</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+      <div className="q-opts">
         {d.perm.map((oi, k) => {
           const isA = oi === 0; const sel = chosen === k;
-          let bg = sel ? "rgba(var(--pr),0.14)" : "var(--sf-c)"; let bd = sel ? "var(--pri)" : "rgba(var(--pr),0.22)"; let mark = "";
-          if (done) { if (isA) { bg = "rgba(64,190,150,0.16)"; bd = "#1f9d74"; mark = " ✓"; } else if (sel) { bg = "rgba(232,70,110,0.12)"; bd = "#d1305a"; mark = " ✗"; } }
+          let cls = "q-opt" + (sel ? " q-opt-sel" : "");
+          let mark = "";
+          if (done) {
+            if (isA) { cls = sel ? "q-opt q-opt-right" : "q-opt q-opt-missed"; mark = " ✓"; }
+            else if (sel) { cls = "q-opt q-opt-wrong"; mark = " ✗"; }
+            else cls = "q-opt";
+          }
           const zhOpt = it.ty === "hanzi" || it.ty === "fill" || it.ty === "grammar" || it.ty === "order";
           return (
-            <button key={k} onClick={() => { if (!done) onPick(k); }} style={{ cursor: done ? "default" : "pointer", textAlign: "left", padding: "10px 12px", borderRadius: 16, border: `1.5px solid ${bd}`, background: bg, color: "var(--ink-c)", fontFamily: zhOpt ? ZH_FONT : "inherit", fontSize: zhOpt ? 18 : 15, lineHeight: "24px", fontWeight: sel ? 700 : 500 }}>
-              <span style={{ color: "var(--muted)", fontWeight: 800, marginRight: 6, fontFamily: "ui-rounded, system-ui, sans-serif", fontSize: 13 }}>{"ABCD"[k]}</span>{it.opts[oi]}{mark}
+            <button key={k} type="button" onClick={() => { if (!done) onPick(k); }} className={cls} style={{ cursor: done ? "default" : "pointer", fontFamily: zhOpt ? ZH_FONT : "inherit", fontSize: zhOpt ? 17.5 : 14.5 }}>
+              <span className="q-badge">{"ABCD"[k]}</span>
+              <span className="q-opt-txt">{it.opts[oi]}{mark ? <span style={{ marginLeft: 5, fontWeight: 800 }}>{mark}</span> : null}</span>
             </button>
           );
         })}
@@ -117,14 +124,14 @@ export function RandomTest({ lang }: { lang: "vi" | "en" }) {
   const pill = (on: boolean) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(var(--pr),0.3)", borderRadius: 9999, padding: "11px 20px", fontFamily: "inherit", fontSize: 15, fontWeight: 800, background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--head)", boxShadow: on ? "0 5px 14px rgba(var(--pr),0.3)" : "none" } as const);
   return (
     <section id="rtest-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)", minWidth: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 800, color: "var(--head)" }}><span aria-hidden style={{ color: "var(--acc)", marginRight: 6 }}>✿</span>{vi ? "随机水平测验 · Kiểm tra ngẫu nhiên" : "随机水平测验 · Random Level Test"}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 10 }}><span className="sec-icon-badge"><NavIcon name="test" size={18} active /></span><span>{vi ? "随机水平测验 · Kiểm tra ngẫu nhiên" : "随机水平测验 · Random Level Test"}</span></h2>
       <div style={{ padding: "12px 14px", borderRadius: 18, background: "linear-gradient(135deg,var(--sf2),var(--sf2))", color: "var(--ink-c)", fontSize: 14, lineHeight: "21px" }}>
         <Sparkle color="#c58bff" /> {vi
           ? `Ngân hàng ${BANK.length} câu hỏi phủ bài 1–20: nghĩa từ (${counts.meaning}), chọn từ (${counts.hanzi}), pinyin/thanh điệu (${counts.pinyin}), điền từ (${counts.fill}), ngữ pháp & chọn câu đúng (${counts.grammar}), đọc hiểu (${counts.reading}). Mỗi lần bấm sẽ rút ngẫu nhiên 30 câu, chia đều các bài và các dạng. Câu đọc hiểu/điền từ lấy từ bài khoá luyện tập của trang này.`
           : `A bank of ${BANK.length} questions covering lessons 1–20: word meaning (${counts.meaning}), pick the word (${counts.hanzi}), pinyin/tones (${counts.pinyin}), fill in the blank (${counts.fill}), grammar & correct sentence (${counts.grammar}), reading (${counts.reading}). Each click draws a fresh random set of 30, balanced across lessons and types. Reading/fill-in items use this site's own practice texts.`}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-        <button onClick={start} style={pill(true)}>🎲 {vi ? "随机生成 30 题 · Tạo 30 câu ngẫu nhiên" : "随机生成 30 题 · Generate 30 random questions"}</button>
+        <button onClick={start} style={{ ...pill(true), display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}><NavIcon name="test" size={18} active /> {vi ? "随机生成 30 题 · Tạo 30 câu ngẫu nhiên" : "随机生成 30 题 · Generate 30 random questions"}</button>
         {set.length ? <span style={{ fontSize: 13, color: "var(--muted)" }}>{vi ? "Đã trả lời" : "Answered"} {answered} / {set.length}</span> : null}
       </div>
       {items.length ? items.map((it, i) => <QView key={set[i].id + i} it={it} d={set[i]} idx={i + 1} chosen={ans[set[i].id]} done={done} vi={vi} onPick={(k) => { const id = set[i].id; setAns((a: Record<string, number>) => ({ ...a, [id]: k })); }} />) : null}
@@ -169,12 +176,12 @@ export function RandomTest({ lang }: { lang: "vi" | "en" }) {
                   <div lang="zh-Hans" style={{ fontFamily: it.ty === "hanzi" ? "inherit" : ZH_FONT, fontSize: 17 }}>{it.stem}</div>
                   <div style={{ color: "var(--t-danger)" }}>✗ {ch === undefined ? (vi ? "(chưa trả lời)" : "(no answer)") : it.opts[d.perm[ch]]}</div>
                   <div style={{ color: "var(--ok)", fontWeight: 700 }}>✓ {it.opts[0]}</div>
-                  <div style={{ color: "var(--ink-c)", marginTop: 2 }}>💡 {it.ex}</div>
+                  <div style={{ color: "var(--ink-c)", marginTop: 2 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="bulb" size={15} /><span>{it.ex}</span></span></div>
                 </div>
                 {it.au ? <SpeakBtn items={[[it.au[0], it.au[1], "rv:" + d.id]]} k={"rv:" + d.id} size={34} label={vi ? "Nghe phát âm" : "Play audio"} /> : null}
               </div>); })}
           </div>
-          <button onClick={start} style={{ ...pill(true), alignSelf: "flex-start" }}>🎲 {vi ? "Làm bộ 30 câu mới" : "New set of 30"}</button>
+          <button onClick={start} style={{ ...pill(true), alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8 }}><NavIcon name="test" size={17} active /> {vi ? "Làm bộ 30 câu mới" : "New set of 30"}</button>
         </div>
       ) : null}
       <div style={{ ...card }}>

@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // Background lofi player (CC0 tracks) + Chinese speech playback with music ducking.
 import { useState, useEffect } from "./kit";
 
@@ -139,7 +140,7 @@ export function MusicBar({ lang }: { lang: "vi" | "en" }) {
   return (
     <div className="mbar" style={{ position: "relative", display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
       <button aria-pressed={m.on} onClick={() => music.toggle()} title={L.music} style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, border: m.on ? "none" : "1.5px solid rgba(var(--pr),0.35)", borderRadius: 9999, padding: "6px 12px", fontFamily: "inherit", fontSize: 13, fontWeight: 800, background: m.on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: m.on ? "#fff" : "var(--acc)", boxShadow: m.on ? "0 3px 10px rgba(var(--pr),0.3)" : "none", flex: "0 0 auto" }}>
-        <span aria-hidden className={m.on && m.playing ? "note-bounce" : ""}>♫</span>{L.music} {m.on ? L.on : L.off}
+        <span aria-hidden className={m.on && m.playing ? "note-bounce" : ""} style={{ display: "inline-flex" }}><NavIcon name="music" size={15} active={m.on} /></span>{L.music} {m.on ? L.on : L.off}
       </button>
       <button aria-label="playlist" aria-expanded={open} onClick={() => setOpen(!open)} style={{ ...ib, width: "auto", padding: "0 10px", gap: 4, maxWidth: 190, overflow: "hidden" }}>
         <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 12 }} className="mtitle">{tr ? tr.title : ""}</span><span aria-hidden>{open ? "▴" : "▾"}</span>

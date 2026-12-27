@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 import { Page, Section, Text, Segmented, Select, Button, Callout, Table, Properties, LinkCards, Rows, useState, useMemo, useEffect, useGrokTheme } from "grok/canvas";
 import { Reader } from "./reader";
 import { SpeakBtn, wordAudio } from "./audio";
@@ -997,33 +998,36 @@ function weekTasks(w: number): Task[] {
 function strip(s: string): string { return s.replace(/[\s，。！？、,.!?“”"]/g, ""); }
 const STORE = "hsk4-plan-v1";
 
-function Opt({ label, state, onClick }: { label: string; state: "idle" | "sel" | "right" | "wrong" | "missed"; onClick: () => void }) {
-  const t = useGrokTheme();
-  const bg = state === "sel" ? t.fill.accentSubtle : state === "right" || state === "missed" ? t.fill.successSubtle : state === "wrong" ? t.fill.dangerSubtle : "transparent";
-  const bd = state === "sel" ? t.border.focus : t.border.default;
-  const mark = state === "right" ? "  ✓" : state === "wrong" ? "  ✗" : state === "missed" ? "  ← 正确答案" : "";
+function Opt({ badge, label, state, onClick }: { badge?: string; label: string; state: "idle" | "sel" | "right" | "wrong" | "missed"; onClick: () => void }) {
+  const cls = "q-opt" + (state !== "idle" ? ` q-opt-${state}` : "");
+  const mark = state === "right" ? "✓" : state === "wrong" ? "✗" : state === "missed" ? "← 正确答案" : "";
   return (
-    <button onClick={onClick} style={{ textAlign: "left", padding: "10px 12px", borderRadius: 8, border: `1px solid ${bd}`, background: bg, color: t.text.primary, fontFamily: t.font.family, fontSize: t.font.body1.fontSize, lineHeight: t.font.body1.lineHeight, cursor: "pointer", width: "100%" }}>
-      {label}{mark}
+    <button type="button" onClick={onClick} className={cls}>
+      {badge ? <span className="q-badge">{badge}</span> : null}
+      <span className="q-opt-txt">{label}{mark ? <span style={{ marginLeft: 6, fontSize: 12, fontWeight: 800, opacity: 0.9 }}>{mark}</span> : null}</span>
     </button>
   );
 }
 
 function QBlock({ q, idx, chosen, done, onPick }: { q: Q; idx: number; chosen: number | undefined; done: boolean; onPick: (i: number) => void }) {
-  const t = useGrokTheme();
   const letters = ["A", "B", "C", "D", "E", "F"];
+  const big = q.kind.startsWith("看汉字");
   return (
-    <div style={{ padding: "14px 0", borderTop: `1px solid ${t.border.subtle}` }}>
-      <div style={{ color: t.text.tertiary, fontSize: t.font.label.fontSize, marginBottom: 6 }}>{idx}. {q.kind}</div>
-      {q.passage ? <div style={{ color: t.text.secondary, fontSize: t.font.body1.fontSize, lineHeight: t.font.body1.lineHeight, marginBottom: 6 }}>{q.passage}</div> : null}
-      <div style={{ color: t.text.primary, fontSize: q.kind.startsWith("看汉字") ? "28px" : t.font.body1.fontSize, lineHeight: q.kind.startsWith("看汉字") ? "36px" : t.font.body1.lineHeight, marginBottom: 10 }}>{q.stem}</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
+    <div className="q-card">
+      <div className="q-head">
+        <span className="q-num">{idx}</span>
+        <span className="q-kind">{q.kind}</span>
+      </div>
+      {q.passage ? <div className="q-passage">{q.passage}</div> : null}
+      <div className="q-stem" style={{ fontSize: big ? "28px" : "16px", lineHeight: big ? "36px" : "24px" }}>{q.stem}</div>
+      <div className="q-opts">
         {q.opts.map((o: string, i: number) => {
           let st: "idle" | "sel" | "right" | "wrong" | "missed" = chosen === i ? "sel" : "idle";
           if (done) st = i === q.a ? (chosen === i ? "right" : "missed") : chosen === i ? "wrong" : "idle";
-          return <Opt key={i} label={q.opts.length > 2 ? `${letters[i]}  ${o}` : o} state={st} onClick={() => { if (!done) onPick(i); }} />;
+          return <Opt key={i} badge={q.opts.length > 2 ? letters[i] : (i === 0 ? "✓" : "✗")} label={o} state={st} onClick={() => { if (!done) onPick(i); }} />;
         })}
       </div>
+      
     </div>
   );
 }
@@ -1061,7 +1065,7 @@ function ProgressBar({ value, total }: { value: number; total: number }) {
   return (
     <div style={{ width: "100%" }}>
       <div style={{ height: 10, borderRadius: 9999, background: t.fill.secondary, overflow: "hidden" }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: t.dataviz.categorical[0] }} />
+        <div style={{ width: `${pct}%`, height: "100%", background: "linear-gradient(90deg, var(--g1), var(--g2))", borderRadius: 9999, transition: "width 280ms ease" }} />
       </div>
       <div style={{ color: t.text.secondary, fontSize: t.font.label.fontSize, marginTop: 6 }}>已完成 {value} / {total} 天（{pct}%）</div>
     </div>
@@ -1071,7 +1075,7 @@ function ProgressBar({ value, total }: { value: number; total: number }) {
 function DayRow({ n, task, done, onToggle }: { n: number; task: Task; done: boolean; onToggle: () => void }) {
   const t = useGrokTheme();
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderTop: `1px solid ${t.border.subtle}` }}>
+    <div className={`day-card${done ? " day-card-done" : ""}`}>
       <div style={{ flex: "1 1 240px" }}>
         <div style={{ color: t.text.primary, fontSize: t.font.body1.fontSize, fontWeight: t.weight.medium, textDecoration: done ? "line-through" : "none" }}>第{n}天 · {task.title}</div>
         <div style={{ color: t.text.secondary, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, marginTop: 2 }}>{task.detail} 约{task.min}分钟</div>
@@ -1175,11 +1179,11 @@ export default function App() {
   const answered = Object.keys(pAns).length + ORD.filter((q: OrdQ) => (pOrd[q.id] ?? []).length > 0).length;
 
   return (
-    <Page title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", label: "学习计划" }, { value: "read", label: "课文文章 · Texts" }, { value: "lessons", label: "课程" }, { value: "quiz", label: "每课小测" }, { value: "listen", label: "🎧 听力练习 · Listening" }, { value: "mock", label: "📝 全真模拟考 · Mock Exam" }, { value: "test", label: "随机水平测验 · Random Level Test" }, { value: "exam", label: "考试须知" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
+    <Page compact={tab !== "plan"} title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
+      <Segmented layout="grid" options={[{ value: "plan", icon: "plan", label: "学习计划", sub: "Study Plan" }, { value: "read", icon: "read", label: "课文文章", sub: "Texts" }, { value: "lessons", icon: "lessons", label: "课程学习", sub: "Lessons" }, { value: "quiz", icon: "quiz", label: "每课小测", sub: "Quiz" }, { value: "listen", icon: "listen", label: "听力练习", sub: "Listening" }, { value: "mock", icon: "mock", label: "全真模拟", sub: "Mock Exam" }, { value: "test", icon: "test", label: "随机测验", sub: "Level Test" }, { value: "exam", icon: "exam", label: "考试须知", sub: "Exam Info" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物", sub: "My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
 
       {tab === "plan" ? (
-        <Section heading="10 周学习计划">
+        <Section icon="plan" heading="10 周学习计划">
           <ProgressBar value={doneCount} total={totalDays} />
           <Select label="选择周" options={weekOpts} value={week} onChange={(v: string) => setWeek(v)} />
           <div>
@@ -1194,12 +1198,24 @@ export default function App() {
       {tab === "read" ? <Reader lang="en" titles={TITLES} /> : null}
 
       {tab === "lessons" ? (
-        <Section heading={`第${L}课 ${title[0]}`} caption={`${title[1]} · ${L <= 10 ? "4上" : "4下"} · ${lw.length} 个生词`}>
+        <Section icon="lessons" heading={`第${L}课 ${title[0]}`} caption={`${title[1]} · ${L <= 10 ? "4上" : "4下"} · ${lw.length} 个生词`}>
           <Select label="选择课" options={lessonOpts} value={lesson} onChange={(v: string) => { setLesson(v); }} />
           <Segmented options={[{ value: "words", label: "生词", count: lw.length }, { value: "cards", label: "闪卡" }, { value: "grammar", label: "语言点" }, { value: "texts", label: "课文" }]} value={view} onChange={(v: string) => setView(v)} />
-          <div><Button label="🎧 本课听力练习（3套）· Listening practice for this lesson (3 sets)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
+          <div><Button label="本课听力练习（3套）· Listening practice for this lesson (3 sets)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
-            <Table columns={["汉字", "拼音", "词性", "释义"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", w.m])} align={["start", "start", "start", "start"]} />
+            <div className="vocab-cards">
+              {lw.map((w: Word, wi: number) => (
+                <div key={`${L}-w-${wi}`} className="vocab-card">
+                  <div className="vocab-top">
+                    <SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={32} />
+                    <span lang="zh-Hans" className="vocab-hanzi">{w.h}</span>
+                    <span className="vocab-pinyin">{w.p}</span>
+                    {w.pos ? <span className="vocab-pos">{w.pos}</span> : null}
+                  </div>
+                  <div className="vocab-meaning">{w.m}</div>
+                </div>
+              ))}
+            </div>
           ) : null}
           {view === "cards" ? <Flashcards key={`fc-${L}`} words={lw} /> : null}
           {view === "grammar" ? (
@@ -1219,7 +1235,7 @@ export default function App() {
       {tab === "test" ? <RandomTest lang="en" /> : null}
 
       {tab === "__old_test" ? (
-        <Section heading="水平测试（30题）" caption="没有音频，「听力」用阅读形式的判断对错代替。词汇和语言点全部来自教材。">
+        <Section icon="test" heading="水平测试（30题）" caption="没有音频，「听力」用阅读形式的判断对错代替。词汇和语言点全部来自教材。">
           {PLACE.map((q: Q, i: number) => (
             <Fragment2 key={q.id}>
               {i === 0 ? <SubHead text="一、听力（替代）· 判断对错" /> : null}
@@ -1248,7 +1264,7 @@ export default function App() {
 
       {celeb ? <QuizCelebrate fx={celeb.fx} seq={celeb.seq} vi={false} onDone={() => setCeleb(null)} /> : null}
       {tab === "quiz" ? (
-        <Section heading={`第${qLesson}课 小测（10题）`} caption="8题词汇（意思、汉字、拼音）+ 2题语言点填空，全部取自本课。">
+        <Section icon="quiz" heading={`第${qLesson}课 小测（10题）`} caption="8题词汇（意思、汉字、拼音）+ 2题语言点填空，全部取自本课。">
           <Select label="选择课" options={lessonOpts} value={qLesson} onChange={(v: string) => { setQLesson(v); setQAns({}); setQDone(false); setQSeed(1); setCeleb(null); }} />
           {quiz.map((q: Q, i: number) => (
             <QBlock key={`${qSeed}-${q.id}`} q={q} idx={i + 1} chosen={qAns[q.id]} done={qDone} onPick={(k: number) => setQAns((a: Record<string, number>) => ({ ...a, [q.id]: k }))} />
@@ -1262,7 +1278,7 @@ export default function App() {
       ) : null}
 
       {tab === "exam" ? (
-        <Section heading="考试须知">
+        <Section icon="exam" heading="考试须知">
           <Callout tone="warning" lead="注意：新版 HSK 3.0 已启用">官方公告：3.0 版 HSK 于 2026 年 12 月 13 日全球正式开考。按 10 周计划，你参加的将是新版考试；教材按旧版大纲编写，第10周请用官方 HSK 3.0 样题熟悉新题型。</Callout>
           <Section heading="新版 HSK 四级（3.0）题型">
             <Table columns={["部分", "题数", "时间（分钟）"]} rows={[["听力 第一部分", "14", "约20（听力合计）"], ["听力 第二部分", "18", ""], ["填写答题卡", "—", "5"], ["阅读 第一部分", "10", "30（阅读合计）"], ["阅读 第二部分", "15", ""], ["阅读 第三部分", "7", ""], ["写作 第一部分", "5", "25（写作合计）"], ["写作 第二部分", "1", ""], ["合计", "70", "80"]]} emphasis={8} />

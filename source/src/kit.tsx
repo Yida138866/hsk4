@@ -1,3 +1,5 @@
+import { NavIcon, type UiGlyph } from "./uiicons";
+import { artUrl } from "./art3d";
 // Minimal standalone re-implementation of the page kit used by the HSK 4 pages.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState, useMemo, useRef, useCallback, useReducer, Fragment } from "react";
 import { loveNote } from "./love";
@@ -39,32 +41,39 @@ const Depth = createContext<number>(0);
 const GAP = 20;
 const stack: CSSProperties = { display: "flex", flexDirection: "column", gap: GAP, minWidth: 0 };
 
-export function Mascot({ size = 92 }: { size?: number }) {
+export function Mascot({ size = 94 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" style={{ flex: "0 0 auto", display: "block" }}>
-      <defs>
-        <radialGradient id="mBody" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ffe6f1" /></radialGradient>
-        <linearGradient id="mHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff8cc0" /><stop offset="1" stopColor="#e8559a" /></linearGradient>
-      </defs>
-      <ellipse cx="60" cy="112" rx="30" ry="5" fill="#e8559a" opacity="0.12" />
-      <ellipse cx="43" cy="30" rx="10" ry="26" transform="rotate(-12 43 30)" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="43" cy="32" rx="4.5" ry="17" transform="rotate(-12 43 32)" fill="#ffc2dc" />
-      <ellipse cx="77" cy="30" rx="10" ry="26" transform="rotate(12 77 30)" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="77" cy="32" rx="4.5" ry="17" transform="rotate(12 77 32)" fill="#ffc2dc" />
-      <path d="M86 26 l4 -7 l4 7 l-4 7z" fill="#c4a7ff" />
-      <circle cx="90" cy="26" r="2" fill="#fff" />
-      <ellipse cx="60" cy="76" rx="36" ry="33" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="46" cy="72" rx="4" ry="5" fill="#4a2a52" />
-      <ellipse cx="74" cy="72" rx="4" ry="5" fill="#4a2a52" />
-      <circle cx="47.5" cy="70" r="1.5" fill="#fff" /><circle cx="75.5" cy="70" r="1.5" fill="#fff" />
-      <ellipse cx="38" cy="82" rx="6" ry="3.5" fill="#ffb3d1" opacity="0.8" />
-      <ellipse cx="82" cy="82" rx="6" ry="3.5" fill="#ffb3d1" opacity="0.8" />
-      <path d="M55 81 q5 5 10 0" fill="none" stroke="#4a2a52" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M60 104 c-9 -7 -15 -11 -15 -17 a6.5 6.5 0 0 1 15 -3 a6.5 6.5 0 0 1 15 3 c0 6 -6 10 -15 17z" fill="url(#mHeart)" />
-      <text x="60" y="97" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="ui-rounded, sans-serif">4</text>
-      <path d="M14 46 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffc46b" />
-      <path d="M104 58 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z" fill="#c4a7ff" />
-    </svg>
+    <div
+      className="hero-mascot3d"
+      aria-hidden="true"
+      style={{
+        flex: "0 0 auto",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: "radial-gradient(circle at 32% 24%, rgba(255,255,255,.95) 0%, rgba(255,236,245,.82) 68%, rgba(248,205,228,.75) 100%)",
+        border: "2.5px solid rgba(255,255,255,.9)",
+        boxShadow: "0 10px 24px rgba(var(--sh), .22), inset 0 2px 6px rgba(255,255,255,.9)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        position: "relative",
+      }}
+    >
+      <img
+        src={artUrl("pets/bunny_thumb.webp")}
+        alt=""
+        draggable={false}
+        style={{
+          width: "92%",
+          height: "92%",
+          objectFit: "contain",
+          transform: "translateY(2px)",
+          filter: "drop-shadow(0 4px 8px rgba(90,40,65,.20))",
+        }}
+      />
+    </div>
   );
 }
 
@@ -72,46 +81,87 @@ export function Sparkle({ color = "#ffb84d", size = 14 }: { color?: string; size
   return <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-2px" }}><path d="M10 0 l2.4 7.6 l7.6 2.4 l-7.6 2.4 l-2.4 7.6 l-2.4 -7.6 l-7.6 -2.4 l7.6 -2.4z" fill={color} /></svg>;
 }
 
-export function Page({ title, summary, width, lang, children }: { title: string; summary?: string; width?: "column" | "wide" | "full"; lang?: string; children?: ReactNode }) {
+export function Page({ title, summary, width, lang, compact = false, children }: { title: string; summary?: string; width?: "column" | "wide" | "full"; lang?: string; compact?: boolean; children?: ReactNode }) {
   const t = useGrokTheme();
+  const [introOpen, setIntroOpen] = useState(false);
   useEffect(() => { document.title = title; if (lang) document.documentElement.lang = lang; }, [title, lang]);
   const max = width === "full" ? 1600 : width === "wide" ? 1280 : 700;
+  // Split bilingual summary cleanly on "· " so ZH & VI/EN each read clearly without ellipsis truncation
+  const parts = summary ? summary.split(/\s*·\s+(?=[A-ZÀ-ỹ])/u) : [];
+  const zhSummary = parts[0] || summary || "";
+  const subSummary = parts.length > 1 ? parts.slice(1).join(" · ") : "";
   return (
-    <main lang={lang} style={{ maxWidth: max, margin: "0 auto", padding: "14px 14px calc(128px + env(safe-area-inset-bottom, 0px))", fontFamily: t.font.family, color: t.text.primary }}>
-      <header className="hero" style={{ position: "relative", marginBottom: 20, padding: "22px 20px 20px", borderRadius: 30, background: "var(--hero)", boxShadow: "0 12px 32px rgba(var(--sh),0.18), inset 0 0 0 2px rgba(var(--hl),0.35)", overflow: "hidden" }}>
-        <span aria-hidden style={{ position: "absolute", right: -40, top: -50, width: 170, height: 170, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--hl),var(--glow)), rgba(var(--hl),0) 70%)", pointerEvents: "none" }} />
-        <span aria-hidden style={{ position: "absolute", left: -30, bottom: -60, width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle, rgba(var(--pr),0.16), rgba(var(--pr),0) 70%)", pointerEvents: "none" }} />
-        <span aria-hidden className="hero-deco" style={{ position: "absolute", right: 16, top: 12, fontSize: 17, color: "var(--acc)", opacity: 0.75, letterSpacing: 6 }}>♡ ✿ ♡</span>
-        <svg aria-hidden className="love-art" viewBox="0 0 120 84" width="118" height="83"><defs><linearGradient id="lah1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7f9d"/><stop offset="1" stopColor="#e23e69"/></linearGradient><linearGradient id="lah2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc09a"/><stop offset="1" stopColor="#ff8f86"/></linearGradient></defs><path d="M18 76C48 66 74 70 108 52" fill="none" stroke="#f6a3b3" strokeWidth="1.6" strokeDasharray="2 5" strokeLinecap="round"/><path className="lh1" d="M42 70C42 70 14 51 14 30A15 15 0 0 1 42 22 15 15 0 0 1 70 30C70 51 42 70 42 70Z" fill="url(#lah1)"/><path d="M26 28a9 9 0 0 1 8-8" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round"/><path className="lh2" d="M88 54C88 54 68 41 68 27A10.5 10.5 0 0 1 88 21.5 10.5 10.5 0 0 1 108 27C108 41 88 54 88 54Z" fill="url(#lah2)"/><path d="M96 8l1.6 4.4 4.4 1.6-4.4 1.6L96 20l-1.6-4.4L90 14l4.4-1.6z" fill="#ffd27a"/><path d="M62 10l1 2.8 2.8 1-2.8 1L62 17.6l-1-2.8-2.8-1 2.8-1z" fill="#ffb7a0"/><circle cx="112" cy="40" r="2" fill="#ffc9a8"/><circle cx="8" cy="12" r="2.4" fill="#f6a3b3"/></svg>
-        <div style={{ position: "relative", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-          <Mascot />
-          <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: t.font.heading1.fontSize, lineHeight: t.font.heading1.lineHeight, fontWeight: 800, color: "var(--head)", letterSpacing: "0.3px" }}><Sparkle color="#ffb84d" size={18} /> {title}</h1>
-            {summary ? <p style={{ margin: "10px 0 0", fontSize: t.font.subtext.fontSize, lineHeight: t.font.subtext.lineHeight, color: t.text.secondary }}>{summary}</p> : null}
+    <main lang={lang} style={{ maxWidth: max, margin: "0 auto", padding: "12px 14px calc(128px + env(safe-area-inset-bottom, 0px))", fontFamily: t.font.family, color: t.text.primary }}>
+      {compact ? (
+        <header className="hero hero-compact" style={{ position: "relative", marginBottom: 14, padding: "10px 14px", borderRadius: 22, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 22px rgba(var(--sh),0.12), inset 0 1px 0 rgba(255,255,255,0.85)", border: "1.5px solid rgba(var(--bd),0.6)", display: "flex", alignItems: "center", gap: 12 }}>
+          <Mascot size={46} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h1 style={{ margin: 0, fontSize: 16.5, lineHeight: 1.25, fontWeight: 900, color: "var(--head)" }}><Sparkle color="#ffb84d" size={14} /> {title}</h1>
           </div>
-        </div>
-        <div className="love-note" style={{ position: "relative" }}>
-          <svg aria-hidden className="ln-h" viewBox="0 0 24 24"><path d="M12 21.2C12 21.2 3 15.2 3 8.8A4.9 4.9 0 0 1 12 6.1 4.9 4.9 0 0 1 21 8.8C21 15.2 12 21.2 12 21.2Z" fill="#e23e69"/></svg>
-          <div><b lang="zh-Hans">{loveNote()[0]}</b><small>{loveNote()[1]}</small></div>
-        </div>
-      </header>
+        </header>
+      ) : (
+        <header className="hero hero-v3" style={{ position: "relative", marginBottom: 10, borderRadius: 26, background: "rgba(var(--sf),0.96)", boxShadow: "0 16px 40px rgba(var(--sh),0.18), inset 0 1px 0 rgba(255,255,255,0.9)", border: "1.5px solid rgba(var(--bd),0.65)", overflow: "hidden" }}>
+          {/* Full-bleed unobstructed 3D Illustrated Hero Banner */}
+          <div className="hero-banner">
+            <img className="hero-art-bg hero-art-sakura" src={artUrl("ui/hero_sakura.webp")} alt="" aria-hidden="true" draggable={false} />
+            <img className="hero-art-bg hero-art-love" src={artUrl("ui/hero_love.webp")} alt="" aria-hidden="true" draggable={false} />
+            <div className="hero-banner-fade" aria-hidden="true" />
+            <span aria-hidden className="hero-deco" style={{ position: "absolute", right: 14, top: 10, fontSize: 15, color: "#fff", textShadow: "0 2px 6px rgba(120,40,75,0.45)", opacity: 0.92, letterSpacing: 5, zIndex: 2 }}>♡ ✿ ♡</span>
+            <svg aria-hidden className="love-art" viewBox="0 0 120 84" width="108" height="76" style={{ zIndex: 2 }}><defs><linearGradient id="lah1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7f9d"/><stop offset="1" stopColor="#e23e69"/></linearGradient><linearGradient id="lah2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc09a"/><stop offset="1" stopColor="#ff8f86"/></linearGradient></defs><path d="M18 76C48 66 74 70 108 52" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" strokeDasharray="2 5" strokeLinecap="round"/><path className="lh1" d="M42 70C42 70 14 51 14 30A15 15 0 0 1 42 22 15 15 0 0 1 70 30C70 51 42 70 42 70Z" fill="url(#lah1)"/><path d="M26 28a9 9 0 0 1 8-8" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round"/><path className="lh2" d="M88 54C88 54 68 41 68 27A10.5 10.5 0 0 1 88 21.5 10.5 10.5 0 0 1 108 27C108 41 88 54 88 54Z" fill="url(#lah2)"/><path d="M96 8l1.6 4.4 4.4 1.6-4.4 1.6L96 20l-1.6-4.4L90 14l4.4-1.6z" fill="#ffd27a"/><path d="M62 10l1 2.8 2.8 1-2.8 1L62 17.6l-1-2.8-2.8-1 2.8-1z" fill="#ffb7a0"/><circle cx="112" cy="40" r="2" fill="#ffc9a8"/><circle cx="8" cy="12" r="2.4" fill="#f6a3b3"/></svg>
+          </div>
+          {/* Clean Porcelain Hero Body directly below the banner — title & full untruncated bilingual intro */}
+          <div className="hero-body">
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <div className="hero-mascot-wrap"><Mascot size={58} /></div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <h1 style={{ margin: 0, fontSize: "clamp(17.5px, 4.4vw, 23px)", lineHeight: 1.22, fontWeight: 900, color: "var(--head)", letterSpacing: "0.2px" }}><Sparkle color="#ffb84d" size={16} /> {title}</h1>
+              </div>
+            </div>
+            {summary ? (
+              <div className="hero-intro-box">
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.44, color: t.text.primary }} lang="zh-Hans">{zhSummary}</p>
+                {subSummary ? (
+                  introOpen ? (
+                    <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.42, color: t.text.secondary }}>{subSummary}</p>
+                  ) : (
+                    <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.42, color: t.text.secondary }}>{subSummary}</p>
+                  )
+                ) : null}
+              </div>
+            ) : null}
+            <div className="love-note" style={{ position: "relative", marginTop: 10 }}>
+              <svg aria-hidden className="ln-h" viewBox="0 0 24 24"><path d="M12 21.2C12 21.2 3 15.2 3 8.8A4.9 4.9 0 0 1 12 6.1 4.9 4.9 0 0 1 21 8.8C21 15.2 12 21.2 12 21.2Z" fill="#e23e69"/></svg>
+              <div><b lang="zh-Hans">{loveNote()[0]}</b><small>{loveNote()[1]}</small></div>
+            </div>
+          </div>
+        </header>
+      )}
       <div style={stack}>{children}</div>
-      <div className="love-foot"><span lang="zh-Hans">学累了就休息一下，我一直在你身边 💗</span><span>Mệt thì nghỉ chút nhé, anh luôn ở bên em</span></div>
+      <div className="love-foot"><span lang="zh-Hans" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="heart" size={14} />学累了就休息一下，我一直在你身边</span><span>Mệt thì nghỉ chút nhé, anh luôn ở bên em</span></div>
     </main>
   );
 }
 
-export function Section({ heading, caption, id, children }: { heading?: string; caption?: string; id?: string; children?: ReactNode }) {
+export function Section({ heading, caption, id, icon, children }: { heading?: string; caption?: string; id?: string; icon?: UiGlyph; children?: ReactNode }) {
   const t = useGrokTheme();
   const d = useContext(Depth);
   const hs = d === 0 ? t.font.heading2 : t.font.heading3;
   const H = (d === 0 ? "h2" : "h3") as "h2" | "h3";
   return (
-    <section id={id} className={d === 0 ? "card" : undefined} style={d === 0 ? { ...stack, gap: 14, padding: "20px 18px", borderRadius: 26, background: "rgba(var(--sf),0.94)", boxShadow: "0 10px 28px rgba(var(--sh),0.12), 0 1px 0 rgba(var(--hl),0.5) inset", border: "1.5px solid rgba(var(--bd),0.6)" } : { ...stack, gap: 14, marginTop: 6 }}>
+    <section id={id} className={d === 0 ? "card" : undefined} style={d === 0 ? { ...stack, gap: 14, padding: "20px 16px", borderRadius: 28, background: "rgba(var(--sf),0.95)", boxShadow: "0 12px 32px rgba(var(--sh),0.12), 0 1px 0 rgba(255,255,255,0.85) inset", border: "1.5px solid rgba(var(--bd),0.65)" } : { ...stack, gap: 14, marginTop: 6 }}>
       {heading || caption ? (
-        <div>
-          {heading ? <H style={{ margin: 0, fontSize: hs.fontSize, lineHeight: hs.lineHeight, fontWeight: 800, color: d === 0 ? "var(--head)" : t.text.primary, display: d === 0 ? "flex" : undefined, alignItems: "flex-start", gap: 8 }}>{d === 0 ? <span aria-hidden style={{ flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, marginTop: 1, borderRadius: 9999, background: "linear-gradient(135deg, var(--g1), var(--g2))", color: "#fff", fontSize: 14, lineHeight: "14px", boxShadow: "0 3px 8px rgba(var(--pr),0.3)" }}>✿</span> : null}<span style={{ minWidth: 0 }}>{heading}</span></H> : null}
-          {caption ? <div style={{ marginTop: 4, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, color: t.text.secondary }}>{caption}</div> : null}
+        <div className={d === 0 ? "sec-head" : undefined}>
+          {heading ? (
+            <H style={{ margin: 0, fontSize: hs.fontSize, lineHeight: hs.lineHeight, fontWeight: 900, color: d === 0 ? "var(--head)" : t.text.primary, display: d === 0 ? "flex" : undefined, alignItems: "center", gap: 10 }}>
+              {d === 0 ? (
+                <span aria-hidden className="sec-icon-badge">
+                  {icon ? <NavIcon name={icon} size={18} active /> : <span style={{ fontSize: 14, lineHeight: "14px" }}>✿</span>}
+                </span>
+              ) : null}
+              <span style={{ minWidth: 0 }}>{heading}</span>
+            </H>
+          ) : null}
+          {caption ? <div style={{ marginTop: 5, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, color: t.text.secondary }}>{caption}</div> : null}
         </div>
       ) : null}
       <Depth.Provider value={d + 1}>{children}</Depth.Provider>
@@ -124,19 +174,41 @@ export function Text({ children }: { children?: ReactNode }) {
   return <p style={{ margin: 0, fontSize: t.font.body1.fontSize, lineHeight: t.font.body1.lineHeight, color: t.text.primary }}>{children}</p>;
 }
 
-type SegOpt<T extends string> = T | { value: T; label: string; count?: number };
-export function Segmented<T extends string = string>({ options, value, onChange }: { options: SegOpt<T>[]; value: T; onChange: (v: T) => void }) {
+type SegOpt<T extends string> = T | { value: T; label: string; sub?: string; count?: number; icon?: UiGlyph };
+export function Segmented<T extends string = string>({ options, value, onChange, layout = "pills" }: { options: SegOpt<T>[]; value: T; onChange: (v: T) => void; layout?: "pills" | "grid" }) {
   const t = useGrokTheme();
+  if (layout === "grid") {
+    return (
+      <nav role="tablist" className="nav-grid" aria-label="Sections">
+        {options.map((o) => {
+          const v = (typeof o === "string" ? o : o.value) as T;
+          const label = typeof o === "string" ? o : o.label;
+          const sub = typeof o === "string" ? undefined : o.sub;
+          const icon = typeof o === "string" ? undefined : o.icon;
+          const on = v === value;
+          return (
+            <button key={v} role="tab" className={`kbtn nav-tile${on ? " nav-tile-on" : ""}`} aria-selected={on} onClick={() => onChange(v)}>
+              {icon ? <span className="nav-tile-ico"><NavIcon name={icon} size={22} active={on} /></span> : null}
+              <span className="nav-tile-zh" lang="zh-Hans">{label}</span>
+              {sub ? <span className="nav-tile-sub">{sub}</span> : null}
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
   return (
-    <div role="tablist" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 6, borderRadius: 22, background: "rgba(var(--sf),0.82)", boxShadow: "0 4px 16px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.6)", alignSelf: "flex-start", maxWidth: "100%" }}>
+    <div role="tablist" className="nav-seg" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 6, borderRadius: 22, background: "rgba(var(--sf),0.88)", boxShadow: "0 6px 20px rgba(var(--sh),0.10), inset 0 1px 0 rgba(255,255,255,0.8)", border: "1.5px solid rgba(var(--bd),0.65)", alignSelf: "flex-start", maxWidth: "100%" }}>
       {options.map((o) => {
         const v = (typeof o === "string" ? o : o.value) as T;
         const label = typeof o === "string" ? o : o.label;
         const count = typeof o === "string" ? undefined : o.count;
+        const icon = typeof o === "string" ? undefined : o.icon;
         const on = v === value;
         return (
-          <button key={v} role="tab" className="kbtn" aria-selected={on} onClick={() => onChange(v)} style={{ border: "none", cursor: "pointer", padding: "8px 14px", borderRadius: 9999, background: on ? "linear-gradient(135deg, var(--g1), var(--g2))" : "rgba(var(--chip),0.75)", boxShadow: on ? "0 4px 12px rgba(var(--pr),0.3)" : "none", color: on ? "#ffffff" : "var(--head)", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: on ? t.weight.semibold : t.weight.medium, textAlign: "left" }}>
-            {label}{count !== undefined ? <span style={{ marginLeft: 6, opacity: 0.75 }}>{count}</span> : null}
+          <button key={v} role="tab" className="kbtn nav-pill" aria-selected={on} onClick={() => onChange(v)} style={{ border: on ? "none" : "1px solid rgba(var(--pr),0.14)", cursor: "pointer", padding: "7px 12px", borderRadius: 9999, background: on ? "linear-gradient(135deg, var(--g1), var(--g2))" : "rgba(var(--chip),0.84)", boxShadow: on ? "0 5px 14px rgba(var(--pr),0.32)" : "0 1px 3px rgba(var(--sh),0.06)", color: on ? "#ffffff" : "var(--head)", fontFamily: t.font.family, fontSize: t.font.label.fontSize, lineHeight: t.font.label.lineHeight, fontWeight: on ? 800 : 600, textAlign: "left", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            {icon ? <NavIcon name={icon} size={17} active={on} /> : null}
+            <span>{label}</span>{count !== undefined ? <span style={{ marginLeft: 2, opacity: 0.78, fontSize: 11.5, background: on ? "rgba(255,255,255,0.22)" : "rgba(var(--pr),0.1)", padding: "1px 6px", borderRadius: 999 }}>{count}</span> : null}
           </button>
         );
       })}

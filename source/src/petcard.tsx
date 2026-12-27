@@ -1,4 +1,5 @@
 // 班级成绩卡 (class progress card) + teacher view. No backend: a PNG made with <canvas> and a short signed text code.
+import { NavIcon } from "./uiicons";
 import { useState, useRef, ZH_FONT } from "./kit";
 import type { ReactNode } from "./kit";
 
@@ -104,22 +105,22 @@ export function ClassCard({ data, pet, onChange, vi }: { data: CardData; pet: Re
   const copy = () => { try { navigator.clipboard && navigator.clipboard.writeText(text); setMsg(vi ? "Đã sao chép! Dán vào Zalo / Messenger." : "Copied! Paste it into Zalo / Messenger."); } catch (e) { /* ignore */ } };
   return (
     <div className="classcard" style={{ ...box }}>
-      <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>🎴 {vi ? "班级成绩卡 · Thẻ thành tích lớp" : "班级成绩卡 · Class card"}</div>
+      <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6, display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="card" size={17} /> {vi ? "班级成绩卡 · Thẻ thành tích lớp" : "班级成绩卡 · Class card"}</div>
       <div style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 8, lineHeight: "18px" }}>{vi ? "Không bắt buộc. Tạo một tấm thẻ dễ thương để gửi cho thầy/cô hoặc bạn bè. Dữ liệu chỉ nằm trên máy cậu." : "Optional. Make a cute card to send to your teacher or friends. Nothing leaves your device unless you share it."}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <input className="card-name" value={data.n} maxLength={24} autoComplete="off" onChange={(e) => onChange(e.target.value, data.c)} placeholder={vi ? "Tên của cậu" : "Your name"} style={{ ...inp, flex: "2 1 160px" }} />
         <input className="card-class" value={data.c} maxLength={16} autoComplete="off" onChange={(e) => onChange(data.n, e.target.value)} placeholder={vi ? "Mã lớp (không bắt buộc)" : "Class code (optional)"} style={{ ...inp, flex: "1 1 120px" }} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        <button className="card-gen" disabled={!data.n.trim() || busy} onClick={gen} style={{ ...btn(true), opacity: data.n.trim() ? 1 : 0.5 }}>🖼️ {vi ? "Tạo ảnh thẻ" : "Make card image"}</button>
-        {img ? <button className="card-dl" onClick={download} style={btn()}>⬇️ {vi ? "Tải PNG" : "Download PNG"}</button> : null}
-        {img ? <button className="card-share" onClick={share} style={btn()}>📤 {vi ? "Chia sẻ" : "Share"}</button> : null}
-        <button className="card-copy" disabled={!data.n.trim()} onClick={copy} style={{ ...btn(), opacity: data.n.trim() ? 1 : 0.5 }}>📋 {vi ? "Sao chép bản chữ" : "Copy text version"}</button>
+        <button className="card-gen" disabled={!data.n.trim() || busy} onClick={gen} style={{ ...btn(true), opacity: data.n.trim() ? 1 : 0.5 }}>{vi ? "Tạo ảnh thẻ" : "Make card image"}</button>
+        {img ? <button className="card-dl" onClick={download} style={btn()}>{vi ? "Tải PNG" : "Download PNG"}</button> : null}
+        {img ? <button className="card-share" onClick={share} style={btn()}>{vi ? "Chia sẻ" : "Share"}</button> : null}
+        <button className="card-copy" disabled={!data.n.trim()} onClick={copy} style={{ ...btn(), opacity: data.n.trim() ? 1 : 0.5 }}>{vi ? "Sao chép bản chữ" : "Copy text version"}</button>
       </div>
       {msg ? <div style={{ fontSize: 12, color: "var(--head)", marginTop: 6 }}>{msg}</div> : null}
       {img ? <img className="card-img" src={img} alt="HSK 4 class card" style={{ display: "block", width: "100%", maxWidth: 360, borderRadius: 18, marginTop: 10, boxShadow: "0 6px 18px rgba(var(--dp),0.15)" }} /> : null}
       {data.n.trim() ? <textarea className="card-text" readOnly value={text} rows={8} style={{ width: "100%", marginTop: 10, borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.25)", padding: 8, fontSize: 12.5, fontFamily: "inherit", color: "var(--ink-c)", background: "var(--sf-c)" }} /> : null}
-      <div style={{ marginTop: 8, fontSize: 12 }}><a href="?teacher=1" style={{ color: "var(--muted)" }}>👩‍🏫 {vi ? "Trang cho giáo viên (so sánh nhiều thẻ)" : "Teacher view (compare several cards)"}</a></div>
+      <div style={{ marginTop: 8, fontSize: 12 }}><a href="?teacher=1" style={{ color: "var(--muted)" }}>{vi ? "Trang cho giáo viên (so sánh nhiều thẻ)" : "Teacher view (compare several cards)"}</a></div>
       <div ref={ref} aria-hidden style={{ position: "absolute", left: -10000, top: 0, width: 420 }}>{pet}</div>
     </div>
   );
@@ -138,7 +139,7 @@ export function TeacherView({ vi }: { vi: boolean }) {
   const td = { padding: "6px 8px", borderBottom: "1px solid var(--track)", whiteSpace: "nowrap" } as const;
   return (
     <section id="teacher-top" className="teacher" lang="zh-Hans" style={{ ...box, fontFamily: ZH_FONT, display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
-      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--head)" }}>👩‍🏫 教师视图 · 班级成绩汇总</h2>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--head)" }}>教师视图 · 班级成绩汇总</h2>
       <div style={{ fontSize: 13, color: "var(--ink-c)", lineHeight: "20px" }}>请把学生发来的消息或成绩卡代码粘贴到下面（以 HSK4C1. / HSK4C2. / HSK4C3. 开头均可）。可以一次粘贴多个，整段聊天消息也可以。系统会自动识别、去重（同一姓名+班级只保留最新一张），并按班级排序。被修改过的代码会标记 ⚠ 。旧版 HSK4C1 代码没有错词摘要时显示「无数据」；C1/C2 旧代码没有听力数据，也显示「无数据」。</div>
       <textarea className="teacher-in" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} placeholder="在这里粘贴学生的成绩卡代码（HSK4C1. / C2. / C3. 均可）…" style={{ width: "100%", borderRadius: 14, border: "1.5px solid rgba(var(--pr),0.3)", padding: 8, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }} />
       <div style={{ fontSize: 13, color: "var(--head)" }}>{`有效学生：${rows.length} 人`}{bad.length ? ` · ⚠ 无效或被修改的代码：${bad.length} 个` : ""}{rows.length ? <button onClick={csv} style={{ ...btn(), marginLeft: 8, padding: "4px 10px", fontSize: 12 }}>下载 CSV 表格</button> : null}</div>
@@ -147,7 +148,7 @@ export function TeacherView({ vi }: { vi: boolean }) {
         <tbody>{rows.map((r, i) => <tr key={i}><td style={{ ...td, fontWeight: 800 }}>{r.n}</td><td style={td}>{r.c || "（无）"}</td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.pn} · {r.kz}</span></td><td style={td}><span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{r.stz}</span></td><td style={td}>{r.l} / 20 课</td><td className="teacher-wrong" style={{ ...td, fontFamily: ZH_FONT }}>{r.ww === undefined ? "无数据" : (unpackWrong(r.ww).map(([w, n]) => `${w} ${n}次`).join("、") || "暂无错词")}</td><td style={td}>{r.bn ? `${r.b}/${r.bn}` : "—"}</td><td className="teacher-listen" style={td}>{lcell(r.la)}</td><td style={td}>🔥{r.s} 天</td><td style={td}>{Array.from(r.bd).length}</td><td style={td}>{r.g}</td><td style={td}>{r.d}</td></tr>)}</tbody>
       </table></div> : null}
       {rows.length ? <div className="teacher-class-wrong" style={{ marginTop: 12, borderRadius: 16, padding: "12px 14px", background: "linear-gradient(135deg,var(--warm),var(--soft1))", color: "var(--ink-c)" }}>
-        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>📊 班级高频错词</div>
+        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 6 }}>班级高频错词</div>
         {(() => { const c: Record<string, { n: number; s: number }> = {}; rows.forEach((r) => { const seen: Record<string, true> = {}; unpackWrong(r.ww).forEach(([w, n]) => { c[w] = c[w] || { n: 0, s: 0 }; c[w].n += n; if (!seen[w]) { c[w].s += 1; seen[w] = true; } }); }); const list = Object.entries(c).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], "zh")).slice(0, 15); return list.length ? <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{list.map(([w, x]) => <span key={w} lang="zh-Hans" style={{ fontFamily: ZH_FONT, background: "var(--sf-c)", borderRadius: 9999, padding: "4px 10px", fontSize: 13, fontWeight: 700, border: "1.5px solid rgba(var(--pr),0.25)" }}>{w} · {x.s}人 · {x.n}次</span>)}</div> : <div style={{ fontSize: 13 }}>暂无班级错词数据（旧版代码会显示为「无数据」）。</div>; })()}
       </div> : null}
       {bad.length ? <div className="teacher-bad" style={{ fontSize: 12, color: "var(--acc)" }}>{bad.map((b) => <div key={b.raw}>⚠ 无效或被修改：{b.raw.slice(0, 40)}…</div>)}</div> : null}
