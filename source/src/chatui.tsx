@@ -464,7 +464,7 @@ export function ChatSheet({ onClose }: { onClose: () => void }) {
         ) : null}
         <form className="hsk-chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ display: "flex", gap: 6, padding: "8px 10px calc(10px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid rgba(var(--bd),0.6)", alignItems: "flex-end", flex: "0 0 auto" }}>
           {hasMic ? (
-            <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto" }}>🎤</button>
+            <button type="button" onClick={toggleMic} aria-label="mic" style={{ cursor: "pointer", width: 40, height: 40, borderRadius: 999, border: "1.5px solid rgba(var(--bd),0.8)", background: listening ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: listening ? "#fff" : "var(--head)", flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="mic" size={18} active={listening} /></button>
           ) : null}
           <textarea ref={ta} value={draft} onChange={(e) => setDraft(e.target.value)} rows={mode === "write" ? 5 : 2} disabled={busy}
             placeholder={ph}

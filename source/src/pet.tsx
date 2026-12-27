@@ -1,4 +1,5 @@
-import { Pet3D, Room3D } from "./art3d";
+import { NavIcon } from "./uiicons";
+import { Pet3D, Room3D, artUrl } from "./art3d";
 // Study pet + rewards. All data in localStorage; no backend.
 import { useState, useEffect, ZH_FONT } from "./kit";
 import type { ReactNode } from "./kit";
@@ -719,6 +720,20 @@ export function PetSvg({ kind, stage, mood, equip, size, room, anim = true, lite
 }
 const L3 = (zh: string, vi: string, en: string) => `${zh} · ${VI ? vi : en}`;
 
+const CAT_3D_IMG: Record<string, string> = {
+  acc: "acc/bow.webp",
+  outfit: "outfits_thumb/aodai_pink.webp",
+  food: "food/boba.webp",
+  furn: "furn/bookshelf.webp",
+  limited: "hold/gift.webp",
+  room: "rooms/sakura.webp",
+  action: "hold/d_wand_star.webp",
+};
+function CatThumb3D({ id, size = 30 }: { id: string; size?: number }) {
+  const rel = CAT_3D_IMG[id];
+  if (!rel) return <UiIcon name={id} size={size} />;
+  return <img src={artUrl(rel)} alt="" aria-hidden="true" draggable={false} style={{ width: size, height: size, objectFit: id === "room" ? "cover" : "contain", borderRadius: id === "room" ? 7 : 0, filter: "drop-shadow(0 2px 3px rgba(80,35,60,0.22))" }} />;
+}
 type WardTab = "acc" | "outfit" | "food" | "furn" | "limited";
 const WARD_TABS: { id: WardTab; shop: Item["cat"]; icon: string; zh: string; vi: string; en: string }[] = [
   { id: "acc", shop: "acc", icon: "🎀", zh: "饰品", vi: "Phụ kiện", en: "Accessories" },
@@ -761,7 +776,7 @@ function WardEmpty({ text, shop, setCat }: { text: string; shop: Item["cat"]; se
   return (
     <div style={{ textAlign: "center", padding: "8px 6px 4px" }}>
       <div style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: "18px", marginBottom: 8 }}>{text}</div>
-      <button type="button" className="ward-go-shop" onClick={() => goShopCat(setCat, shop)} style={{ ...btn(true), padding: "6px 14px", fontSize: 12.5 }}>🛍️ {L3("去商店看看", "Xem cửa hàng", "See the shop")}</button>
+      <button type="button" className="ward-go-shop" onClick={() => goShopCat(setCat, shop)} style={{ ...btn(true), padding: "6px 14px", fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="bag" size={14} active /> {L3("去商店看看", "Xem cửa hàng", "See the shop")}</button>
     </div>
   );
 }
@@ -781,20 +796,15 @@ function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (
     limited: VI ? "Chưa có quà giới hạn. Học trong dịp lễ là nhận được!" : "No limited gifts yet. Just study during a festival to receive them!",
   };
   return (
-    <div className="quick-ward" style={{ ...box, padding: "8px 6px 7px", marginTop: 8, minWidth: 0, overflow: "hidden" }}>
-      <div className="ward-tabs" role="tablist">
+    <div className="quick-ward" style={{ marginTop: 10, minWidth: 0, overflow: "hidden" }}>
+      <div className="ward-tabs pet-cat-dock" role="tablist">
         {WARD_TABS.map((t) => {
           const on = tab === t.id;
           return (
-            <button key={t.id} type="button" role="tab" aria-selected={on} aria-expanded={on} className={`ward-tab ward-tab-${t.id}${on ? " on" : ""}`} onClick={() => setTab(on ? null : t.id)} style={{
-              background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf2)",
-              color: on ? "#fff" : "var(--head)",
-              border: on ? "none" : "1.5px solid rgba(var(--pr),0.28)",
-              boxShadow: on ? "0 3px 8px rgba(var(--pr),0.26)" : "none",
-            }}>
-              <span className="ward-ico" aria-hidden><UiIcon name={t.id} size={25} /></span>
-              <span className="ward-zh" lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{t.zh}</span>
-              <span className="ward-sublab">{VI ? t.vi : t.en}</span>
+            <button key={t.id} type="button" role="tab" aria-selected={on} aria-expanded={on} className={`ward-tab pet-cat-tile ward-tab-${t.id}${on ? " on pet-cat-tile-on" : ""}`} onClick={() => setTab(on ? null : t.id)}>
+              <span className="ward-ico pet-cat-thumb" aria-hidden><CatThumb3D id={t.id} size={30} /></span>
+              <span className="ward-zh" lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 12.5, fontWeight: 800, color: on ? "#fff" : "var(--head)" }}>{t.zh}</span>
+              <span className="ward-sublab" style={{ fontSize: 10, fontWeight: 600, opacity: on ? 0.92 : 0.72, color: on ? "#fff" : "var(--muted)" }}>{VI ? t.vi : t.en}</span>
             </button>
           );
         })}
@@ -850,7 +860,7 @@ function PetTabInner() {
     const doneKinds = [...s.grads.map((g) => g.pet), ...(s.gradDone && s.pet ? [s.pet] : [])];
     return (
       <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)" }}>
-        <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "var(--head)" }}>✿ {next ? L3("领养新宠物", "Nhận nuôi bạn mới", "Adopt a new pet") : L3("领养宠物", "Nhận nuôi thú cưng", "Adopt a pet")}</h2>
+        <h2 style={{ margin: 0, fontSize: 21, fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 10 }}><span aria-hidden className="sec-icon-badge"><NavIcon name="paw" size={18} active /></span><span>{next ? L3("领养新宠物", "Nhận nuôi bạn mới", "Adopt a new pet") : L3("领养宠物", "Nhận nuôi thú cưng", "Adopt a pet")}</span></h2>
         {next ? <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ok)", background: "var(--okbg)", borderRadius: 14, padding: "8px 12px" }}>{VI ? `🎓 ${s.name} đã tốt nghiệp và sẽ vào «Bộ sưu tập». Bạn mới bắt đầu lại từ quả trứng (XP và số bài đã qua tính lại từ 0), nhưng ⭐, 💗, huy hiệu, đồ đã mở khoá và bộ sưu tập đều được giữ nguyên.` : `🎓 ${s.name} has graduated and moves to your collection. The new pet starts from an egg (XP and lessons passed restart at 0), but ⭐, 💗, badges, unlocked items and the collection are all kept.`}</p> : null}
         <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: "var(--ink-c)" }}>{VI ? "Chọn một bạn nhỏ và đặt tên. Bạn ấy sẽ lớn lên nhờ việc học của cậu: trứng → em bé → bạn nhỏ → thiếu nữ → tốt nghiệp 🎓. Không bao giờ bị phạt, chỉ có phần thưởng!" : "Choose a little friend and give it a name. It grows as you study: egg → baby → child → teen → graduate 🎓. No penalties, only rewards!"}</p>
         <div className="adopt" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px,1fr))", gap: 10 }}>
@@ -880,7 +890,7 @@ function PetTabInner() {
   const poopSpots: [number, number][] = [[70, 6], [15, 7], [56, 2]];
   return (
     <section id="pet-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)", minWidth: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: "var(--head)" }}>✿ {L3("我的宠物", "Thú cưng", "My Pet")}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 10 }}><span aria-hidden className="sec-icon-badge"><NavIcon name="paw" size={18} active /></span><span>{L3("我的宠物", "Thú cưng", "My Pet")}</span></h2>
       {evNow() ? <EventBanner s={s} e={evNow() as Ev} /> : null}
       <div className="pet-main" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
         <div style={{ flex: "1 1 260px", maxWidth: 360, minWidth: 0, width: "100%", position: "relative" }}>
@@ -927,12 +937,12 @@ function PetTabInner() {
           <QuickWardrobe s={s} st={st} setCat={setCat} onFeed={(id) => { const r = feedBag(id); if (r.ok) triggerCare("eat", r.line); }} />
         </div>
         <div style={{ flex: "1 1 240px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ ...box }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+          <div className="pet-xp-card" style={{ ...box }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               {renaming
                 ? <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><input className="rename-in" value={rn} maxLength={12} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setRn(e.target.value)} style={{ width: 130, padding: "6px 10px", borderRadius: 12, border: "1.5px solid rgba(var(--pr),0.35)", fontSize: 16, fontFamily: "inherit" }} /><button className="rename-ok" disabled={!petName(rn)} onClick={() => { const v = petName(rn); if (v) { S.name = v; save(); } setRenaming(false); }} style={{ ...btn(true), padding: "6px 12px", fontSize: 13 }}>{VI ? "Xong" : "OK"}</button></span>
                 : <span className="pet-name" lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 22, fontWeight: 800, color: "var(--head)" }}>{s.name}</span>}
-              {renaming ? null : <button className="rename" aria-label={VI ? "Đổi tên" : "Rename"} title={VI ? "Đổi tên" : "Rename"} onClick={() => { setRn(s.name); setRenaming(true); }} style={{ border: "1px solid rgba(var(--pr),0.25)", background: "var(--sf2)", borderRadius: 10, cursor: "pointer", padding: "3px 6px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="edit" size={16} /></button>}
+              {renaming ? null : <button className="rename" aria-label={VI ? "Đổi tên" : "Rename"} title={VI ? "Đổi tên" : "Rename"} onClick={() => { setRn(s.name); setRenaming(true); }} style={{ border: "1px solid rgba(var(--pr),0.25)", background: "var(--sf2)", borderRadius: 10, cursor: "pointer", padding: "3px 6px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="edit" size={15} /></button>}
               <span style={{ fontSize: 12, fontWeight: 800, color: "#fff", background: "linear-gradient(135deg,var(--g1),var(--g2))", borderRadius: 9999, padding: "3px 10px" }}>{STAGES[st].zh} · {VI ? STAGES[st].vi : STAGES[st].en}</span>
             </div>
             <div style={{ fontSize: 13, color: "var(--ink-c)", marginTop: 8 }}>XP {s.xp}{st < 4 ? ` / ${next.xp}` : ""}</div>
@@ -941,22 +951,22 @@ function PetTabInner() {
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6, lineHeight: "18px" }}>
                 {VI ? "Để lớn lên: " : "To grow: "}{`XP ${Math.min(s.xp, next.xp)}/${next.xp}${s.xp >= next.xp ? " ✓" : ""}`}
               </div>
-            ) : <div style={{ fontSize: 13, color: "var(--ok)", marginTop: 6 }}>🎓 {VI ? "Đã tốt nghiệp! Giỏi quá!" : "Graduated! Amazing!"}</div>}
+            ) : <div style={{ fontSize: 13, color: "var(--ok)", marginTop: 6, display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="grad" size={16} /> {VI ? "Đã tốt nghiệp! Giỏi quá!" : "Graduated! Amazing!"}</div>}
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{VI ? "XP học hôm nay" : "Study XP today"}: {s.day === today() ? s.dayXp : 0}/{DAILY_CAP}{ciCur(s) >= 7 ? (VI ? " · thưởng chuỗi +10%" : " · streak bonus +10%") : ""}</div>
           </div>
           <div className="pet-stats-grid" style={{ ...box, padding: 10, display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, textAlign: "center", background: "linear-gradient(160deg,var(--sf-c),var(--sf2))" }}>
             <div style={{ borderRadius: 16, padding: "8px 4px 7px", background: "linear-gradient(180deg,#fffdf2,#fff3cc)", border: "1.5px solid rgba(224,162,40,0.28)", boxShadow: "0 3px 8px rgba(212,138,30,0.12), inset 0 1px 0 #ffffff" }}>
-              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="star" size={28} /></div>
+              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="star" size={26} /></div>
               <b className="cur-stars" style={{ color: "#8f4e0a", fontSize: 18, display: "block", lineHeight: "22px" }}>{s.stars}</b>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: "#a66c22" }}>{VI ? "Sao" : "Stars"}</span>
             </div>
             <div style={{ borderRadius: 16, padding: "8px 4px 7px", background: "linear-gradient(180deg,#fff5f9,#ffe0ee)", border: "1.5px solid rgba(224,75,130,0.26)", boxShadow: "0 3px 8px rgba(201,46,100,0.12), inset 0 1px 0 #ffffff" }}>
-              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="heart" size={28} /></div>
+              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="heart" size={26} /></div>
               <b className="cur-hearts" style={{ color: "#a81d52", fontSize: 18, display: "block", lineHeight: "22px" }}>{s.hearts}</b>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: "#b84472" }}>{VI ? "Tim" : "Hearts"}</span>
             </div>
             <div style={{ borderRadius: 16, padding: "8px 4px 7px", background: "linear-gradient(180deg,#fff7f2,#ffe5d6)", border: "1.5px solid rgba(224,108,58,0.26)", boxShadow: "0 3px 8px rgba(201,70,30,0.12), inset 0 1px 0 #ffffff" }}>
-              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="streak" size={28} /></div>
+              <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center" }}><NavIcon name="fire" size={26} /></div>
               <b className="cur-streak" style={{ color: "#a83814", fontSize: 18, display: "block", lineHeight: "22px" }}>{ciCur(s)}</b>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: "#b85c38" }}>{VI ? "Ngày" : "Days"}</span>
             </div>
@@ -1071,7 +1081,7 @@ function PetTabInner() {
             ["food", "food", "美食", "Đồ ăn", "Food"],
           ] as [Item["cat"], string, string, string, string][]).map(([c, ico, zh, v, e]) => (
             <button key={c} className={`shop-tab shop-tab-${c}`} onClick={() => setCat(c)} style={{ ...btn(cat === c), display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 10px", fontSize: 12.5 }}>
-              <UiIcon name={ico} size={19} /><span>{zh} · {VI ? v : e}</span>
+              <CatThumb3D id={ico} size={20} /><span>{zh} · {VI ? v : e}</span>
             </button>
           ))}
         </div>
@@ -1095,7 +1105,7 @@ function PetTabInner() {
                 </div>
                 <div>
                   {own ? (it.cat === "action"
-                    ? <button onClick={() => { triggerCare(it.id, ACTION_LINES[it.id] || null); document.getElementById("pet-top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ ...btn(true), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{VI ? "Biểu diễn ▶" : "Play ▶"}</button>
+                    ? <button onClick={() => { triggerCare(it.id, ACTION_LINES[it.id] || null); document.getElementById("pet-top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ ...btn(true), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>{VI ? "Biểu diễn" : "Play"} <NavIcon name="play" size={12} active /></span></button>
                     : <button onClick={() => wear(it)} style={{ ...btn(on), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{on ? (VI ? "Đang dùng ✓" : "On ✓") : VI ? "Dùng" : "Use"}</button>)
                     : <button disabled={!canBuy} onClick={() => { const r = buy(it); if (r.ok && it.cat === "food") triggerCare("eat", r.line); if (r.ok && it.cat === "action") { triggerCare(it.id, ACTION_LINES[it.id] || null); document.getElementById("pet-top")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} style={{ ...btn(canBuy), marginTop: 6, padding: "4px 10px", fontSize: 11.5, opacity: canBuy ? 1 : 0.45 }}>{it.s ? `${it.s}⭐` : `${it.h}💗`} {it.cat === "food" ? (s.hunger >= 100 && st > 0 ? (VI ? "Đã no" : "Full") : VI ? "Cho ăn" : "Feed") : VI ? "Mua" : "Buy"}</button>}
                 </div>
@@ -1432,7 +1442,7 @@ export function PetWidget() {
       <div className="toasts" aria-live="polite" style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 96, zIndex: 80, display: "flex", flexDirection: "column", gap: 8, alignItems: "center", pointerEvents: "none", width: "min(92vw, 420px)" }}>
         {ts.slice(-3).map((t) => t.kind === "level"
           ? <div key={t.id} className="levelup" style={{ pointerEvents: "none", background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(var(--dp),0.3)", textAlign: "center", border: "2px solid var(--pri)", width: "100%" }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--acc)", letterSpacing: 2 }}>✨ LEVEL UP ✨</div>
+            <div style={{ fontSize: 13, fontWeight: 900, color: "var(--acc)", letterSpacing: 2, display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="sparkle" size={15} /> LEVEL UP <NavIcon name="sparkle" size={15} /></div>
             {t.snap ? <div style={{ width: 110, margin: "4px auto" }}><PetSvg kind={t.snap.pet} stage={t.snap.stage} equip={t.snap.equip} size={110} /></div> : null}
             <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)" }}>{t.text}</div>
             {t.sub ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{t.sub}</div> : null}

@@ -100,7 +100,7 @@ export function Page({ title, summary, width, lang, compact = false, children }:
           </div>
         </header>
       ) : (
-        <header className="hero hero-v3" style={{ position: "relative", marginBottom: 16, borderRadius: 28, background: "rgba(var(--sf),0.96)", boxShadow: "0 16px 40px rgba(var(--sh),0.18), inset 0 1px 0 rgba(255,255,255,0.9)", border: "1.5px solid rgba(var(--bd),0.65)", overflow: "hidden" }}>
+        <header className="hero hero-v3" style={{ position: "relative", marginBottom: 10, borderRadius: 26, background: "rgba(var(--sf),0.96)", boxShadow: "0 16px 40px rgba(var(--sh),0.18), inset 0 1px 0 rgba(255,255,255,0.9)", border: "1.5px solid rgba(var(--bd),0.65)", overflow: "hidden" }}>
           {/* Full-bleed unobstructed 3D Illustrated Hero Banner */}
           <div className="hero-banner">
             <img className="hero-art-bg hero-art-sakura" src={artUrl("ui/hero_sakura.webp")} alt="" aria-hidden="true" draggable={false} />
@@ -112,19 +112,19 @@ export function Page({ title, summary, width, lang, compact = false, children }:
           {/* Clean Porcelain Hero Body directly below the banner — title & full untruncated bilingual intro */}
           <div className="hero-body">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <div className="hero-mascot-wrap"><Mascot size={74} /></div>
+              <div className="hero-mascot-wrap"><Mascot size={58} /></div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h1 style={{ margin: 0, fontSize: "clamp(19px, 4.8vw, 25px)", lineHeight: 1.24, fontWeight: 900, color: "var(--head)", letterSpacing: "0.2px" }}><Sparkle color="#ffb84d" size={16} /> {title}</h1>
+                <h1 style={{ margin: 0, fontSize: "clamp(17.5px, 4.4vw, 23px)", lineHeight: 1.22, fontWeight: 900, color: "var(--head)", letterSpacing: "0.2px" }}><Sparkle color="#ffb84d" size={16} /> {title}</h1>
               </div>
             </div>
             {summary ? (
               <div className="hero-intro-box">
-                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.52, color: t.text.primary }} lang="zh-Hans">{zhSummary}</p>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.44, color: t.text.primary }} lang="zh-Hans">{zhSummary}</p>
                 {subSummary ? (
                   introOpen ? (
-                    <p style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.5, color: t.text.secondary }}>{subSummary}</p>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.42, color: t.text.secondary }}>{subSummary}</p>
                   ) : (
-                    <p style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.5, color: t.text.secondary }}>{subSummary}</p>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.42, color: t.text.secondary }}>{subSummary}</p>
                   )
                 ) : null}
               </div>
@@ -137,7 +137,7 @@ export function Page({ title, summary, width, lang, compact = false, children }:
         </header>
       )}
       <div style={stack}>{children}</div>
-      <div className="love-foot"><span lang="zh-Hans">学累了就休息一下，我一直在你身边 💗</span><span>Mệt thì nghỉ chút nhé, anh luôn ở bên em</span></div>
+      <div className="love-foot"><span lang="zh-Hans" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="heart" size={14} />学累了就休息一下，我一直在你身边</span><span>Mệt thì nghỉ chút nhé, anh luôn ở bên em</span></div>
     </main>
   );
 }

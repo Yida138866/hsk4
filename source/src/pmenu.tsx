@@ -91,7 +91,7 @@ function CheckinPanel({ onBack }: { onBack: () => void }) {
   return sheet(
     <div style={{ textAlign: "center", padding: "6px 4px" }}>
       {!s.pet ? <div style={{ fontSize: 13, color: "var(--muted)" }}>{LT("Hãy nhận nuôi thú cưng trước đã nhé.", "Adopt a pet first, then you can check in.")}</div> : null}
-      <div style={{ fontSize: 28, fontWeight: 800, color: "var(--head)", fontFamily: ZH_FONT }}>🔥 {streak}</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: "var(--head)", fontFamily: ZH_FONT }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="fire" size={24} /> {streak}</span></div>
       <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>{LT("ngày liên tiếp", "day streak")}{s.ciMax ? ` · ${LT("kỷ lục", "best")} ${s.ciMax}` : ""}</div>
       <button type="button" disabled={!s.pet || done} onClick={() => checkIn()}
         style={{ cursor: !s.pet || done ? "default" : "pointer", border: "none", borderRadius: 999, padding: "8px 16px", background: done ? "var(--track)" : "linear-gradient(135deg,var(--g1),var(--g2))", color: done ? "var(--muted)" : "#fff", fontWeight: 800, fontFamily: "inherit" }}>

@@ -40,7 +40,7 @@ export const ACC_META: Record<string, AccMeta> = {
   bunnyears_bunny: { slot: "hat", scale: 0.28, dx: 0,  dy: 58 },
 
   // Halos
-  angel_wings:     { slot: "hat", scale: 0.34, dx: 0,  dy: 24 },
+  angel_wings:     { slot: "hat", scale: 0.38, dx: 0,  dy: 18 },
   dragon_halo:     { slot: "hat", scale: 0.32, dx: 0,  dy: 26 },
 
   // Hairpins, Bows, Clips & Forehead Gems
@@ -71,7 +71,7 @@ export const ACC_META: Record<string, AccMeta> = {
   // Necklaces & Collars — seated on neck below chin
   bunny_pearl:     { slot: "neck", scale: 0.28, dx: 0, dy: 244 },
   kitten_bell:     { slot: "neck", scale: 0.17, dx: 0, dy: 276 },
-  puppy_bell:      { slot: "neck", scale: 0.24, dx: 0, dy: 274 },
+  puppy_bell:      { slot: "neck", scale: 0.28, dx: 0, dy: 268 },
 
   // Held Items — held cleanly in the pet's right paw, 100% clear of cheek & face!
   fan:             { slot: "hold", scale: 0.25, dx: 114, dy: 308 },
