@@ -1,130 +1,143 @@
 // Upgraded kawaii chibi sticker-style pet artwork (inline SVG): bunny, panda, kitten, tiger, dragon, puppy × 5 stages, with outfits, accessories, rooms.
 import { useState, useEffect, useRef } from "./kit";
 import type { ReactNode } from "./kit";
+import { ExtraOutfit, ExtraAcc, ExtraHold, RefreshedRoomBg, RefreshedFurn, ActionFx, FancyAoDai } from "./petart_extra";
+import { EXTRA_CUSTOM_ICONS, ExtraItemIcon } from "./peticons";
 
 export type Kind = "bunny" | "panda" | "kitten" | "tiger" | "dragon" | "puppy";
 export const KINDS: Kind[] = ["bunny", "panda", "kitten", "tiger", "dragon", "puppy"];
 export type Equip = { acc?: string; outfit?: string; room?: string; furn?: string[]; hold?: string };
 const INK = "#3e2249";
 type Pal = {
-  body: string; bodyHi: string; bodyLo: string; stroke: string;
+  body: string; bodyHi: string; bodyMid: string; bodyLo: string; rim: string; stroke: string;
   inner: string; innerLo: string; dark: string; darkHi: string;
   egg: string; egg2: string; belly: string; bellyLo: string;
-  nose: string; mark: string; irisLo: string; blush: string; shadow: string;
+  nose: string; mark: string; irisMid: string; irisLo: string; blush: string; shadow: string;
 };
 const PAL: Record<Kind, Pal> = {
   bunny: {
-    body: "#fff8fb", bodyHi: "#ffffff", bodyLo: "#ffe4ef", stroke: "#b87490",
-    inner: "#ffc8df", innerLo: "#ff9fc6", dark: "#ffd2e6", darkHi: "#ffeaf3",
-    egg: "#ffe8f2", egg2: "#ff9ec8", belly: "#ffffff", bellyLo: "#ffeef6",
-    nose: "#ff74a4", mark: "#ffb6d2", irisLo: "#a85c88", blush: "#ff8fb8", shadow: "#b86d8f",
+    body: "#fff2f7", bodyHi: "#ffffff", bodyMid: "#ffdde9", bodyLo: "#efb8cf", rim: "#fff8fc", stroke: "#a86482",
+    inner: "#ffbdd8", innerLo: "#e67ca8", dark: "#ffc4de", darkHi: "#ffeef6",
+    egg: "#ffe8f2", egg2: "#ff9ec8", belly: "#ffffff", bellyLo: "#f7d4e4",
+    nose: "#ff6699", mark: "#f29ec0", irisMid: "#5b2d69", irisLo: "#d87eb2", blush: "#ff78a8", shadow: "#964d72",
   },
   panda: {
-    body: "#fcfbfe", bodyHi: "#ffffff", bodyLo: "#ebe6f3", stroke: "#5c4f6b",
-    inner: "#ffc7dc", innerLo: "#ffa5c6", dark: "#43344f", darkHi: "#5e4c6d",
-    egg: "#f7f3fc", egg2: "#4d3c5c", belly: "#ffffff", bellyLo: "#f2edf8",
-    nose: "#43344f", mark: "#43344f", irisLo: "#7e5da8", blush: "#ff93bb", shadow: "#625374",
+    body: "#f8f6fc", bodyHi: "#ffffff", bodyMid: "#e6e0f2", bodyLo: "#c8bedb", rim: "#ffffff", stroke: "#4c3d5c",
+    inner: "#ffbfd6", innerLo: "#e07aa0", dark: "#352642", darkHi: "#645078",
+    egg: "#f7f3fc", egg2: "#4d3c5c", belly: "#ffffff", bellyLo: "#e0d8ee",
+    nose: "#352642", mark: "#352642", irisMid: "#46316e", irisLo: "#a882db", blush: "#ff80ae", shadow: "#4c3d62",
   },
   kitten: {
-    body: "#eceaf4", bodyHi: "#fbfaff", bodyLo: "#cfccde", stroke: "#6f6985",
-    inner: "#ffc4d4", innerLo: "#ff98b7", dark: "#b6b1ca", darkHi: "#dcd9ea",
-    egg: "#f1eff8", egg2: "#a8a2c2", belly: "#fffaf7", bellyLo: "#f3edf6",
-    nose: "#ff7da4", mark: "#9a94b4", irisLo: "#8e63ad", blush: "#ff90b5", shadow: "#746c8e",
+    body: "#e6e2f2", bodyHi: "#fdfcff", bodyMid: "#cfc9e2", bodyLo: "#a8a0c4", rim: "#f5f2ff", stroke: "#5c5476",
+    inner: "#ffb8cc", innerLo: "#e07496", dark: "#a8a0c2", darkHi: "#dcd8ee",
+    egg: "#f1eff8", egg2: "#a8a2c2", belly: "#fffaf7", bellyLo: "#e2dae8",
+    nose: "#ff6c96", mark: "#827aa0", irisMid: "#523274", irisLo: "#b984e0", blush: "#ff7ea8", shadow: "#5c527a",
   },
   tiger: {
-    body: "#ffc878", bodyHi: "#ffe5ad", bodyLo: "#f19b42", stroke: "#8f4e22",
-    inner: "#fff5df", innerLo: "#ffd8a8", dark: "#965224", darkHi: "#b86b35",
-    egg: "#fff1d8", egg2: "#f09f4e", belly: "#fffaf0", bellyLo: "#ffe9c7",
-    nose: "#ff7e9d", mark: "#8f4e22", irisLo: "#b8683a", blush: "#ff8888", shadow: "#a15826",
+    body: "#ffbe62", bodyHi: "#ffefc4", bodyMid: "#f59d3b", bodyLo: "#d6721c", rim: "#ffeab8", stroke: "#7d3f16",
+    inner: "#fff3d6", innerLo: "#f2ba7e", dark: "#874316", darkHi: "#b86832",
+    egg: "#fff1d8", egg2: "#f09f4e", belly: "#fffbf2", bellyLo: "#f7d49c",
+    nose: "#ff6b8b", mark: "#7d3d14", irisMid: "#69351c", irisLo: "#e08c46", blush: "#ff7575", shadow: "#874318",
   },
   dragon: {
-    body: "#9aeccf", bodyHi: "#d4fded", bodyLo: "#5ec9a4", stroke: "#2b7362",
-    inner: "#ffd4e4", innerLo: "#ff9ec0", dark: "#47ab8c", darkHi: "#7be0be",
-    egg: "#e5fbf1", egg2: "#67cda9", belly: "#fff8cf", bellyLo: "#ffe99e",
-    nose: "#2b7362", mark: "#ff7eb6", irisLo: "#3ca694", blush: "#ff8cb8", shadow: "#2d7c6b",
+    body: "#88e6c4", bodyHi: "#e0fff4", bodyMid: "#5bcfa6", bodyLo: "#2f9e79", rim: "#d2fff0", stroke: "#206152",
+    inner: "#ffc4da", innerLo: "#e0749e", dark: "#359678", darkHi: "#7ae6c2",
+    egg: "#e5fbf1", egg2: "#67cda9", belly: "#fff8cf", bellyLo: "#f2ce6b",
+    nose: "#206152", mark: "#ff6ca8", irisMid: "#1e5c58", irisLo: "#56d4ba", blush: "#ff78ac", shadow: "#206455",
   },
   puppy: {
-    body: "#fff5e4", bodyHi: "#fffdf9", bodyLo: "#ecd0ac", stroke: "#885e40",
-    inner: "#d29663", innerLo: "#ab6d3e", dark: "#c88958", darkHi: "#dfa677",
-    egg: "#fff7ec", egg2: "#d69d6c", belly: "#ffffff", bellyLo: "#faecda",
-    nose: "#4e2f24", mark: "#c88958", irisLo: "#a86b4c", blush: "#ff93a6", shadow: "#966948",
+    body: "#ffefd6", bodyHi: "#fffdf9", bodyMid: "#efd2ad", bodyLo: "#cfa374", rim: "#fff9ef", stroke: "#784e32",
+    inner: "#c98954", innerLo: "#96582a", dark: "#bd7b48", darkHi: "#e6ae7e",
+    egg: "#fff7ec", egg2: "#d69d6c", belly: "#ffffff", bellyLo: "#efd9be",
+    nose: "#442419", mark: "#bd7b48", irisMid: "#5c3424", irisLo: "#c9845a", blush: "#ff7e96", shadow: "#7d5234",
   },
 };
 
 function Ears({ k, g }: { k: Kind; g: string }) {
   const p = PAL[k];
+  const st = { stroke: p.stroke, strokeWidth: 1.15, strokeOpacity: 0.44, strokeLinejoin: "round" as const };
   if (k === "bunny") {
     return (
       <g>
-        <path d="M77 62 C66 42, 65 14, 77 12 C88 10, 93 34, 90 58 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-        <path d="M78 55 C71 40, 71 21, 78 19 C84 18, 86 35, 85 53 Z" fill={`url(#${g}inner)`} />
-        <path d="M73 28 Q75 20 80 18" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M110 58 C108 35, 114 13, 126 14 C135 15, 141 28, 134 39 C130 45, 125 52, 123 62 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-        <path d="M114 53 C114 36, 118 21, 125 22 C130 22, 132 30, 127 38 C124 43, 121 48, 120 55 Z" fill={`url(#${g}inner)`} />
+        <path d="M77 62 C64 41, 63 13, 77 10 C89 8, 95 33, 91 58 Z" fill={`url(#${g}body)`} {...st} />
+        <path d="M78 55 C70 39, 70 19, 78 17 C85 16, 88 34, 86 53 Z" fill={`url(#${g}inner)`} />
+        <path d="M73 30 Q74 18 81 15" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" opacity="0.72" />
+        <path d="M109 58 C106 34, 113 11, 126 12 C137 13, 143 27, 136 40 C131 47, 126 53, 123 62 Z" fill={`url(#${g}body)`} {...st} />
+        <path d="M113 53 C113 35, 118 19, 125 20 C131 20, 134 29, 129 38 C125 44, 122 49, 120 55 Z" fill={`url(#${g}inner)`} />
+        <path d="M116 25 Q122 17 129 18" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.62" />
       </g>
     );
   }
   if (k === "panda") {
     return (
       <g>
-        <circle cx="62" cy="59" r="14.5" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="2.1" />
-        <path d="M53 52 A10 10 0 0 1 67 48" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="138" cy="59" r="14.5" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="2.1" />
-        <path d="M133 48 A10 10 0 0 1 147 52" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="62" cy="58" r="15.5" fill={`url(#${g}dark)`} {...st} />
+        <ellipse cx="57" cy="51" rx="6.5" ry="3.2" transform="rotate(-28 57 51)" fill="#ffffff" opacity="0.28" />
+        <circle cx="138" cy="58" r="15.5" fill={`url(#${g}dark)`} {...st} />
+        <ellipse cx="133" cy="51" rx="5.5" ry="2.8" transform="rotate(-22 133 51)" fill="#ffffff" opacity="0.22" />
       </g>
     );
   }
   if (k === "tiger") {
     return (
       <g>
-        <circle cx="62" cy="60" r="15" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" />
-        <circle cx="63" cy="62" r="8.2" fill={`url(#${g}inner)`} />
-        <path d="M54 51 q4 -3 8 -2" stroke={p.mark} strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle cx="138" cy="60" r="15" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" />
-        <circle cx="137" cy="62" r="8.2" fill={`url(#${g}inner)`} />
-        <path d="M146 51 q-4 -3 -8 -2" stroke={p.mark} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <circle cx="62" cy="59" r="15.5" fill={`url(#${g}body)`} {...st} />
+        <circle cx="63" cy="61" r="8.6" fill={`url(#${g}inner)`} />
+        <ellipse cx="56" cy="50" rx="5.5" ry="2.5" transform="rotate(-30 56 50)" fill="#ffffff" opacity="0.55" />
+        <path d="M53 50 q4 -3 9 -2" stroke={p.mark} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <circle cx="138" cy="59" r="15.5" fill={`url(#${g}body)`} {...st} />
+        <circle cx="137" cy="61" r="8.6" fill={`url(#${g}inner)`} />
+        <path d="M147 50 q-4 -3 -9 -2" stroke={p.mark} strokeWidth="2.4" strokeLinecap="round" fill="none" />
       </g>
     );
   }
   if (k === "dragon") {
     return (
       <g>
-        <path d="M77 59 C72 44, 67 30, 72 22 C76 21, 80 30, 82 40 L67 32 C64 30, 62 34, 66 37 L77 45 L84 56 Z" fill={`url(#${g}horn)`} stroke="#c88522" strokeWidth="1.9" strokeLinejoin="round" />
-        <path d="M123 59 C128 44, 133 30, 128 22 C124 21, 120 30, 118 40 L133 32 C136 30, 138 34, 134 37 L123 45 L116 56 Z" fill={`url(#${g}horn)`} stroke="#c88522" strokeWidth="1.9" strokeLinejoin="round" />
-        <path d="M55 86 C40 83, 33 70, 38 64 C44 62, 53 69, 59 76 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
-        <path d="M54 82 C44 79, 40 72, 43 69 C47 68, 52 72, 56 77 Z" fill={`url(#${g}inner)`} />
-        <path d="M145 86 C160 83, 167 70, 162 64 C156 62, 147 69, 141 76 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
-        <path d="M146 82 C156 79, 160 72, 157 69 C153 68, 148 72, 144 77 Z" fill={`url(#${g}inner)`} />
+        <path d="M77 59 C72 44, 67 29, 72 21 C76 20, 80 29, 82 40 L67 31 C64 29, 62 33, 66 36 L77 45 L84 56 Z" fill={`url(#${g}horn)`} stroke="#b87614" strokeWidth="1.1" strokeOpacity="0.55" strokeLinejoin="round" />
+        <path d="M74 26 L79 44" stroke="#fff8d6" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+        <path d="M123 59 C128 44, 133 29, 128 21 C124 20, 120 29, 118 40 L133 31 C136 29, 138 33, 134 36 L123 45 L116 56 Z" fill={`url(#${g}horn)`} stroke="#b87614" strokeWidth="1.1" strokeOpacity="0.55" strokeLinejoin="round" />
+        <path d="M125 26 L120 44" stroke="#fff8d6" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
+        <path d="M55 86 C39 83, 32 70, 38 63 C44 61, 53 69, 59 76 Z" fill={`url(#${g}body)`} {...st} />
+        <path d="M54 82 C44 79, 40 72, 43 68 C47 67, 52 72, 56 77 Z" fill={`url(#${g}inner)`} />
+        <path d="M145 86 C161 83, 168 70, 162 63 C156 61, 147 69, 141 76 Z" fill={`url(#${g}body)`} {...st} />
+        <path d="M146 82 C156 79, 160 72, 157 68 C153 67, 148 72, 144 77 Z" fill={`url(#${g}inner)`} />
       </g>
     );
   }
   if (k === "puppy") return null;
   return (
     <g>
-      <path d="M56 78 C51 54, 58 34, 69 36 C78 38, 86 48, 91 56 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-      <path d="M62 70 C59 54, 63 43, 70 44 C76 45, 81 51, 84 57 Z" fill={`url(#${g}inner)`} />
-      <path d="M144 78 C149 54, 142 34, 131 36 C122 38, 114 48, 109 56 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-      <path d="M138 70 C141 54, 137 43, 130 44 C124 45, 119 51, 116 57 Z" fill={`url(#${g}inner)`} />
+      <path d="M55 78 C50 53, 57 32, 69 34 C79 36, 87 47, 92 56 Z" fill={`url(#${g}body)`} {...st} />
+      <path d="M61 70 C58 53, 62 41, 70 42 C76 43, 81 50, 84 57 Z" fill={`url(#${g}inner)`} />
+      <path d="M61 43 Q66 37 74 40" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" opacity="0.65" />
+      <path d="M145 78 C150 53, 143 32, 131 34 C121 36, 113 47, 108 56 Z" fill={`url(#${g}body)`} {...st} />
+      <path d="M139 70 C142 53, 138 41, 130 42 C124 43, 119 50, 116 57 Z" fill={`url(#${g}inner)`} />
     </g>
   );
 }
 
 function EarsFront({ k, g }: { k: Kind; g: string }) {
   const p = PAL[k];
+  const st = { stroke: p.stroke, strokeWidth: 1.15, strokeOpacity: 0.45, strokeLinejoin: "round" as const };
   if (k === "puppy") {
     return (
       <g>
-        <path d="M58 63 C42 68, 39 98, 48 112 C54 119, 64 114, 66 96 C68 82, 65 69, 58 63 Z" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M55 71 C49 77, 47 96, 52 104" fill="none" stroke="rgba(255,240,220,0.35)" strokeWidth="2" strokeLinecap="round" />
-        <path d="M142 63 C158 68, 161 98, 152 112 C146 119, 136 114, 134 96 C132 82, 135 69, 142 63 Z" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M145 71 C151 77, 153 96, 148 104" fill="none" stroke="rgba(255,240,220,0.35)" strokeWidth="2" strokeLinecap="round" />
+        {/* Soft AO cast by floppy ears onto cheeks */}
+        <ellipse cx="60" cy="96" rx="8" ry="18" fill={p.shadow} opacity="0.22" filter={`url(#${g}s2)`} />
+        <ellipse cx="140" cy="96" rx="8" ry="18" fill={p.shadow} opacity="0.22" filter={`url(#${g}s2)`} />
+        <path d="M58 62 C41 68, 38 99, 47 114 C54 121, 65 115, 67 96 C69 81, 66 68, 58 62 Z" fill={`url(#${g}dark)`} {...st} />
+        <path d="M54 71 C48 79, 46 97, 51 106" fill="none" stroke="#fff4e4" strokeWidth="2.6" strokeLinecap="round" opacity="0.45" />
+        <path d="M142 62 C159 68, 162 99, 153 114 C146 121, 135 115, 133 96 C131 81, 134 68, 142 62 Z" fill={`url(#${g}dark)`} {...st} />
+        <path d="M145 71 C150 79, 152 97, 147 106" fill="none" stroke="#fff4e4" strokeWidth="2.2" strokeLinecap="round" opacity="0.34" />
       </g>
     );
   }
   if (k === "dragon") {
     return (
       <g>
-        <path d="M87 55 C83 45, 86 38, 92 41 C93 33, 102 31, 105 40 C110 35, 117 40, 113 52 Q100 49 87 55 Z" fill={`url(#${g}crest)`} stroke="#d4568a" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M86 55 C82 44, 86 36, 92 40 C93 31, 103 29, 106 39 C111 34, 118 39, 114 52 Q100 48 86 55 Z" fill={`url(#${g}crest)`} stroke="#c24278" strokeWidth="1.1" strokeOpacity="0.5" strokeLinejoin="round" />
+        <path d="M95 40 Q100 34 104 40" fill="none" stroke="#ffe4f0" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
       </g>
     );
   }
@@ -135,31 +148,40 @@ function Face({ k, stage, mood, g, anim = true }: { k: Kind; stage: number; mood
   const p = PAL[k];
   const sad = mood === "miss";
   const great = mood === "great";
-  const exL = 82, exR = 118, ey = 95;
-  const rx = stage >= 3 ? 7.6 : 6.8;
-  const ry = stage >= 3 ? 9.0 : 8.0;
+  const exL = 81, exR = 119, ey = 95;
+  const rx = stage >= 3 ? 8.8 : 7.8;
+  const ry = stage >= 3 ? 10.3 : 9.1;
 
   const drawEye = (cx: number, left: boolean) => (
     <g>
-      {k === "panda" ? <ellipse cx={cx} cy={ey} rx={rx + 2} ry={ry + 1.8} fill="#ffffff" /> : null}
+      {/* Subtle 2.5D recessed eye socket shadow */}
+      <ellipse cx={cx} cy={ey + 1.2} rx={rx + 1.6} ry={ry + 1.4} fill={p.shadow} opacity="0.14" />
+      {k === "panda" ? <ellipse cx={cx} cy={ey} rx={rx + 2} ry={ry + 1.9} fill="#ffffff" /> : null}
+      {/* Deep glass-marble 3D iris */}
       <ellipse cx={cx} cy={ey} rx={rx} ry={ry} fill={`url(#${g}eye)`} />
-      <path d={`M${cx - rx * 0.72} ${ey + ry * 0.28} A${rx * 0.78} ${ry * 0.65} 0 0 0 ${cx + rx * 0.72} ${ey + ry * 0.28} A${rx * 0.9} ${ry * 0.45} 0 0 1 ${cx - rx * 0.72} ${ey + ry * 0.28} Z`} fill={p.irisLo} opacity="0.65" />
-      <circle cx={cx - 2.3} cy={ey - 3.2} r={stage >= 3 ? 3.1 : 2.6} fill="#ffffff" />
-      <circle cx={cx + 2.5} cy={ey + 2.6} r={stage >= 3 ? 1.45 : 1.2} fill="#ffffff" opacity="0.95" />
-      <circle cx={cx + 2.7} cy={ey - 2.8} r="0.95" fill="#ffffff" opacity="0.9" />
+      {/* Luminous lower iris bounce crescent */}
+      <path d={`M${cx - rx * 0.74} ${ey + ry * 0.22} A${rx * 0.8} ${ry * 0.72} 0 0 0 ${cx + rx * 0.74} ${ey + ry * 0.22} A${rx * 0.92} ${ry * 0.42} 0 0 1 ${cx - rx * 0.74} ${ey + ry * 0.22} Z`} fill={p.irisLo} opacity="0.88" />
+      {/* Soft top-left glass dome sheen */}
+      <ellipse cx={cx - 0.8} cy={ey - ry * 0.48} rx={rx * 0.68} ry={ry * 0.28} fill="#ffffff" opacity="0.24" />
+      {/* Primary & secondary glossy catchlights + golden star glint */}
+      <circle cx={cx - 2.9} cy={ey - 3.6} r={stage >= 3 ? 3.8 : 3.2} fill="#ffffff" />
+      <circle cx={cx + 2.8} cy={ey + 3.2} r={stage >= 3 ? 1.8 : 1.45} fill="#ffffff" opacity="0.96" />
+      <path d={`M${cx + 3.1} ${ey - 4.5} l0.8 1.6 l1.6 0.8 l-1.6 0.8 l-0.8 1.6 l-0.8 -1.6 l-1.6 -0.8 l1.6 -0.8 z`} fill="#fff7cc" opacity="0.96" />
+      {/* Crisp curved upper lash */}
+      <path d={`M${cx - rx - 0.6} ${ey - 2.5} Q${cx} ${ey - ry - 2.4} ${cx + rx + 0.6} ${ey - 2.5}`} fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" opacity="0.72" />
       {stage >= 2 && k !== "panda" ? (
-        <g stroke={INK} strokeWidth="1.6" strokeLinecap="round" fill="none">
-          <path d={left ? `M${cx - rx + 0.5} ${ey - 2} q-2.2 -2 -4.2 -3.2` : `M${cx + rx - 0.5} ${ey - 2} q2.2 -2 4.2 -3.2`} />
-          {stage >= 3 ? <path d={left ? `M${cx - rx + 2} ${ey - 5.2} q-1.6 -2 -2.6 -3.5` : `M${cx + rx - 2} ${ey - 5.2} q1.6 -2 2.6 -3.5`} /> : null}
+        <g stroke={INK} strokeWidth="1.65" strokeLinecap="round" fill="none" opacity="0.82">
+          <path d={left ? `M${cx - rx + 0.2} ${ey - 2.4} q-2.6 -2 -4.8 -3.4` : `M${cx + rx - 0.2} ${ey - 2.4} q2.6 -2 4.8 -3.4`} />
+          {stage >= 3 ? <path d={left ? `M${cx - rx + 1.8} ${ey - 6} q-1.8 -2.2 -3 -3.8` : `M${cx + rx - 1.8} ${ey - 6} q1.8 -2.2 3 -3.8`} /> : null}
         </g>
       ) : null}
     </g>
   );
 
   const eyes = stage === 1 && !sad ? (
-    <g fill="none" stroke={k === "panda" ? "#ffffff" : INK} strokeWidth="2.8" strokeLinecap="round">
-      <path d="M74 96 q8 -9 16 0" />
-      <path d="M110 96 q8 -9 16 0" />
+    <g fill="none" stroke={k === "panda" ? "#ffffff" : INK} strokeWidth="2.9" strokeLinecap="round">
+      <path d="M72 96 q9 -10 18 0" />
+      <path d="M110 96 q9 -10 18 0" />
     </g>
   ) : (
     <g>{drawEye(exL, true)}{drawEye(exR, false)}</g>
@@ -170,119 +192,100 @@ function Face({ k, stage, mood, g, anim = true }: { k: Kind; stage: number; mood
     <g className="pet-face">
       {k === "panda" ? (
         <g fill={`url(#${g}dark)`}>
-          <ellipse cx="80" cy="96" rx="13.5" ry="16" transform="rotate(20 80 96)" />
-          <ellipse cx="120" cy="96" rx="13.5" ry="16" transform="rotate(-20 120 96)" />
+          <ellipse cx="79" cy="96" rx="14.5" ry="17" transform="rotate(20 79 96)" />
+          <ellipse cx="121" cy="96" rx="14.5" ry="17" transform="rotate(-20 121 96)" />
         </g>
       ) : null}
-      {k === "puppy" ? <ellipse cx="118" cy="94" rx="14.5" ry="13.5" fill={p.dark} opacity="0.48" /> : null}
+      {k === "puppy" ? <ellipse cx="119" cy="94" rx="15.5" ry="14.5" fill={p.dark} opacity="0.44" /> : null}
       {k === "kitten" ? (
-        <g fill="none" stroke={p.mark} strokeWidth="3.2" strokeLinecap="round" opacity="0.85">
-          <path d="M93 56 q0 6 1 9" /><path d="M100 54 v12" /><path d="M107 56 q0 6 -1 9" />
+        <g fill="none" stroke={p.mark} strokeWidth="3.4" strokeLinecap="round" opacity="0.78">
+          <path d="M93 56 q0 6 1 10" /><path d="M100 54 v13" /><path d="M107 56 q0 6 -1 10" />
         </g>
       ) : null}
       {k === "tiger" ? (
-        <g fill="none" stroke={p.mark} strokeWidth="2.8" strokeLinecap="round">
+        <g fill="none" stroke={p.mark} strokeWidth="2.9" strokeLinecap="round" opacity="0.88">
           <path d="M91 59 q9 -2 18 0" /><path d="M93 65 q7 -1 14 0" /><path d="M100 57 v14" /><path d="M90 71 q10 -1 20 0" />
           <path d="M54 91 l10 3" /><path d="M53 99 l9 1.5" /><path d="M146 91 l-10 3" /><path d="M147 99 l-9 1.5" />
         </g>
       ) : null}
+      {/* Raised 2.5D plush muzzle puff */}
       {k === "kitten" || k === "tiger" || k === "puppy" || k === "dragon" ? (
-        <ellipse cx="100" cy="111" rx={k === "kitten" ? 16 : 18} ry="11.5" fill={k === "dragon" ? p.belly : "#ffffff"} opacity="0.92" />
-      ) : null}
+        <g>
+          <ellipse cx="100" cy="113" rx={k === "kitten" ? 17 : 19} ry="12" fill={p.shadow} opacity="0.14" />
+          <ellipse cx="100" cy="111.5" rx={k === "kitten" ? 16.5 : 18.5} ry="11.5" fill={k === "dragon" ? p.belly : "#ffffff"} opacity="0.94" />
+        </g>
+      ) : (
+        <ellipse cx="100" cy="111.5" rx="14.5" ry="9.2" fill="#ffffff" opacity="0.52" />
+      )}
       <g className="pet-eyes">{eyes}</g>
       {sad ? (
         <g stroke={k === "panda" ? "#8b72a8" : INK} strokeWidth="2.2" strokeLinecap="round" fill="none">
-          <path d="M73 82 q6 2 11 4.5" /><path d="M127 82 q-6 2 -11 4.5" />
+          <path d="M72 80 q6 2.5 11 5" /><path d="M128 80 q-6 2.5 -11 5" />
         </g>
       ) : null}
-      <ellipse cx="66" cy="108" rx={great ? 10 : 8.5} ry={great ? 5.5 : 4.8} fill={`url(#${g}cheek)`} />
-      <ellipse cx="134" cy="108" rx={great ? 10 : 8.5} ry={great ? 5.5 : 4.8} fill={`url(#${g}cheek)`} />
+      {/* Soft 2.5D warm blush puffs + glossy cheek highlight */}
+      <ellipse cx="64" cy="109" rx={great ? 12.5 : 11} ry={great ? 7.2 : 6.2} fill={`url(#${g}cheek)`} />
+      <ellipse cx="136" cy="109" rx={great ? 12.5 : 11} ry={great ? 7.2 : 6.2} fill={`url(#${g}cheek)`} />
+      <ellipse cx="61" cy="106.5" rx="2.4" ry="1.3" transform="rotate(-15 61 106.5)" fill="#ffffff" opacity="0.72" />
+      <ellipse cx="133" cy="106.5" rx="2.4" ry="1.3" transform="rotate(-15 133 106.5)" fill="#ffffff" opacity="0.62" />
       {great && !sad ? (
-        <g stroke="#ff6b9d" strokeWidth="1.2" strokeLinecap="round" opacity="0.7">
-          <path d="M63 109 l2 -3 M67 109 l2 -3 M131 109 l2 -3 M135 109 l2 -3" />
+        <g stroke="#ff5c93" strokeWidth="1.25" strokeLinecap="round" opacity="0.65">
+          <path d="M61 110 l2 -3.2 M65 110 l2 -3.2 M133 110 l2 -3.2 M137 110 l2 -3.2" />
         </g>
       ) : null}
+      {/* Glossy 3D button nose */}
       {k === "dragon" ? (
-        <g fill={INK} opacity="0.85"><circle cx="95.5" cy="105" r="1.6" /><circle cx="104.5" cy="105" r="1.6" /></g>
+        <g fill={INK} opacity="0.8"><circle cx="95.5" cy="105" r="1.7" /><circle cx="104.5" cy="105" r="1.7" /></g>
       ) : k === "puppy" ? (
-        <g><ellipse cx="100" cy="104.5" rx="5.2" ry="3.7" fill={p.nose} /><ellipse cx="98.4" cy="103.3" rx="1.6" ry="0.9" fill="rgba(255,255,255,0.65)" /></g>
+        <g>
+          <ellipse cx="100" cy="105.5" rx="5.6" ry="3.9" fill={p.shadow} opacity="0.22" />
+          <ellipse cx="100" cy="104.2" rx="5.4" ry="3.8" fill={p.nose} />
+          <ellipse cx="98.2" cy="102.9" rx="1.9" ry="1.05" fill="#ffffff" opacity="0.78" />
+        </g>
       ) : (
-        <path d="M96.5 103.5 Q100 101.8 103.5 103.5 Q102.5 107 100 107.6 Q97.5 107 96.5 103.5 Z" fill={p.nose} />
+        <g>
+          <path d="M96.2 103.4 Q100 101.4 103.8 103.4 Q102.8 107.2 100 107.9 Q97.2 107.2 96.2 103.4 Z" fill={p.nose} />
+          <ellipse cx="98.8" cy="103.6" rx="1.3" ry="0.7" fill="#ffffff" opacity="0.78" />
+        </g>
       )}
       {sad ? (
-        <path d="M93 116 q7 -5.5 14 0" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M93 116.5 q7 -5.5 14 0" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
       ) : great ? (
         <g>
-          <path d="M91.5 109.5 q4.2 4.5 8.5 0 q4.3 4.5 8.5 0" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M95 112.2 q5 8 10 0 z" fill="#ff7ca3" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M91.5 109.5 q4.2 4.8 8.5 0 q4.3 4.8 8.5 0" fill="none" stroke={INK} strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M95 112.4 q5 8.2 10 0 z" fill="#ff73a0" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+          <ellipse cx="100" cy="115.2" rx="3" ry="1.5" fill="#ffb8cf" opacity="0.7" />
         </g>
       ) : (
-        <path d="M92 110 q4 5 8 0 q4 5 8 0" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M92 110.2 q4 5.2 8 0 q4 5.2 8 0" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
       )}
       {k === "puppy" && !sad && !great ? (
-        <path d="M100.5 112.5 q3.2 7.5 6.8 1.2 z" fill="#ff89ad" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M100.5 112.5 q3.2 7.8 6.8 1.2 z" fill="#ff82a8" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
       ) : null}
       {sad ? (
-        <g><path d="M128 102 q4 7 0 11 q-4 -4 0 -11z" fill="#8fd0ff" stroke="#5aa9e8" strokeWidth="1" /><circle cx="127" cy="108" r="1.1" fill="#ffffff" /></g>
+        <g><path d="M128 102 q4 7 0 11 q-4 -4 0 -11z" fill="#8fd0ff" stroke="#5aa9e8" strokeWidth="1" /><circle cx="127" cy="108" r="1.2" fill="#ffffff" /></g>
       ) : null}
       {whisk ? (
-        <g stroke={k === "tiger" ? "#b67442" : "#8e88a8"} strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
+        <g stroke={k === "tiger" ? "#a66230" : "#827aa0"} strokeWidth="1.5" strokeLinecap="round" opacity="0.72">
           <path d="M58 102 q-9 -1 -16 -2" /><path d="M58 108 q-9 2 -15 5" />
           <path d="M142 102 q9 -1 16 -2" /><path d="M142 108 q9 2 15 5" />
         </g>
       ) : null}
       {k === "dragon" ? (
-        <g fill="none" stroke="#e5a638" strokeWidth="2.1" strokeLinecap="round">
+        <g fill="none" stroke="#e5a22e" strokeWidth="2.1" strokeLinecap="round">
           <path d="M91 106 q-21 -3 -33 7 q-7 7 2 10" /><path d="M109 106 q21 -3 33 7 q7 7 -2 10" />
         </g>
       ) : null}
       {anim ? <>
-        <ellipse className="pet-blush-x" cx="66" cy="109" rx="11" ry="6.5" fill="#ff76aa" />
-        <ellipse className="pet-blush-x" cx="134" cy="109" rx="11" ry="6.5" fill="#ff76aa" />
+        <ellipse className="pet-blush-x" cx="64" cy="109" rx="12" ry="7" fill="#ff6e9f" />
+        <ellipse className="pet-blush-x" cx="136" cy="109" rx="12" ry="7" fill="#ff6e9f" />
         <ellipse className="pet-yawn" cx="100" cy="117" rx="6" ry="7.5" fill="#4a2a52" />
       </> : null}
     </g>
   );
 }
 
-function AoDai({ main, hi, lo, trim, pants, pantsLo, stroke, flower, flowerCenter }: {
-  main: string; hi: string; lo: string; trim: string; pants: string; pantsLo: string; stroke: string; flower: string; flowerCenter: string;
-}) {
-  return (
-    <g>
-      {/* Flowing wide-leg silk trousers (quan lua) peeking along both side slits */}
-      <path d="M74 166 L65 196 Q77 199 88 195 L90 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M126 166 L135 196 Q123 199 112 195 L110 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      {/* Back flap (ta sau) peeking softly behind */}
-      <path d="M76 156 L70 191 Q100 197 130 191 L124 156 Z" fill={lo} stroke={stroke} strokeWidth="1.35" strokeLinejoin="round" />
-      {/* Raglan sleeves */}
-      <path d="M76 132 C68 139, 67 150, 74 155 L82 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M124 132 C132 139, 133 150, 126 155 L118 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      {/* Seamless fitted bodice flowing continuously into long front flap (ta truoc) */}
-      <path d="M84 131 L77 148 C80 153, 80 167, 75 196 Q100 202 125 196 C120 167, 120 153, 123 148 L116 131 Q100 137 84 131 Z" fill={main} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
-      {/* Subtle silk drape highlight */}
-      <path d="M88 152 C87 168, 85 182, 84 193" fill="none" stroke={hi} strokeWidth="3.2" strokeLinecap="round" opacity="0.38" />
-      {/* Traditional diagonal side-button closure (khuy ao dai) */}
-      <path d="M101 135 Q114 141 118.5 154" fill="none" stroke={trim} strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="109" cy="139" r="1.4" fill={trim} />
-      <circle cx="114.5" cy="145" r="1.4" fill={trim} />
-      <circle cx="117.5" cy="151" r="1.4" fill={trim} />
-      {/* High Mandarin stand collar (co ao dai) */}
-      <path d="M87 128 Q100 133 113 128 L114 135 Q100 140 86 135 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M88 129.5 Q100 134 112 129.5" fill="none" stroke={trim} strokeWidth="1.6" strokeLinecap="round" />
-      {/* Delicate lotus / mai blossom embroidery */}
-      <g transform="translate(95 166)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.4" rx="2.1" ry="3.4" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
-      </g>
-      <g transform="translate(107 179) scale(0.76)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.4" rx="2.1" ry="3.4" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
-      </g>
-      <path d="M98 170 q5 4 7 8" fill="none" stroke={trim} strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
-    </g>
-  );
-}
+const AoDai = FancyAoDai;
 
 function Outfit({ id, stage }: { id?: string; stage: number }) {
   if (!id) {
@@ -551,7 +554,7 @@ function Outfit({ id, stage }: { id?: string; stage: number }) {
       </g>
     );
   }
-  return null;
+  return <ExtraOutfit id={id} />;
 }
 
 function Acc({ id, k }: { id?: string; k: Kind }) {
@@ -829,7 +832,7 @@ function Acc({ id, k }: { id?: string; k: Kind }) {
       </g>
     );
   }
-  return null;
+  return <ExtraAcc id={id} k={k} />;
 }
 
 export function Hold({ id }: { id?: string }) {
@@ -841,7 +844,7 @@ export function Hold({ id }: { id?: string }) {
   if (id === "rose") return g(<g transform="rotate(-10)"><path d="M0 0 v28" stroke="#53b06b" strokeWidth="2.8" strokeLinecap="round" /><path d="M0 13 q-9 -4 -11 4 q7 2 11 -4" fill="#6ccf9a" /><circle cx="0" cy="-4" r="8.5" fill="#e8384f" stroke="#b8213a" strokeWidth="1.2" /><path d="M-4.5 -6 q4.5 -5.5 9 0 q-4.5 4.5 -9 0" fill="#ff7383" /><path d="M-3 -3 q3 3 6 0" stroke="#b8213a" strokeWidth="1.3" fill="none" /></g>);
   if (id === "bouquet") return g(<g><path d="M-13 4 L0 30 L13 4 Z" fill="#c58bff" stroke="#9960d6" strokeWidth="1.4" strokeLinejoin="round" /><path d="M-4 20 l4 4 l4 -4" fill="#ffd36e" />{[[-7.5, -6, "#ff8cc0"], [0, -11.5, "#ffd36e"], [7.5, -6, "#ff6f91"]].map(([x, y, c], i) => <g key={i}><path d={`M${x} ${Number(y) + 6} V6`} stroke="#5cb874" strokeWidth="1.9" /><path d={`M${Number(x) - 4.8} ${y} q0 7.5 4.8 7.5 q4.8 0 4.8 -7.5 l-2.4 2.8 l-2.4 -3.8 l-2.4 3.8z`} fill={String(c)} /></g>)}</g>);
   if (id === "gift") return g(<g><rect x="-12" y="-7" width="24" height="20" rx="3" fill="#7ad8c8" stroke="#4ba898" strokeWidth="1.3" /><rect x="-14" y="-12" width="28" height="6.5" rx="2" fill="#5cc0b0" stroke="#4ba898" strokeWidth="1.2" /><rect x="-2.8" y="-12" width="5.6" height="25" fill="#ff5fa2" /><path d="M0 -12 q-9 -11 -11 -2 q4 4 11 2 q7 2 11 -2 q-2 -9 -11 2" fill="#ff8cc0" stroke="#d44583" strokeWidth="1" /></g>);
-  return null;
+  return <ExtraHold id={id} />;
 }
 
 export function usePetAct(opts: { anim?: boolean; lite?: boolean; mood?: string; egg?: boolean; tap?: number; care?: { seq: number; act: string } }) {
@@ -867,7 +870,7 @@ export function usePetAct(opts: { anim?: boolean; lite?: boolean; mood?: string;
   }, [opts.tap]);
   useEffect(() => {
     if (!opts.care?.seq || !opts.anim || reduce()) return;
-    play(opts.care.act, 1050);
+    play(opts.care.act, opts.care.act.startsWith("act_") ? 1550 : 1050);
   }, [opts.care?.seq]);
   useEffect(() => {
     if (!opts.anim || reduce()) return;
@@ -928,53 +931,86 @@ export function Room({ id, furn, children }: { id?: string; furn?: string[]; chi
         <linearGradient id={`${rg}teye`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#261433" /><stop offset="70%" stopColor="#452757" /><stop offset="100%" stopColor="#a86b4c" /></linearGradient>
         <linearGradient id={`${rg}tbow`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffb3d1" /><stop offset="100%" stopColor="#ff6fa8" /></linearGradient>
       </defs>
-      {id && bg[id] ? bg[id] : <rect width="200" height="220" fill={`url(#${rg}rbg)`} />}
-      {furn?.includes("rug") ? <ellipse cx="100" cy="202" rx="70" ry="12" fill="#ffc2dc" opacity="0.7" /> : null}
-      {furn?.includes("bed") ? <g><rect x="8" y="168" width="54" height="36" rx="8" fill="#ffb3d1" /><rect x="12" y="164" width="22" height="14" rx="5" fill="#fff" /><path d="M8 184 h54" stroke="#ff8cc0" strokeWidth="3" /></g> : null}
-      {furn?.includes("clock") ? <g transform="translate(30 56)"><ellipse cx="-8" cy="-14" rx="4.2" ry="8" fill="#ffc2dc" /><ellipse cx="8" cy="-14" rx="4.2" ry="8" fill="#ffc2dc" /><ellipse cx="-8" cy="-14" rx="1.8" ry="4" fill="#ffe4f0" /><ellipse cx="8" cy="-14" rx="1.8" ry="4" fill="#ffe4f0" /><circle r="13" fill="#fffaf5" stroke="#ff8cc0" strokeWidth="2.5" /><circle cx="0" cy="-7.5" r="1.1" fill="#ff8cc0" /><circle cx="7.5" cy="0" r="1.1" fill="#ff8cc0" /><circle cx="0" cy="7.5" r="1.1" fill="#ff8cc0" /><circle cx="-7.5" cy="0" r="1.1" fill="#ff8cc0" /><path d="M0 -6.5 v6.5 l5.2 3" fill="none" stroke="#8f2160" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle r="1.6" fill="#ff8cc0" /></g> : null}
-      {furn?.includes("plant") ? <g><path d="M3 206 h16 l-2.5 -20 h-11z" fill="#f2a679" /><path d="M11 186 q-13 -20 -4 -34 q8 12 4 34 q3 -20 12 -24 q-1 14 -12 24" fill="#6ccf9a" /></g> : null}
-      {furn?.includes("desk") ? <g><rect x="140" y="178" width="58" height="8" rx="3" fill="#e0a87a" /><path d="M146 186 v20 M192 186 v20" stroke="#c98c5e" strokeWidth="5" /><rect x="148" y="166" width="14" height="12" rx="2" fill="#ff8cc0" /><rect x="164" y="170" width="16" height="8" rx="2" fill="#8fb8ff" /></g> : null}
-      {furn?.includes("lamp") ? (furn?.includes("desk")
-        ? <g><path d="M186 178 v-10" stroke="#c58bff" strokeWidth="3.2" strokeLinecap="round" /><path d="M176 168 h20 l-4 -12 h-12z" fill="#ffd36e" /></g>
-        : <g><path d="M170 206 h18 M179 206 v-50" stroke="#c58bff" strokeWidth="4" strokeLinecap="round" /><path d="M164 160 h30 l-6 -20 h-18z" fill="#ffd36e" /></g>) : null}
+      {RefreshedRoomBg({ id, rg }) || (id && bg[id] ? bg[id] : <rect width="200" height="220" fill={`url(#${rg}rbg)`} />)}
+      <RefreshedFurn furn={furn} rg={rg} />
       {furn?.includes("plushie") ? <g transform="translate(36 206)">
-        <ellipse cx="0" cy="3.6" rx="17.5" ry="5.2" fill={`url(#${rg}tsh)`} />
-        <ellipse cx="-10.8" cy="2.1" rx="8.4" ry="5.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="10.8" cy="2.1" rx="8.4" ry="5.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="-10.8" cy="3.5" rx="3.4" ry="2.2" fill="#ffb3c8" />
-        <ellipse cx="10.8" cy="3.5" rx="3.4" ry="2.2" fill="#ffb3c8" />
-        <circle cx="-13.2" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="-8.4" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="8.4" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="13.2" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <ellipse cx="0" cy="-9.2" rx="15.4" ry="13.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.85" strokeLinejoin="round" />
-        <ellipse cx="0" cy="-7.4" rx="9.4" ry="8.2" fill={`url(#${rg}tbel)`} />
-        <path d="M0 -4.4 l-3.6 -3.6 a2.35 2.35 0 0 1 3.6 -2.5 a2.35 2.35 0 0 1 3.6 2.5z" fill="#ff8cc0" stroke="#e56a9e" strokeWidth="0.7" strokeLinejoin="round" />
-        <ellipse cx="-15.4" cy="-8.2" rx="5.3" ry="7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="15.4" cy="-8.2" rx="5.3" ry="7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="-15.4" cy="-5.2" rx="2.5" ry="2.3" fill="#ffb3c8" />
-        <ellipse cx="15.4" cy="-5.2" rx="2.5" ry="2.3" fill="#ffb3c8" />
-        <circle cx="-11.2" cy="-40.8" r="6.7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <circle cx="11.2" cy="-40.8" r="6.7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <circle cx="-11.2" cy="-40.8" r="3.3" fill={`url(#${rg}tear)`} />
-        <circle cx="11.2" cy="-40.8" r="3.3" fill={`url(#${rg}tear)`} />
-        <circle cx="0" cy="-28.2" r="15" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.9" />
-        <ellipse cx="-5.6" cy="-32.8" rx="6.6" ry="3.3" transform="rotate(-18 -5.6 -32.8)" fill="rgba(255,255,255,0.38)" />
-        <ellipse cx="0" cy="-23.4" rx="7" ry="5.4" fill={`url(#${rg}tbel)`} />
-        <ellipse cx="-5.3" cy="-29.6" rx="2.8" ry="3.35" fill={`url(#${rg}teye)`} />
-        <ellipse cx="5.3" cy="-29.6" rx="2.8" ry="3.35" fill={`url(#${rg}teye)`} />
-        <circle cx="-6.2" cy="-30.85" r="1.25" fill="#fff" />
-        <circle cx="4.4" cy="-30.85" r="1.25" fill="#fff" />
-        <circle cx="-4.3" cy="-28.55" r="0.6" fill="#fff" opacity="0.95" />
-        <circle cx="6.3" cy="-28.55" r="0.6" fill="#fff" opacity="0.95" />
-        <ellipse cx="-8.6" cy="-24.8" rx="3.8" ry="2.35" fill={`url(#${rg}tblush)`} />
-        <ellipse cx="8.6" cy="-24.8" rx="3.8" ry="2.35" fill={`url(#${rg}tblush)`} />
-        <path d="M-2.15 -24.15 Q0 -25.65 2.15 -24.15 Q1.55 -22.15 0 -21.75 Q-1.55 -22.15 -2.15 -24.15 Z" fill="#a86b4c" />
-        <ellipse cx="-0.55" cy="-24.35" rx="0.75" ry="0.42" fill="rgba(255,255,255,0.72)" />
-        <path d="M-3.3 -21.15 q3.3 3.5 6.6 0" fill="none" stroke="#885e40" strokeWidth="1.35" strokeLinecap="round" />
-        <g transform="translate(0 -44.2)">
-          <path d="M0 0 l-7.4 -4.4 l1.7 7.2z M0 0 l7.4 -4.4 l-1.7 7.2z" fill={`url(#${rg}tbow)`} stroke="#c8437f" strokeWidth="1.25" strokeLinejoin="round" />
-          <circle r="2.45" fill="#ffc2de" stroke="#c8437f" strokeWidth="1.2" />
+        <defs>
+          <filter id={`${rg}tbl`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" /></filter>
+          <radialGradient id={`${rg}tf25`} cx="32%" cy="24%" r="78%" fx="28%" fy="20%"><stop offset="0%" stopColor="#fff1dc" /><stop offset="42%" stopColor="#f3c89c" /><stop offset="76%" stopColor="#dfa973" /><stop offset="100%" stopColor="#bd8350" /></radialGradient>
+          <radialGradient id={`${rg}tb25`} cx="40%" cy="30%" r="70%"><stop offset="0%" stopColor="#fffaf2" /><stop offset="70%" stopColor="#fbe3c4" /><stop offset="100%" stopColor="#edc79a" /></radialGradient>
+          <radialGradient id={`${rg}te25`} cx="40%" cy="35%" r="65%"><stop offset="0%" stopColor="#ffe0ee" /><stop offset="100%" stopColor="#f58cb8" /></radialGradient>
+          <radialGradient id={`${rg}ts25`} cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#8a5430" stopOpacity="0.42" /><stop offset="60%" stopColor="#8a5430" stopOpacity="0.16" /><stop offset="100%" stopColor="#8a5430" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${rg}tw25`} x1="0" y1="0" x2="1" y2="0.3"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" /><stop offset="40%" stopColor="#ffffff" stopOpacity="0" /><stop offset="100%" stopColor="#7a4526" stopOpacity="0.26" /></linearGradient>
+          <linearGradient id={`${rg}tbo25`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stopColor="#ffc4dd" /><stop offset="55%" stopColor="#ff7eb2" /><stop offset="100%" stopColor="#e24f8c" /></linearGradient>
+        </defs>
+        {/* grounded contact shadow */}
+        <ellipse cx="0" cy="6.2" rx="22" ry="5.6" fill={`url(#${rg}ts25)`} />
+        <ellipse cx="-11" cy="5.4" rx="9" ry="2.6" fill="#8a5430" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="11" cy="5.4" rx="9" ry="2.6" fill="#8a5430" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* feet */}
+        <ellipse cx="-11.2" cy="2.2" rx="8.8" ry="6.1" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="11.2" cy="2.2" rx="8.8" ry="6.1" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="12.6" cy="4.4" rx="6.4" ry="3.2" fill="#7a4526" opacity="0.2" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-11.2" cy="3.6" rx="3.8" ry="2.4" fill={`url(#${rg}te25)`} />
+        <ellipse cx="11.2" cy="3.6" rx="3.8" ry="2.4" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-13.6" cy="0.4" rx="2.6" ry="1.2" transform="rotate(-20 -13.6 0.4)" fill="#ffffff" opacity="0.4" />
+        <g fill="#e87aa4" opacity="0.85"><circle cx="-13.4" cy="1.4" r="0.95" /><circle cx="-9" cy="1.4" r="0.95" /><circle cx="9" cy="1.4" r="0.95" /><circle cx="13.4" cy="1.4" r="0.95" /></g>
+        {/* body */}
+        <ellipse cx="0" cy="-9.2" rx="16" ry="14.2" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.95" strokeOpacity="0.4" />
+        <ellipse cx="6" cy="-3" rx="10" ry="7" fill="#7a4526" opacity="0.18" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-5.5" cy="-16.5" rx="6.5" ry="3.4" transform="rotate(-22 -5.5 -16.5)" fill="#ffffff" opacity="0.38" filter={`url(#${rg}tbl)`} />
+        <path d="M9 -21 Q16 -12 12 2" fill="none" stroke="#ffe6c8" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="0" cy="-7.2" rx="9.8" ry="8.6" fill={`url(#${rg}tb25)`} />
+        <ellipse cx="3" cy="-1.5" rx="6.5" ry="2.6" fill="#d9a36e" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        <path d="M0 -4.4 l-3.8 -3.8 a2.45 2.45 0 0 1 3.8 -2.6 a2.45 2.45 0 0 1 3.8 2.6z" fill="#ff6fa8" stroke="#c83f78" strokeWidth="0.55" strokeOpacity="0.6" strokeLinejoin="round" />
+        <ellipse cx="-1.4" cy="-7.4" rx="1.2" ry="0.7" transform="rotate(-30 -1.4 -7.4)" fill="#ffffff" opacity="0.7" />
+        {/* arms */}
+        <ellipse cx="-16" cy="-8.2" rx="5.6" ry="7.4" transform="rotate(14 -16 -8.2)" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="16" cy="-8.2" rx="5.6" ry="7.4" transform="rotate(-14 16 -8.2)" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="-12.6" cy="-8" rx="2.2" ry="6" fill="#7a4526" opacity="0.16" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="12.6" cy="-8" rx="2.2" ry="6" fill="#7a4526" opacity="0.16" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-16.2" cy="-5" rx="2.7" ry="2.5" fill={`url(#${rg}te25)`} />
+        <ellipse cx="16.2" cy="-5" rx="2.7" ry="2.5" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-17.4" cy="-11.6" rx="1.8" ry="2.8" transform="rotate(18 -17.4 -11.6)" fill="#ffffff" opacity="0.38" />
+        {/* ears */}
+        <circle cx="-11.4" cy="-41.2" r="7" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <circle cx="11.4" cy="-41.2" r="7" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <circle cx="-11.4" cy="-41.2" r="3.6" fill={`url(#${rg}te25)`} />
+        <circle cx="11.4" cy="-41.2" r="3.6" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-13.4" cy="-44.4" rx="2.6" ry="1.3" transform="rotate(-30 -13.4 -44.4)" fill="#ffffff" opacity="0.45" />
+        {/* head */}
+        <circle cx="0" cy="-28.4" r="15.6" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.95" strokeOpacity="0.4" />
+        <path d="M-15.4 -25 Q-8 -13.5 3 -13.2 Q13 -13.8 15.4 -26 Q12 -17 0 -16.6 Q-10 -17.4 -15.4 -25 Z" fill="#7a4526" opacity="0.2" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-6" cy="-36.5" rx="7.2" ry="3.6" transform="rotate(-22 -6 -36.5)" fill="#ffffff" opacity="0.5" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-7.2" cy="-37.4" rx="3.4" ry="1.5" transform="rotate(-24 -7.2 -37.4)" fill="#ffffff" opacity="0.6" />
+        <path d="M8 -16.6 Q14.6 -19.6 15.2 -27" fill="none" stroke="#ffe8cc" strokeWidth="2" strokeLinecap="round" opacity="0.6" filter={`url(#${rg}tbl)`} />
+        {/* chin AO on body where head meets */}
+        <ellipse cx="0" cy="-15.6" rx="9" ry="2.6" fill="#7a4526" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* muzzle */}
+        <ellipse cx="0" cy="-22.6" rx="7.4" ry="5.7" fill={`url(#${rg}tb25)`} />
+        <ellipse cx="1.5" cy="-19.2" rx="5" ry="1.8" fill="#d9a36e" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* eyes */}
+        <ellipse cx="-5.5" cy="-29.8" rx="3.2" ry="3.8" fill="#241230" />
+        <ellipse cx="5.5" cy="-29.8" rx="3.2" ry="3.8" fill="#241230" />
+        <path d="M-8.2 -28.6 A3 2.6 0 0 0 -2.8 -28.6 A3.2 1.8 0 0 1 -8.2 -28.6 Z" fill="#b07a58" opacity="0.9" />
+        <path d="M2.8 -28.6 A3 2.6 0 0 0 8.2 -28.6 A3.2 1.8 0 0 1 2.8 -28.6 Z" fill="#b07a58" opacity="0.9" />
+        <circle cx="-6.6" cy="-31.1" r="1.45" fill="#ffffff" />
+        <circle cx="4.4" cy="-31.1" r="1.45" fill="#ffffff" />
+        <circle cx="-4.4" cy="-28.6" r="0.7" fill="#ffffff" opacity="0.95" />
+        <circle cx="6.6" cy="-28.6" r="0.7" fill="#ffffff" opacity="0.95" />
+        {/* blush */}
+        <ellipse cx="-9.2" cy="-25" rx="4.2" ry="2.6" fill={`url(#${rg}tblush)`} />
+        <ellipse cx="9.2" cy="-25" rx="4.2" ry="2.6" fill={`url(#${rg}tblush)`} />
+        {/* nose + smile */}
+        <path d="M-2.3 -24.2 Q0 -25.8 2.3 -24.2 Q1.65 -22.1 0 -21.7 Q-1.65 -22.1 -2.3 -24.2 Z" fill="#6e432c" />
+        <ellipse cx="-0.6" cy="-24.4" rx="0.8" ry="0.45" fill="#ffffff" opacity="0.75" />
+        <path d="M-3.4 -21.2 q3.4 3.6 6.8 0" fill="none" stroke="#6e432c" strokeWidth="1.25" strokeLinecap="round" />
+        {/* bow */}
+        <g transform="translate(0 -44.6)">
+          <path d="M0 0 l-7.8 -4.6 l1.8 7.6z M0 0 l7.8 -4.6 l-1.8 7.6z" fill={`url(#${rg}tbo25)`} stroke="#b8346a" strokeWidth="0.8" strokeOpacity="0.55" strokeLinejoin="round" />
+          <path d="M-6.4 -3.2 l-0.8 4.6 M6.4 -3.2 l0.8 4.6" stroke="#ffd6e8" strokeWidth="0.8" strokeLinecap="round" opacity="0.7" />
+          <circle r="2.6" fill="#ffc2de" stroke="#b8346a" strokeWidth="0.8" strokeOpacity="0.55" />
+          <circle cx="-0.8" cy="-0.9" r="0.9" fill="#ffffff" opacity="0.8" />
         </g>
         <path d="M-20.5 -45 l1.15 2.6 l2.6 1.15 l-2.6 1.15 l-1.15 2.6 l-1.15 -2.6 l-2.6 -1.15 l2.6 -1.15z" fill="#ffe28a" stroke="#f0c45a" strokeWidth="0.4" />
         <path d="M-16.5 -33.5 l0.7 1.55 l1.55 0.7 l-1.55 0.7 l-0.7 1.55 l-0.7 -1.55 l-1.55 -0.7 l1.55 -0.7z" fill="#fff" opacity="0.95" />
@@ -1006,35 +1042,54 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
 
   const defs = (
     <defs>
-      <radialGradient id={`${g}body`} cx="36%" cy="28%" r="72%">
-        <stop offset="0%" stopColor={p.bodyHi} /><stop offset="58%" stopColor={p.body} /><stop offset="100%" stopColor={p.bodyLo} />
+      <filter id={`${g}s2`} x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id={`${g}s4`} x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="4.8" /></filter>
+      <clipPath id={`${g}hclip`}><path d="M100 52 C127 52, 146 67, 148 91 C150 115, 132 135, 100 135 C68 135, 50 115, 52 91 C54 67, 73 52, 100 52 Z" /></clipPath>
+      <clipPath id={`${g}bclip`}><path d="M76 131 C68 142, 66 164, 70 179 C74 189, 86 193, 100 193 C114 193, 126 189, 130 179 C134 164, 132 142, 124 131 Q100 137 76 131 Z" /></clipPath>
+      <radialGradient id={`${g}body`} cx="30%" cy="22%" r="78%" fx="26%" fy="18%">
+        <stop offset="0%" stopColor={p.bodyHi} />
+        <stop offset="44%" stopColor={p.body} />
+        <stop offset="78%" stopColor={p.bodyMid} />
+        <stop offset="100%" stopColor={p.bodyLo} />
       </radialGradient>
-      <radialGradient id={`${g}belly`} cx="45%" cy="35%" r="65%">
+      <radialGradient id={`${g}belly`} cx="38%" cy="28%" r="70%">
         <stop offset="0%" stopColor={p.belly} /><stop offset="100%" stopColor={p.bellyLo} />
       </radialGradient>
-      <linearGradient id={`${g}inner`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`${g}inner`} x1="0" y1="0" x2="0.2" y2="1">
         <stop offset="0%" stopColor={p.inner} /><stop offset="100%" stopColor={p.innerLo} />
       </linearGradient>
-      <radialGradient id={`${g}dark`} cx="38%" cy="30%" r="70%">
-        <stop offset="0%" stopColor={p.darkHi} /><stop offset="100%" stopColor={p.dark} />
+      <radialGradient id={`${g}dark`} cx="32%" cy="24%" r="74%">
+        <stop offset="0%" stopColor={p.darkHi} /><stop offset="62%" stopColor={p.dark} /><stop offset="100%" stopColor="#1e1428" />
       </radialGradient>
       <linearGradient id={`${g}eye`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#261433" /><stop offset="68%" stopColor="#452757" /><stop offset="100%" stopColor={p.irisLo} />
+        <stop offset="0%" stopColor="#1d0e2b" />
+        <stop offset="52%" stopColor={p.irisMid} />
+        <stop offset="100%" stopColor={p.irisLo} />
       </linearGradient>
       <radialGradient id={`${g}cheek`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor={p.blush} stopOpacity="0.82" /><stop offset="100%" stopColor={p.blush} stopOpacity="0" />
+        <stop offset="0%" stopColor={p.blush} stopOpacity="0.86" />
+        <stop offset="65%" stopColor={p.blush} stopOpacity="0.34" />
+        <stop offset="100%" stopColor={p.blush} stopOpacity="0" />
       </radialGradient>
       <radialGradient id={`${g}shadow`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor={p.shadow} stopOpacity="0.24" /><stop offset="70%" stopColor={p.shadow} stopOpacity="0.08" /><stop offset="100%" stopColor={p.shadow} stopOpacity="0" />
+        <stop offset="0%" stopColor={p.shadow} stopOpacity="0.42" />
+        <stop offset="55%" stopColor={p.shadow} stopOpacity="0.18" />
+        <stop offset="100%" stopColor={p.shadow} stopOpacity="0" />
       </radialGradient>
-      <linearGradient id={`${g}horn`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#ffe794" /><stop offset="100%" stopColor="#eca130" />
+      <linearGradient id={`${g}wrap`} x1="0" y1="0" x2="1" y2="0.25">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+        <stop offset="35%" stopColor="#ffffff" stopOpacity="0" />
+        <stop offset="72%" stopColor={p.shadow} stopOpacity="0.06" />
+        <stop offset="100%" stopColor={p.shadow} stopOpacity="0.24" />
       </linearGradient>
-      <linearGradient id={`${g}crest`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#ff9ec4" /><stop offset="100%" stopColor="#ff68a2" />
+      <linearGradient id={`${g}horn`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fff4b8" /><stop offset="55%" stopColor="#ffd154" /><stop offset="100%" stopColor="#d48418" />
       </linearGradient>
-      <radialGradient id={`${g}egg`} cx="36%" cy="28%" r="70%">
-        <stop offset="0%" stopColor="#ffffff" /><stop offset="55%" stopColor={p.egg} /><stop offset="100%" stopColor={p.egg2} stopOpacity="0.55" />
+      <linearGradient id={`${g}crest`} x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stopColor="#ffc2dc" /><stop offset="55%" stopColor="#ff7eb6" /><stop offset="100%" stopColor="#d94582" />
+      </linearGradient>
+      <radialGradient id={`${g}egg`} cx="30%" cy="22%" r="76%">
+        <stop offset="0%" stopColor="#ffffff" /><stop offset="52%" stopColor={p.egg} /><stop offset="100%" stopColor={p.egg2} stopOpacity="0.72" />
       </radialGradient>
     </defs>
   );
@@ -1062,6 +1117,7 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
         <g className="pet-fx-bit"><circle cx="122" cy="146" r="7" fill="rgba(190,240,255,0.65)" stroke="#88d8f5" strokeWidth="1.4" /></g>
         <g className="pet-fx-bit"><circle cx="76" cy="152" r="5.5" fill="rgba(210,248,255,0.7)" stroke="#9ae2fa" strokeWidth="1.4" /></g>
       </g>
+      <ActionFx />
     </g>
   ) : null;
 
@@ -1095,94 +1151,134 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
   return (
     <g>
       {defs}
-      <ellipse cx="100" cy="202" rx={46 * s} ry={8.5 * s} fill={`url(#${g}shadow)`} />
+      {/* Grounded 2.5D double-layer contact shadow */}
+      <ellipse cx="100" cy="203.5" rx={50 * s} ry={10.5 * s} fill={`url(#${g}shadow)`} />
+      <ellipse cx="83" cy="200.5" rx={13 * s} ry={4.2 * s} fill={p.shadow} opacity="0.28" filter={`url(#${g}s2)`} />
+      <ellipse cx="117" cy="200.5" rx={13 * s} ry={4.2 * s} fill={p.shadow} opacity="0.28" filter={`url(#${g}s2)`} />
       <g className={moveCls} data-pet-act={act || "idle"}>
-      <g className={anim && !act ? "pet-bounce" : undefined} style={{ transformOrigin: "100px 205px" }}>
+      <g className={anim && !act ? "pet-bounce pet-25d-sway" : undefined} style={{ transformOrigin: "100px 180px" }}>
         <g transform={`translate(100 202) scale(${s}) translate(-100 -202)`}>
           {kind === "kitten" ? (
             <g className="pet-tail">
-              <path d="M127 178 C153 180, 168 159, 159 138 C156 132, 149 134, 152 141 C157 156, 146 170, 128 170 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M127 178 C153 180, 168 159, 159 138 C156 132, 149 134, 152 141 C157 156, 146 170, 128 170 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
               <circle cx="155.5" cy="138" r="4.2" fill="#fffaf7" />
             </g>
           ) : null}
           {kind === "tiger" ? (
             <g className="pet-tail">
-              <path d="M127 178 C153 180, 168 159, 159 138 C156 132, 149 134, 152 141 C157 156, 146 170, 128 170 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M127 178 C153 180, 168 159, 159 138 C156 132, 149 134, 152 141 C157 156, 146 170, 128 170 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
               <path d="M141 171 l4 5 M151 161 l5 3 M155 149 l5 1" stroke={p.mark} strokeWidth="2.8" strokeLinecap="round" />
               <circle cx="155.5" cy="138" r="4.2" fill={p.mark} />
             </g>
           ) : null}
           {kind === "puppy" ? (
             <g className="pet-tail">
-              <path d="M126 176 C146 176, 155 160, 151 148 C149 144, 143 145, 144 150 C146 159, 139 169, 126 168 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M126 176 C146 176, 155 160, 151 148 C149 144, 143 145, 144 150 C146 159, 139 169, 126 168 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
             </g>
           ) : null}
           {kind === "dragon" ? (
             <g className="pet-tail">
-              <path d="M126 181 C152 184, 171 169, 169 145 C169 140, 162 140, 162 146 C161 162, 148 172, 127 171 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M126 181 C152 184, 171 169, 169 145 C169 140, 162 140, 162 146 C161 162, 148 172, 127 171 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
               <path d="M166 146 q-11 -9 -4 -21 q4 7 9 3 q2 11 -5 18 z" fill={`url(#${g}crest)`} stroke="#d4568a" strokeWidth="1.4" strokeLinejoin="round" />
             </g>
           ) : null}
           {kind === "bunny" ? (
             <g className="pet-tail">
-              <path d="M126 174 a7.5 7.5 0 1 1 8 8 a6.5 6.5 0 0 1 -8 -8z" fill="#ffffff" stroke={p.stroke} strokeWidth="2" />
+              <path d="M126 174 a7.5 7.5 0 1 1 8 8 a6.5 6.5 0 0 1 -8 -8z" fill="#ffffff" stroke={p.stroke} strokeWidth="1.1" strokeOpacity="0.45" />
             </g>
           ) : null}
           {kind === "panda" ? (
             <g className="pet-tail">
-              <circle cx="131" cy="178" r="7.5" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="1.9" />
+              <circle cx="131" cy="178" r="7.5" fill={`url(#${g}dark)`} stroke={p.stroke} strokeWidth="1.1" strokeOpacity="0.45" />
             </g>
           ) : null}
 
+          {/* 2.5D sculpted paws with specular top sheen */}
           <g>
-            <ellipse cx="83" cy="195" rx="11.5" ry="7.2" transform="rotate(-6 83 195)" fill={limb} stroke={p.stroke} strokeWidth="2.1" />
-            <ellipse cx="117" cy="195" rx="11.5" ry="7.2" transform="rotate(6 117 195)" fill={limb} stroke={p.stroke} strokeWidth="2.1" />
+            <ellipse cx="83" cy="194.5" rx="12" ry="7.6" transform="rotate(-6 83 194.5)" fill={limb} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" />
+            <ellipse cx="117" cy="194.5" rx="12" ry="7.6" transform="rotate(6 117 194.5)" fill={limb} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" />
+            <ellipse cx="79" cy="191.2" rx="4.5" ry="1.8" transform="rotate(-12 79 191.2)" fill="#ffffff" opacity="0.42" />
+            <ellipse cx="113" cy="191.2" rx="4.5" ry="1.8" transform="rotate(6 113 191.2)" fill="#ffffff" opacity="0.34" />
             {kind !== "panda" ? (
-              <g fill={p.inner} opacity="0.65">
-                <ellipse cx="82" cy="195.5" rx="4.5" ry="2.6" /><ellipse cx="118" cy="195.5" rx="4.5" ry="2.6" />
+              <g fill={p.inner} opacity="0.72">
+                <ellipse cx="82" cy="195.8" rx="4.6" ry="2.6" /><ellipse cx="118" cy="195.8" rx="4.6" ry="2.6" />
               </g>
             ) : null}
           </g>
 
-          <path d="M76 131 C68 142, 66 164, 70 179 C74 189, 86 193, 100 193 C114 193, 126 189, 130 179 C134 164, 132 142, 124 131 Q100 137 76 131 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-          <ellipse cx="100" cy="166" rx="19" ry="18" fill={`url(#${g}belly)`} />
+          {/* 2.5D sculpted plump torso */}
+          <path d="M76 131 C68 142, 66 164, 70 179 C74 189, 86 193, 100 193 C114 193, 126 189, 130 179 C134 164, 132 142, 124 131 Q100 137 76 131 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
+          <g clipPath={`url(#${g}bclip)`}>
+            <ellipse cx="100" cy="166" rx="20" ry="18.5" fill={`url(#${g}belly)`} />
+            {/* 3D cylindrical form shading on torso */}
+            <path d="M120 130 C134 152, 132 184, 96 195 L140 198 L140 128 Z" fill={p.shadow} opacity="0.16" filter={`url(#${g}s4)`} />
+          </g>
           {kind === "panda" && !hasOutfit ? (
             <path d="M75 133 C72 140, 74 146, 84 145 C92 144, 96 140, 100 140 C104 140, 108 144, 116 145 C126 146, 128 140, 125 133 Q100 138 75 133 Z" fill={`url(#${g}dark)`} />
           ) : null}
           {kind === "tiger" ? (
-            <g stroke={p.mark} strokeWidth="2.8" strokeLinecap="round" fill="none">
+            <g stroke={p.mark} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.86">
               <path d="M69 156 l9 2" /><path d="M70 168 l9 0.5" /><path d="M131 156 l-9 2" /><path d="M130 168 l-9 0.5" />
             </g>
           ) : null}
           {kind === "dragon" ? (
-            <g fill="none" stroke="#ecd17a" strokeWidth="1.8" strokeLinecap="round">
+            <g fill="none" stroke="#e5c25c" strokeWidth="1.8" strokeLinecap="round">
               <path d="M84 157 q16 3 32 0" /><path d="M82 167 q18 3 36 0" /><path d="M85 177 q15 3 30 0" />
             </g>
           ) : null}
-          <ellipse cx="100" cy="136.5" rx="22" ry="5.5" fill={p.shadow} opacity="0.22" />
 
           <Outfit id={equip.outfit} stage={stage} />
 
+          {/* 2.5D cylindrical wrap shading + deep feathered chin ambient occlusion over torso & outfit */}
+          <path d="M72 132 Q100 128 128 132 L134 192 Q100 198 66 192 Z" fill={`url(#${g}wrap)`} style={{ pointerEvents: "none" }} />
+          <ellipse cx="100" cy="136.5" rx="26" ry="7.2" fill={p.shadow} opacity="0.34" filter={`url(#${g}s2)`} style={{ pointerEvents: "none" }} />
+
+          {/* 2.5D plush arms with soft shoulder AO & top-left highlight */}
           <g className="pet-arm-l">
-            <path d="M74 139 C61 143, 55 155, 60 163 C64 169, 73 166, 76 155 Z" fill={limb} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+            <ellipse cx="73" cy="150" rx="5.5" ry="9" fill={p.shadow} opacity="0.18" filter={`url(#${g}s2)`} />
+            <path d="M74 139 C60 143, 54 155, 59 164 C63 170, 73 166, 76 155 Z" fill={limb} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
+            <ellipse cx="64" cy="150" rx="3.8" ry="1.8" transform="rotate(-32 64 150)" fill="#ffffff" opacity="0.42" />
           </g>
           <g className="pet-arm-r">
-            <path d="M126 139 C139 143, 145 155, 140 163 C136 169, 127 166, 124 155 Z" fill={limb} stroke={p.stroke} strokeWidth="2.1" strokeLinejoin="round" />
+            <ellipse cx="127" cy="150" rx="5.5" ry="9" fill={p.shadow} opacity="0.18" filter={`url(#${g}s2)`} />
+            <path d="M126 139 C140 143, 146 155, 141 164 C137 170, 127 166, 124 155 Z" fill={limb} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
+            <ellipse cx="135" cy="150" rx="3.4" ry="1.6" transform="rotate(28 135 150)" fill="#ffffff" opacity="0.3" />
           </g>
 
           <Hold id={equip.hold} />
 
           {stage === 4 ? (
             <g transform="translate(142 152) rotate(-18)">
-              <rect x="-5.5" y="-15" width="11" height="30" rx="5" fill="#fff8e4" stroke="#d8b464" strokeWidth="1.8" />
+              <rect x="-5.5" y="-15" width="11" height="30" rx="5" fill="#fff8e4" stroke="#d8b464" strokeWidth="1.4" />
               <path d="M-5.5 0 h11" stroke="#ff5fa2" strokeWidth="3.2" />
             </g>
           ) : null}
 
           <g className="pet-ears"><Ears k={kind} g={g} /></g>
 
-          <path d="M100 52 C127 52, 146 67, 148 91 C150 115, 132 135, 100 135 C68 135, 50 115, 52 91 C54 67, 73 52, 100 52 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-          <ellipse cx="83" cy="67" rx="14" ry="5" transform="rotate(-16 83 67)" fill="rgba(255,255,255,0.24)" />
+          {/* 2.5D sculpted spherical chibi head with internal 3D form shadow, warm rim light & specular bloom */}
+          <path d="M100 52 C127 52, 146 67, 148 91 C150 115, 132 135, 100 135 C68 135, 50 115, 52 91 C54 67, 73 52, 100 52 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.15" strokeOpacity="0.45" strokeLinejoin="round" />
+          <g clipPath={`url(#${g}hclip)`} style={{ pointerEvents: "none" }}>
+            {/* Deep soft lower-right 3D form shadow */}
+            <path d="M52 108 C64 130, 124 134, 142 96 C149 82, 146 66, 138 56 L154 60 L154 142 L48 142 Z" fill={p.shadow} opacity="0.22" filter={`url(#${g}s4)`} />
+            {/* Warm top-left plushie specular bloom */}
+            <ellipse cx="78" cy="67" rx="22" ry="10.5" transform="rotate(-20 78 67)" fill="#ffffff" opacity="0.62" filter={`url(#${g}s2)`} />
+            <ellipse cx="72" cy="64" rx="10" ry="4" transform="rotate(-22 72 64)" fill="#ffffff" opacity="0.58" />
+            {/* Soft warm bottom-right bounce rim light */}
+            <path d="M116 131 Q142 122 145 96" fill="none" stroke={p.rim} strokeWidth="4.5" strokeLinecap="round" opacity="0.65" filter={`url(#${g}s2)`} />
+          </g>
+          {/* Species-distinctive sculpted 3D fur tufts */}
+          {kind === "bunny" ? (
+            <path d="M92 54 Q96 44 102 51 Q106 46 110 53" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.05" strokeOpacity="0.42" strokeLinecap="round" strokeLinejoin="round" />
+          ) : null}
+          {kind === "puppy" ? (
+            <path d="M93 53 Q99 44 105 51 Q109 47 112 54" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1.05" strokeOpacity="0.42" strokeLinecap="round" strokeLinejoin="round" />
+          ) : null}
+          {kind === "kitten" || kind === "tiger" ? (
+            <g fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="1" strokeOpacity="0.38" strokeLinejoin="round">
+              <path d="M51 98 L45 102 L52 106" /><path d="M149 98 L155 102 L148 106" />
+            </g>
+          ) : null}
 
           <Face k={kind} stage={stage} mood={mood} g={g} anim={anim} />
           <g className="pet-ears-front"><EarsFront k={kind} g={g} /></g>
@@ -1241,14 +1337,15 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
         ) : null}
       </g>
       </g>
-      {fx}
+      <g className={act ? "pet-act-" + act : undefined}>{fx}</g>
     </g>
   );
 }
 
 
-export const CUSTOM_ICONS = new Set(["matcha", "pho", "baozi", "banhmi", "strawberry"]);
+export const CUSTOM_ICONS = new Set(["matcha", "pho", "baozi", "banhmi", "strawberry", ...EXTRA_CUSTOM_ICONS]);
 export function ItemIcon({ id, fallback, size = 24 }: { id?: string; fallback: string; size?: number }) {
+  if (id && EXTRA_CUSTOM_ICONS.has(id)) return <ExtraItemIcon id={id} size={size} />;
   if (id === "matcha") {
     return (
       <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle" }}>
