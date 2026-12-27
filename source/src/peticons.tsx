@@ -1,151 +1,176 @@
-// Custom-drawn chibi sticker SVG icons for the pet page UI and shop items.
+// Custom-drawn glossy 2.5D chibi SVG icons for the pet page UI and shop items.
 import type { ReactNode } from "./kit";
 
 const wrap = (size: number, children: ReactNode) => (
-  <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0 }}>
+  <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, filter: "drop-shadow(0 1.5px 2px rgba(90,30,60,0.16))" }}>
     {children}
   </svg>
 );
 
-export function UiIcon({ name, size = 22 }: { name: string; size?: number }) {
+export function UiIcon({ name, size = 24 }: { name: string; size?: number }) {
   switch (name) {
     // --- Stats ---
     case "star":
       return wrap(size, <>
-        <path d="M16 3.2 L19.6 10.6 L27.8 11.7 L21.8 17.5 L23.3 25.6 L16 21.7 L8.7 25.6 L10.2 17.5 L4.2 11.7 L12.4 10.6 Z" fill="#ffd454" stroke="#d48a1e" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M16 6.2 L18.4 11.2 L23.8 12 L19.8 15.8" fill="none" stroke="#fff7cc" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-        <circle cx="13.5" cy="13.2" r="1.5" fill="#fffbe6" />
+        <path d="M16 2.5 L20.1 10.6 L29 11.9 L22.5 18.1 L24.1 27 L16 22.8 L7.9 27 L9.5 18.1 L3 11.9 L11.9 10.6 Z" fill="#ffcc33" stroke="#b86c08" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M16 4.4 L19.2 11 L26.4 12 L21.2 17 L16 14.5 Z" fill="#ffe678" opacity="0.85" />
+        <ellipse cx="13.2" cy="12.5" rx="2.6" ry="1.5" transform="rotate(-24 13.2 12.5)" fill="#ffffff" opacity="0.85" />
       </>);
     case "heart":
       return wrap(size, <>
-        <path d="M16 27.2 C16 27.2 4.5 19.8 4.5 11.5 A6.2 6.2 0 0 1 16 8.2 A6.2 6.2 0 0 1 27.5 11.5 C27.5 19.8 16 27.2 16 27.2 Z" fill="#ff6699" stroke="#c92e64" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M9.2 11.2 A3.6 3.6 0 0 1 13.4 8.8" fill="none" stroke="#ffd4e5" strokeWidth="2.1" strokeLinecap="round" />
-        <circle cx="11.2" cy="14.5" r="1.2" fill="#ffe6f0" />
+        <path d="M16 28.2 C16 28.2 3.5 20.2 3.5 11.4 A6.8 6.8 0 0 1 16 7.8 A6.8 6.8 0 0 1 28.5 11.4 C28.5 20.2 16 28.2 16 28.2 Z" fill="#ff4d88" stroke="#a81d4d" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M6.2 12 C6.2 8.8 10.5 7.2 14.2 9.5 C11 11 9.5 15 9.2 18.5 C7.2 16.2 6.2 14.2 6.2 12 Z" fill="#ff8fb8" opacity="0.65" />
+        <ellipse cx="10.4" cy="11.2" rx="3" ry="1.8" transform="rotate(-32 10.4 11.2)" fill="#ffffff" opacity="0.85" />
       </>);
     case "streak":
       return wrap(size, <>
-        <path d="M16.5 3.5 C22 9.2 25.2 13.8 24.4 19.6 C23.7 24.4 20.2 27.8 15.8 27.8 C10.8 27.8 7.4 24.2 7.6 19.2 C7.8 14.8 10.6 12.2 11.6 9.8 C12.4 12.2 13.8 12.8 14.2 11.2 C14.8 8.6 15.4 5.8 16.5 3.5 Z" fill="#ff844b" stroke="#c9461e" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M16.2 13.5 C19.4 16.8 20.6 19.4 19.8 22.4 C19.2 24.8 17.6 26.2 15.8 26.2 C13.5 26.2 12 24.4 12.2 21.8 C12.4 19 14.6 16.5 16.2 13.5 Z" fill="#ffe066" />
-        <ellipse cx="15.8" cy="22.8" rx="2.1" ry="2.6" fill="#fff9d6" />
+        <path d="M16.8 2.6 C22.8 8.8 26.2 13.8 25.4 20.2 C24.6 25.4 20.8 28.8 15.8 28.8 C10.4 28.8 6.6 24.8 6.8 19.4 C7 14.8 10.2 12 11.4 9.2 C12.4 11.8 13.8 12.4 14.4 10.6 C15 7.8 15.6 5.2 16.8 2.6 Z" fill="#ff6b2b" stroke="#a8320e" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M16.4 12.2 C20 16 21.4 19 20.5 22.6 C19.8 25.4 18 26.8 15.8 26.8 C13.2 26.8 11.4 24.8 11.6 21.8 C11.8 18.6 14.4 15.8 16.4 12.2 Z" fill="#ffd447" />
+        <ellipse cx="15.8" cy="22.8" rx="2.6" ry="3.2" fill="#fff9d6" />
       </>);
 
-    // --- Quick Wardrobe & Shop Categories ---
+    // --- Quick Wardrobe & Shop Categories (bold, colorful 2.5D sticker badges) ---
     case "acc":
       return wrap(size, <>
-        <path d="M16 15.5 L6.2 9.2 C4.5 12.6 4.5 18.8 6.2 22.2 Z" fill="#ff7eb6" stroke="#c93675" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M16 15.5 L25.8 9.2 C27.5 12.6 27.5 18.8 25.8 22.2 Z" fill="#ff7eb6" stroke="#c93675" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M14 18.2 L9.5 26.5 M18 18.2 L22.5 26.5" stroke="#ff5fa2" strokeWidth="2.4" strokeLinecap="round" />
-        <circle cx="16" cy="15.5" r="3.8" fill="#ffb8d9" stroke="#c93675" strokeWidth="1.4" />
-        <circle cx="14.8" cy="14.4" r="1.1" fill="#fff" />
+        <path d="M13.5 18.5 L8.2 27.6 M18.5 18.5 L23.8 27.6" stroke="#e0367a" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M16 15 L4.8 8 C2.8 12 2.8 19.2 4.8 23.2 Z" fill="#ff5ca0" stroke="#a81d58" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M16 15 L27.2 8 C29.2 12 29.2 19.2 27.2 23.2 Z" fill="#ff5ca0" stroke="#a81d58" strokeWidth="1.6" strokeLinejoin="round" />
+        <ellipse cx="9.2" cy="12.5" rx="3" ry="1.5" transform="rotate(-18 9.2 12.5)" fill="#ffcce2" opacity="0.85" />
+        <ellipse cx="22.8" cy="12.5" rx="3" ry="1.5" transform="rotate(18 22.8 12.5)" fill="#ffcce2" opacity="0.85" />
+        <circle cx="16" cy="15" r="4.4" fill="#ff9cc6" stroke="#a81d58" strokeWidth="1.6" />
+        <circle cx="14.5" cy="13.6" r="1.4" fill="#ffffff" />
       </>);
     case "outfit":
       return wrap(size, <>
-        <path d="M11.5 6 L16 8.6 L20.5 6 L23.5 11.2 L20.5 13 L25.5 26.5 Q16 29.2 6.5 26.5 L11.5 13 L8.5 11.2 Z" fill="#ff9cc6" stroke="#c93e7a" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M11.2 14.2 Q16 16.4 20.8 14.2" fill="none" stroke="#fff3f8" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M10.5 23.4 Q16 25.4 21.5 23.4" fill="none" stroke="#ffe1ee" strokeWidth="1.4" strokeDasharray="2.2 2" strokeLinecap="round" />
-        <circle cx="16" cy="15.2" r="1.6" fill="#ffe066" />
+        <path d="M11 4.8 L16 8 L21 4.8 L24.6 10.6 L21.2 12.8 L26.8 27.4 Q16 30.4 5.2 27.4 L10.8 12.8 L7.4 10.6 Z" fill="#ff73ae" stroke="#a8235d" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M10.5 14 Q16 16.5 21.5 14" fill="none" stroke="#fff4f9" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M8.8 24.4 Q16 26.8 23.2 24.4" fill="none" stroke="#ffd4e8" strokeWidth="1.8" strokeDasharray="2.5 2" strokeLinecap="round" />
+        <path d="M12.5 18 Q10.5 22 9.5 25" fill="none" stroke="#ffc6df" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+        <circle cx="16" cy="15" r="2.1" fill="#ffe066" stroke="#b87614" strokeWidth="0.9" />
       </>);
     case "food":
       return wrap(size, <>
-        <rect x="4.5" y="13" width="23" height="13.5" rx="4" fill="#fff6eb" stroke="#c87a4e" strokeWidth="1.5" />
-        <path d="M5.5 13 C6 7.5 10.5 5 16 5 C21.5 5 26 7.5 26.5 13 Z" fill="#ff8fb8" stroke="#c93e7a" strokeWidth="1.4" />
-        <circle cx="12" cy="19.5" r="3" fill="#ffd466" stroke="#d48a1e" strokeWidth="1" />
-        <circle cx="20" cy="19.5" r="3" fill="#7ad8a8" stroke="#399a64" strokeWidth="1" />
-        <circle cx="16" cy="8.5" r="1.7" fill="#fff3b0" />
+        <rect x="3.8" y="13" width="24.4" height="14.2" rx="4.5" fill="#fff3e0" stroke="#b86436" strokeWidth="1.6" />
+        <path d="M4.8 13 C5.4 6.8 10.2 4.2 16 4.2 C21.8 4.2 26.6 6.8 27.2 13 Z" fill="#ff6e9f" stroke="#a82355" strokeWidth="1.6" />
+        <ellipse cx="12" cy="8.2" rx="3.4" ry="1.4" transform="rotate(-14 12 8.2)" fill="#ffd4e5" opacity="0.8" />
+        <circle cx="11.6" cy="20" r="3.4" fill="#ffcc44" stroke="#b87412" strokeWidth="1.2" />
+        <circle cx="20.4" cy="20" r="3.4" fill="#58cc8e" stroke="#237a4c" strokeWidth="1.2" />
+        <circle cx="16" cy="8.4" r="1.9" fill="#ffe680" />
       </>);
     case "furn":
       return wrap(size, <>
-        <rect x="6" y="11" width="20" height="9" rx="4" fill="#9bc7ff" stroke="#4d7ec4" strokeWidth="1.4" />
-        <rect x="4.2" y="15.5" width="23.6" height="8.5" rx="3.2" fill="#7eb4ff" stroke="#4d7ec4" strokeWidth="1.4" />
-        <path d="M8.5 24 v3.5 M23.5 24 v3.5" stroke="#a66f46" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M10 14.2 h12" stroke="#dcebff" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M8 24 v4.2 M24 24 v4.2" stroke="#965d36" strokeWidth="3" strokeLinecap="round" />
+        <rect x="5.2" y="9.5" width="21.6" height="10.5" rx="4.5" fill="#7ab8ff" stroke="#3666ad" strokeWidth="1.6" />
+        <rect x="3.4" y="15.2" width="25.2" height="9.4" rx="3.8" fill="#549cff" stroke="#3666ad" strokeWidth="1.6" />
+        <path d="M9.5 13 h13" stroke="#d8ebff" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M7.5 19.5 h17" stroke="#9bc7ff" strokeWidth="1.6" strokeLinecap="round" />
       </>);
     case "room":
       return wrap(size, <>
-        <path d="M4.5 14.5 L16 5 L27.5 14.5" fill="none" stroke="#e24b7c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="7" y="13.5" width="18" height="13.5" rx="2.5" fill="#fff3e8" stroke="#c87a4e" strokeWidth="1.4" />
-        <rect x="13" y="18.5" width="6" height="8.5" rx="1.5" fill="#ff9cc6" stroke="#c93e7a" strokeWidth="1.2" />
-        <circle cx="16" cy="11.8" r="2.1" fill="#ffd86b" />
+        <rect x="6.5" y="13" width="19" height="14.6" rx="3" fill="#fff0df" stroke="#b86b3a" strokeWidth="1.6" />
+        <path d="M3.5 14.5 L16 3.8 L28.5 14.5 Z" fill="#ff6699" stroke="#a82355" strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="12.6" y="18.2" width="6.8" height="9.4" rx="2" fill="#ff8fb8" stroke="#a82355" strokeWidth="1.4" />
+        <circle cx="16" cy="10.8" r="2.5" fill="#ffe066" stroke="#b87614" strokeWidth="1" />
       </>);
     case "limited":
       return wrap(size, <>
-        <rect x="5.5" y="12.5" width="21" height="14.5" rx="3" fill="#ff5a7a" stroke="#b82344" strokeWidth="1.4" />
-        <rect x="4.2" y="9.2" width="23.6" height="5" rx="2" fill="#ff748e" stroke="#b82344" strokeWidth="1.4" />
-        <rect x="14" y="9.2" width="4" height="17.8" fill="#ffe066" />
-        <path d="M16 9.2 C12 4.2 8.2 5.4 9.5 8.8 C11 10 14 9.6 16 9.2 C18 9.6 21 10 22.5 8.8 C23.8 5.4 20 4.2 16 9.2 Z" fill="#ffe066" stroke="#d48a1e" strokeWidth="1.2" strokeLinejoin="round" />
+        <rect x="4.8" y="12.4" width="22.4" height="15.2" rx="3.5" fill="#ff476c" stroke="#9e1836" strokeWidth="1.6" />
+        <rect x="3.5" y="8.8" width="25" height="5.4" rx="2.4" fill="#ff6b88" stroke="#9e1836" strokeWidth="1.6" />
+        <rect x="13.6" y="8.8" width="4.8" height="18.8" fill="#ffd84d" />
+        <path d="M16 8.8 C11.4 3.2 7.2 4.6 8.8 8.4 C10.4 9.8 13.8 9.2 16 8.8 C18.2 9.2 21.6 9.8 23.2 8.4 C24.8 4.6 20.6 3.2 16 8.8 Z" fill="#ffd84d" stroke="#b87412" strokeWidth="1.4" strokeLinejoin="round" />
       </>);
     case "action":
       return wrap(size, <>
-        <circle cx="16" cy="16" r="11.5" fill="#fff0f7" stroke="#e24b7c" strokeWidth="1.5" />
-        <path d="M16 6.2 L18 12.6 L24.5 14.5 L18 16.5 L16 23 L14 16.5 L7.5 14.5 L14 12.6 Z" fill="#ffd454" stroke="#d48a1e" strokeWidth="1.2" strokeLinejoin="round" />
-        <circle cx="22.8" cy="9.2" r="1.8" fill="#ff7eb6" />
-        <circle cx="9.6" cy="22.2" r="1.4" fill="#8fb8ff" />
+        <circle cx="16" cy="16" r="12.5" fill="#ffe6f2" stroke="#d93872" strokeWidth="1.7" />
+        <path d="M16 5.2 L18.4 12.6 L25.8 15 L18.4 17.4 L16 24.8 L13.6 17.4 L6.2 15 L13.6 12.6 Z" fill="#ffcc33" stroke="#b86c08" strokeWidth="1.3" strokeLinejoin="round" />
+        <circle cx="23.4" cy="8.8" r="2.2" fill="#ff5c93" />
+        <circle cx="9.2" cy="22.8" r="1.8" fill="#5aa8ff" />
       </>);
     case "daily":
       return wrap(size, <>
-        <rect x="5" y="6.5" width="22" height="20.5" rx="4" fill="#fff7fb" stroke="#d93d69" strokeWidth="1.5" />
-        <path d="M5 12.5 h22" stroke="#d93d69" strokeWidth="1.5" />
-        <path d="M11 4.5 v4 M21 4.5 v4" stroke="#d93d69" strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M16 15.2 L17.6 18.6 L21.4 19.1 L18.6 21.6 L19.3 25.2 L16 23.4 L12.7 25.2 L13.4 21.6 L10.6 19.1 L14.4 18.6 Z" fill="#ffd454" stroke="#d48a1e" strokeWidth="1" strokeLinejoin="round" />
+        <rect x="4.5" y="6.2" width="23" height="21.4" rx="4.5" fill="#fff5fa" stroke="#c92e64" strokeWidth="1.7" />
+        <path d="M4.5 12.6 h23" stroke="#c92e64" strokeWidth="1.7" />
+        <rect x="5.2" y="7" width="21.6" height="5" rx="2.5" fill="#ff73a6" />
+        <path d="M11 4.2 v4.5 M21 4.2 v4.5" stroke="#9e1c4a" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M16 14.8 L17.9 18.6 L22.1 19.2 L19 22.1 L19.8 26.2 L16 24.2 L12.2 26.2 L13 22.1 L9.9 19.2 L14.1 18.6 Z" fill="#ffcc33" stroke="#b86c08" strokeWidth="1.2" strokeLinejoin="round" />
       </>);
     case "shop":
       return wrap(size, <>
-        <path d="M7 11.5 h18 l-1.5 15.5 h-15 z" fill="#ff8ab5" stroke="#c93675" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M11.5 11.5 C11.5 6.8 20.5 6.8 20.5 11.5" fill="none" stroke="#c93675" strokeWidth="2" strokeLinecap="round" />
-        <path d="M16 22.8 l-3.6 -3.4 a2.2 2.2 0 0 1 3.6 -2.2 a2.2 2.2 0 0 1 3.6 2.2 z" fill="#fff4f9" />
+        <path d="M6.2 11.2 h19.6 l-1.8 16.4 h-16 z" fill="#ff6e9f" stroke="#a81d55" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M11.2 11.2 C11.2 5.8 20.8 5.8 20.8 11.2" fill="none" stroke="#a81d55" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M16 23.6 l-4.2 -4 a2.6 2.6 0 0 1 4.2 -2.5 a2.6 2.6 0 0 1 4.2 2.5 z" fill="#ffffff" />
+      </>);
+    case "edit":
+      return wrap(size, <>
+        <path d="M6.5 25.5 L8.8 18.2 L20.8 6.2 C22.2 4.8 24.4 4.8 25.8 6.2 C27.2 7.6 27.2 9.8 25.8 11.2 L13.8 23.2 Z" fill="#ffd454" stroke="#b86c14" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M19.2 7.8 L24.2 12.8" stroke="#ff73a6" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M6.5 25.5 L10.2 24.2 L7.8 21.8 Z" fill="#5c364c" />
+      </>);
+    case "sound":
+      return wrap(size, <>
+        <path d="M5 12.5 h5.2 l6.8 -5.5 v18 l-6.8 -5.5 H5 a2 2 0 0 1 -2 -2 v-3 a2 2 0 0 1 2 -2 Z" fill="#ff73a6" stroke="#a82355" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M21 11.5 a6 6 0 0 1 0 9" fill="none" stroke="#ff73a6" strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M24.5 8.5 a10.5 10.5 0 0 1 0 15" fill="none" stroke="#ffb3d1" strokeWidth="2.1" strokeLinecap="round" />
+      </>);
+    case "save":
+      return wrap(size, <>
+        <rect x="5" y="4.5" width="22" height="23" rx="4" fill="#8fb8ff" stroke="#3666ad" strokeWidth="1.6" />
+        <rect x="9" y="5.2" width="14" height="8" rx="1.8" fill="#ffffff" />
+        <rect x="9" y="17" width="14" height="9.5" rx="2" fill="#ffe680" stroke="#b87614" strokeWidth="1.2" />
+        <rect x="18" y="7" width="3" height="4.5" rx="1" fill="#549cff" />
       </>);
 
     // --- Care & Foods ---
     case "rice":
       return wrap(size, <>
-        <path d="M16 5.2 C21.5 5.2 26.8 16.2 26.8 21.6 C26.8 25.2 23.4 26.8 16 26.8 C8.6 26.8 5.2 25.2 5.2 21.6 C5.2 16.2 10.5 5.2 16 5.2 Z" fill="#ffffff" stroke="#b9a8b8" strokeWidth="1.5" strokeLinejoin="round" />
-        <rect x="11.2" y="18.6" width="9.6" height="8.2" rx="1.8" fill="#3e3547" />
-        <circle cx="13" cy="14" r="1.2" fill="#3e2249" /><circle cx="19" cy="14" r="1.2" fill="#3e2249" />
-        <ellipse cx="10.5" cy="15.8" rx="1.5" ry="0.9" fill="#ff9cc6" /><ellipse cx="21.5" cy="15.8" rx="1.5" ry="0.9" fill="#ff9cc6" />
-        <path d="M14.8 15.5 q1.2 1.4 2.4 0" fill="none" stroke="#3e2249" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M16 4.6 C22 4.6 27.4 16 27.4 21.8 C27.4 25.6 23.8 27.4 16 27.4 C8.2 27.4 4.6 25.6 4.6 21.8 C4.6 16 10 4.6 16 4.6 Z" fill="#ffffff" stroke="#a892a8" strokeWidth="1.7" strokeLinejoin="round" />
+        <rect x="10.8" y="18.6" width="10.4" height="8.8" rx="2" fill="#3a3045" />
+        <circle cx="12.8" cy="14" r="1.4" fill="#3e2249" /><circle cx="19.2" cy="14" r="1.4" fill="#3e2249" />
+        <ellipse cx="10.2" cy="16" rx="1.8" ry="1.1" fill="#ff8ab5" /><ellipse cx="21.8" cy="16" rx="1.8" ry="1.1" fill="#ff8ab5" />
+        <path d="M14.6 15.6 q1.4 1.6 2.8 0" fill="none" stroke="#3e2249" strokeWidth="1.3" strokeLinecap="round" />
       </>);
     case "milk":
       return wrap(size, <>
-        <path d="M19 9 L23.5 3.5" stroke="#ff6b9d" strokeWidth="2.2" strokeLinecap="round" />
-        <rect x="9" y="10" width="14" height="17" rx="3.5" fill="#ffd4e5" stroke="#d4568a" strokeWidth="1.5" />
-        <rect x="9" y="15.5" width="14" height="6.5" fill="#ff8fb8" opacity="0.65" />
-        <path d="M16 20.8 l-2.6 -2.6 a1.6 1.6 0 0 1 2.6 -1.7 a1.6 1.6 0 0 1 2.6 1.7 z" fill="#fff" />
-        <path d="M11.5 12.2 v11.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+        <path d="M19.5 9 L24.2 3.2" stroke="#ff4d88" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="8.2" y="9.6" width="15.6" height="18" rx="4" fill="#ffc2dc" stroke="#b8346a" strokeWidth="1.6" />
+        <rect x="8.2" y="15.4" width="15.6" height="6.8" fill="#ff73a6" opacity="0.75" />
+        <path d="M16 21 l-3 -2.9 a1.8 1.8 0 0 1 3 -1.9 a1.8 1.8 0 0 1 3 1.9 z" fill="#ffffff" />
+        <path d="M11 12 v12" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
       </>);
     case "cake":
       return wrap(size, <>
-        <path d="M6 16 L24.5 12 L26 24.5 L6 24.5 Z" fill="#fff4d6" stroke="#c88c4b" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M6 19.5 h20" stroke="#ff7eb6" strokeWidth="2.6" />
-        <path d="M6 16 L24.5 12 C24.5 15 21 16.5 17 15.5 C13 17.5 9 16.5 6 16 Z" fill="#ffffff" stroke="#e4c2d0" strokeWidth="1" />
-        <path d="M15.5 7 C18.5 7 19.8 11 16 13.5 C12.2 11 13.5 7 15.5 7 Z" fill="#ff4d79" stroke="#b82344" strokeWidth="1.1" />
-        <path d="M14 7.5 q2 -2 4 0" fill="none" stroke="#53b06b" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M5.2 16 L25 11.4 L26.8 25.4 L5.2 25.4 Z" fill="#ffe9ad" stroke="#b87632" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M5.2 20 h21.6" stroke="#ff6699" strokeWidth="3" />
+        <path d="M5.2 16 L25 11.4 C25 14.8 21.4 16.4 17 15.4 C12.8 17.6 8.6 16.6 5.2 16 Z" fill="#ffffff" stroke="#d9b2c4" strokeWidth="1.1" />
+        <path d="M15.6 6 C19 6 20.6 10.6 16 13.6 C11.4 10.6 13 6 15.6 6 Z" fill="#ff3b6b" stroke="#9e1836" strokeWidth="1.3" />
+        <path d="M13.6 6.8 q2.4 -2.2 4.8 0" fill="none" stroke="#45a860" strokeWidth="1.8" strokeLinecap="round" />
       </>);
     case "clean":
       return wrap(size, <>
-        <path d="M22.5 5.5 L14.5 17.5" stroke="#b87a48" strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M14.5 16.5 L7.5 24.5 Q12.5 27.5 18.5 24.2 L16.2 17.2 Z" fill="#ffd466" stroke="#c98a22" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M11 21 l-1.5 3 M14 21.5 l-0.5 3.2" stroke="#c98a22" strokeWidth="1.1" strokeLinecap="round" />
-        <path d="M24 14 l1 2.2 l2.2 1 l-2.2 1 l-1 2.2 l-1 -2.2 l-2.2 -1 l2.2 -1 z" fill="#8fd0ff" />
+        <path d="M23.5 4.8 L14.5 17.5" stroke="#a66838" strokeWidth="3" strokeLinecap="round" />
+        <path d="M14.5 16.2 L6.8 25 Q12.5 28.4 19.2 24.8 L16.6 17 Z" fill="#ffcc44" stroke="#b87412" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M10.8 21 l-1.8 3.6 M14.2 21.6 l-0.6 3.6" stroke="#b87412" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M24.5 13 l1.2 2.6 l2.6 1.2 l-2.6 1.2 l-1.2 2.6 l-1.2 -2.6 l-2.6 -1.2 l2.6 -1.2 z" fill="#5aa8ff" />
       </>);
     case "bath":
       return wrap(size, <>
-        <circle cx="11.5" cy="10.5" r="3.4" fill="#d8f3ff" stroke="#6dbbe6" strokeWidth="1.2" />
-        <circle cx="18.2" cy="8.2" r="2.4" fill="#eefaff" stroke="#6dbbe6" strokeWidth="1.1" />
-        <circle cx="22.8" cy="11.8" r="1.9" fill="#d8f3ff" stroke="#6dbbe6" strokeWidth="1" />
-        <path d="M5 16 h22 v3.2 C27 23.5 23.5 26.2 16 26.2 C8.5 26.2 5 23.5 5 19.2 Z" fill="#ffffff" stroke="#7fb4d8" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M4 16 h24" stroke="#7fb4d8" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M9.5 26 v2 M22.5 26 v2" stroke="#7fb4d8" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="11.2" cy="10" r="3.8" fill="#bceeff" stroke="#459bd6" strokeWidth="1.4" />
+        <circle cx="18.6" cy="7.6" r="2.8" fill="#e0f7ff" stroke="#459bd6" strokeWidth="1.3" />
+        <circle cx="23.6" cy="11.5" r="2.2" fill="#bceeff" stroke="#459bd6" strokeWidth="1.2" />
+        <path d="M4.2 15.8 h23.6 v3.8 C27.8 24.2 24 27 16 27 C8 27 4.2 24.2 4.2 19.6 Z" fill="#ffffff" stroke="#5c9bc4" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M3.2 15.8 h25.6" stroke="#5c9bc4" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M9.2 26.8 v2.4 M22.8 26.8 v2.4" stroke="#5c9bc4" strokeWidth="2.4" strokeLinecap="round" />
       </>);
     case "bubbles":
       return wrap(size, <>
-        <circle cx="12.5" cy="18.5" r="7" fill="rgba(180,235,255,0.65)" stroke="#5bb3e6" strokeWidth="1.4" />
-        <path d="M9.5 15.8 a3.5 3.5 0 0 1 4 -1.2" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="22.2" cy="11.2" r="4.8" fill="rgba(255,210,238,0.65)" stroke="#e07eb8" strokeWidth="1.3" />
-        <circle cx="21" cy="9.8" r="1.2" fill="#fff" />
-        <circle cx="23.5" cy="22" r="3" fill="rgba(210,245,255,0.75)" stroke="#5bb3e6" strokeWidth="1.1" />
+        <circle cx="12.2" cy="18.8" r="7.8" fill="rgba(140,224,255,0.75)" stroke="#3b9be0" strokeWidth="1.6" />
+        <path d="M8.8 15.6 a4 4 0 0 1 4.6 -1.4" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="22.6" cy="10.8" r="5.4" fill="rgba(255,180,226,0.8)" stroke="#d4569e" strokeWidth="1.5" />
+        <circle cx="21.2" cy="9.2" r="1.4" fill="#ffffff" />
+        <circle cx="23.8" cy="22.5" r="3.4" fill="rgba(175,235,255,0.85)" stroke="#3b9be0" strokeWidth="1.3" />
       </>);
     default:
-      return wrap(size, <circle cx="16" cy="16" r="10" fill="#ffd4e5" />);
+      return wrap(size, <circle cx="16" cy="16" r="10.5" fill="#ff9cc6" />);
   }
 }
 

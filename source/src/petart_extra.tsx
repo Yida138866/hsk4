@@ -6,30 +6,33 @@ import type { Kind } from "./petart";
 export function FancyAoDai({ main, hi, lo, trim, pants, pantsLo, stroke, flower, flowerCenter }: {
   main: string; hi: string; lo: string; trim: string; pants: string; pantsLo: string; stroke: string; flower: string; flowerCenter: string;
 }) {
+  const st = { stroke, strokeWidth: 1.05, strokeOpacity: 0.48, strokeLinejoin: "round" as const };
   return (
     <g>
-      <path d="M74 166 L64 196 Q76 200 88 195 L90 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M126 166 L136 196 Q124 200 112 195 L110 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M76 156 L69 192 Q100 198 131 192 L124 156 Z" fill={lo} stroke={stroke} strokeWidth="1.35" strokeLinejoin="round" />
-      <path d="M76 132 C67 139, 66 151, 74 155 L82 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M124 132 C133 139, 134 151, 126 155 L118 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M84 131 L77 148 C80 154, 79 168, 74 196 Q100 203 126 196 C121 168, 120 154, 123 148 L116 131 Q100 137 84 131 Z" fill={main} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M87 151 C86 168, 84 182, 82 194" fill="none" stroke={hi} strokeWidth="3.5" strokeLinecap="round" opacity="0.46" />
-      <path d="M113 156 C115 170, 117 183, 118 193" fill="none" stroke={lo} strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
-      <path d="M78 194 Q100 200 122 194" fill="none" stroke={trim} strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
-      <path d="M101 135 Q114 141 118.5 154" fill="none" stroke={trim} strokeWidth="1.9" strokeLinecap="round" />
-      <circle cx="109" cy="139" r="1.5" fill={trim} /><circle cx="114.5" cy="145" r="1.5" fill={trim} /><circle cx="117.5" cy="151" r="1.5" fill={trim} />
-      <path d="M87 128 Q100 133 113 128 L114 135 Q100 140 86 135 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M88 129.5 Q100 134 112 129.5" fill="none" stroke={trim} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M74 166 L63 196 Q76 201 88 195 L90 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M126 166 L137 196 Q124 201 112 195 L110 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M76 156 L68 192 Q100 199 132 192 L124 156 Z" fill={lo} {...st} />
+      <path d="M76 132 C66 139, 65 151, 74 155 L82 149 Z" fill={main} {...st} />
+      <path d="M124 132 C134 139, 135 151, 126 155 L118 149 Z" fill={lo} {...st} />
+      <path d="M84 131 L77 148 C80 154, 79 168, 73 196 Q100 204 127 196 C121 168, 120 154, 123 148 L116 131 Q100 137 84 131 Z" fill={main} {...st} />
+      {/* 2.5D silk highlight fold & right-side wrap shadow */}
+      <path d="M85 144 C82 164, 80 180, 79 194" fill="none" stroke={hi} strokeWidth="6" strokeLinecap="round" opacity="0.52" />
+      <path d="M92 150 C91 167, 90 182, 89 195" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.45" />
+      <path d="M115 150 C118 168, 120 182, 122 194" fill="none" stroke={lo} strokeWidth="5.5" strokeLinecap="round" opacity="0.5" />
+      <path d="M77 194 Q100 201 123 194" fill="none" stroke={trim} strokeWidth="1.8" strokeLinecap="round" opacity="0.92" />
+      <path d="M101 135 Q114 141 118.5 154" fill="none" stroke={trim} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="109" cy="139" r="1.6" fill={trim} /><circle cx="114.5" cy="145" r="1.6" fill={trim} /><circle cx="117.5" cy="151" r="1.6" fill={trim} />
+      <path d="M87 128 Q100 133 113 128 L114 135 Q100 140 86 135 Z" fill={main} {...st} />
+      <path d="M88 129.5 Q100 134 112 129.5" fill="none" stroke={trim} strokeWidth="1.9" strokeLinecap="round" />
       <g transform="translate(95 166)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.5" rx="2.2" ry="3.5" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.8" rx="2.4" ry="3.8" transform={`rotate(${a})`} fill={flower} />)}
+        <circle r="1.9" fill={flowerCenter} />
       </g>
-      <g transform="translate(108 179) scale(0.78)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.5" rx="2.2" ry="3.5" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
+      <g transform="translate(109 180) scale(0.82)">
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.8" rx="2.4" ry="3.8" transform={`rotate(${a})`} fill={flower} />)}
+        <circle r="1.9" fill={flowerCenter} />
       </g>
-      <path d="M98 170 q5 4 7 8" fill="none" stroke={trim} strokeWidth="1.3" strokeLinecap="round" opacity="0.88" />
+      <path d="M98 170 q5 4 7 8" fill="none" stroke={trim} strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
     </g>
   );
 }
@@ -367,13 +370,28 @@ export function RefreshedRoomBg({ id, rg }: { id?: string; rg: string }): ReactN
     return (
       <g>
         <defs>
-          <linearGradient id={`${rg}defw`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff4f9" /><stop offset="72%" stopColor="#fce8f4" /><stop offset="100%" stopColor="#f6dcf0" /></linearGradient>
-          <linearGradient id={`${rg}deff`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fae0eb" /><stop offset="100%" stopColor="#f2cce0" /></linearGradient>
+          <linearGradient id={`${rg}defw`} x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stopColor="#fff6fa" /><stop offset="68%" stopColor="#fce4f2" /><stop offset="100%" stopColor="#f2cfe6" /></linearGradient>
+          <linearGradient id={`${rg}deff`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f4d8e6" /><stop offset="45%" stopColor="#edd0df" /><stop offset="100%" stopColor="#dfbacf" /></linearGradient>
+          <linearGradient id={`${rg}defao`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b87498" stopOpacity="0.22" /><stop offset="100%" stopColor="#b87498" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${rg}defsun`} x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.52" /><stop offset="100%" stopColor="#fff5fa" stopOpacity="0" /></linearGradient>
         </defs>
-        <rect width="200" height="168" fill={`url(#${rg}defw)`} />
-        <rect y="168" width="200" height="52" fill={`url(#${rg}deff)`} />
-        <path d="M0 168 h200" stroke="#ffffff" strokeWidth="2.5" opacity="0.7" />
-        <circle cx="100" cy="76" r="56" fill="#ffffff" opacity="0.28" />
+        <rect width="200" height="164" fill={`url(#${rg}defw)`} />
+        {/* Subtle 2.5D wall wainscoting panels */}
+        <rect y="132" width="200" height="32" fill="#f9e6f1" opacity="0.75" />
+        <path d="M0 132 h200" stroke="#ffffff" strokeWidth="2.4" opacity="0.88" />
+        <path d="M0 134.5 h200" stroke="#d9a4c2" strokeWidth="1" opacity="0.4" />
+        {[28, 72, 128, 172].map((x) => <path key={x} d={`M${x} 135 v28`} stroke="#e2b4ce" strokeWidth="1.2" opacity="0.4" />)}
+        {/* 2.5D perspective floor plane */}
+        <rect y="164" width="200" height="56" fill={`url(#${rg}deff)`} />
+        <path d="M0 164 h200" stroke="#ffffff" strokeWidth="2.6" />
+        <rect y="164" width="200" height="14" fill={`url(#${rg}defao)`} />
+        {/* Converging wood-plank perspective lines */}
+        <g stroke="#c98fae" strokeWidth="1.1" opacity="0.28">
+          <path d="M40 164 L-12 220 M70 164 L44 220 M100 164 L100 220 M130 164 L156 220 M160 164 L212 220" />
+          <path d="M0 182 h200 M0 202 h200" opacity="0.55" />
+        </g>
+        {/* Volumetric diagonal sunbeam */}
+        <polygon points="62,28 144,28 184,220 26,220" fill={`url(#${rg}defsun)`} />
       </g>
     );
   }
@@ -381,24 +399,51 @@ export function RefreshedRoomBg({ id, rg }: { id?: string; rg: string }): ReactN
     return (
       <g>
         <defs>
-          <linearGradient id={`${rg}skw`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffeaf3" /><stop offset="70%" stopColor="#ffdbe9" /><stop offset="100%" stopColor="#ffe8e3" /></linearGradient>
-          <linearGradient id={`${rg}skf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fae2dc" /><stop offset="100%" stopColor="#f3cbbd" /></linearGradient>
+          <linearGradient id={`${rg}skw`} x1="0" y1="0" x2="0.15" y2="1"><stop offset="0%" stopColor="#ffeaf4" /><stop offset="65%" stopColor="#ffd7e8" /><stop offset="100%" stopColor="#f9c8db" /></linearGradient>
+          <linearGradient id={`${rg}sksky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#dff3ff" /><stop offset="55%" stopColor="#fff4f9" /><stop offset="100%" stopColor="#ffe4ef" /></linearGradient>
+          <linearGradient id={`${rg}skf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f8dfd3" /><stop offset="52%" stopColor="#efd0c2" /><stop offset="100%" stopColor="#e2b8a6" /></linearGradient>
+          <linearGradient id={`${rg}skao`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a86274" stopOpacity="0.24" /><stop offset="100%" stopColor="#a86274" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${rg}sksun`} x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0%" stopColor="#fffdf6" stopOpacity="0.56" /><stop offset="100%" stopColor="#fff4f9" stopOpacity="0" /></linearGradient>
+          <filter id={`${rg}skb`}><feGaussianBlur stdDeviation="2.2" /></filter>
         </defs>
-        <rect width="200" height="166" fill={`url(#${rg}skw)`} />
-        <rect y="166" width="200" height="54" fill={`url(#${rg}skf)`} />
-        <path d="M0 166 h200" stroke="#fff7f9" strokeWidth="3" />
-        {/* Soft sunlit arched window */}
-        <path d="M62 128 V68 A38 38 0 0 1 138 68 V128 Z" fill="#fff8fc" opacity="0.65" stroke="#ffffff" strokeWidth="3" />
-        <path d="M100 30 v98 M62 86 h76" stroke="#ffffff" strokeWidth="2.2" opacity="0.85" />
-        {/* Sakura branch */}
-        <path d="M0 44 Q42 30 74 52 M200 58 Q162 46 138 66" fill="none" stroke="#b57a88" strokeWidth="2.6" strokeLinecap="round" opacity="0.75" />
-        {[[26, 36, 1], [54, 46, 0.85], [168, 52, 1.05], [146, 62, 0.8], [34, 118, 0.72], [174, 132, 0.76]].map(([x, y, sc], i) => (
+        <rect width="200" height="164" fill={`url(#${rg}skw)`} />
+        {/* Soft pastel vertical wallpaper stripes */}
+        {[12, 36, 60, 84, 108, 132, 156, 180].map((x) => <rect key={x} x={x} y="0" width="10" height="134" fill="#ffffff" opacity="0.16" />)}
+        {/* 2.5D Wainscoting baseboard molding */}
+        <rect y="134" width="200" height="30" fill="#fff0f6" opacity="0.78" />
+        <path d="M0 134 h200" stroke="#ffffff" strokeWidth="2.8" />
+        <path d="M0 136.5 h200" stroke="#d99bb2" strokeWidth="1.2" opacity="0.45" />
+        {[25, 62, 138, 175].map((x) => <rect key={x} x={x - 12} y="140" width="24" height="18" rx="3" fill="none" stroke="#e4a8be" strokeWidth="1.1" opacity="0.48" />)}
+        {/* Recessed 2.5D sunlit arched window with depth sill & sheer curtains */}
+        <path d="M58 134 V66 A42 42 0 0 1 142 66 V134 Z" fill="#e6b6c8" opacity="0.45" />
+        <path d="M62 132 V68 A38 38 0 0 1 138 68 V132 Z" fill={`url(#${rg}sksky)`} stroke="#ffffff" strokeWidth="3.5" />
+        <path d="M100 30 v102 M62 86 h76" stroke="#ffffff" strokeWidth="2.4" opacity="0.92" />
+        {/* Sheer ruffled curtains */}
+        <path d="M58 58 Q74 88 64 132 L56 132 Z" fill="#ffffff" opacity="0.65" />
+        <path d="M142 58 Q126 88 136 132 L144 132 Z" fill="#ffffff" opacity="0.65" />
+        {/* Window sill with cast shadow */}
+        <rect x="54" y="130" width="92" height="5.5" rx="2.5" fill="#ffffff" stroke="#e6b6c8" strokeWidth="1" />
+        {/* 2.5D perspective hardwood floor */}
+        <rect y="164" width="200" height="56" fill={`url(#${rg}skf)`} />
+        <path d="M0 164 h200" stroke="#fff8fa" strokeWidth="2.8" />
+        <rect y="164" width="200" height="15" fill={`url(#${rg}skao)`} />
+        <g stroke="#b87e6c" strokeWidth="1.15" opacity="0.26">
+          <path d="M36 164 L-14 220 M68 164 L40 220 M100 164 L100 220 M132 164 L160 220 M164 164 L214 220" />
+          <path d="M0 182 h200 M0 202 h200" opacity="0.5" />
+        </g>
+        {/* Warm volumetric sunbeam from window onto floor */}
+        <polygon points="62,56 138,56 178,220 28,220" fill={`url(#${rg}sksun)`} />
+        {/* Sakura branches with layered depth */}
+        <path d="M-2 46 Q40 28 74 52 M202 58 Q162 44 136 66" fill="none" stroke="#9e6272" strokeWidth="3" strokeLinecap="round" opacity="0.72" />
+        {[[24, 36, 1.05], [54, 46, 0.88], [168, 52, 1.08], [146, 62, 0.82], [32, 118, 0.72], [174, 130, 0.78]].map(([x, y, sc], i) => (
           <g key={i} transform={`translate(${x} ${y}) scale(${sc})`}>
-            {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-5.2" rx="3.4" ry="5.8" transform={`rotate(${a})`} fill={i % 2 ? "#ff9fc6" : "#ffb8d6"} />)}
-            <circle r="2.2" fill="#fff4c4" />
+            {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-5.2" rx="3.6" ry="6" transform={`rotate(${a})`} fill={i % 2 ? "#ff92be" : "#ffb8d6"} />)}
+            <circle r="2.3" fill="#ffe680" />
           </g>
         ))}
-        <ellipse cx="100" cy="202" rx="76" ry="12" fill="#f0b6c6" opacity="0.28" />
+        {/* Soft foreground bokeh petals for 2.5D depth */}
+        <circle cx="16" cy="206" r="8" fill="#ffb8d6" opacity="0.28" filter={`url(#${rg}skb)`} />
+        <circle cx="188" cy="208" r="9" fill="#ffe0a8" opacity="0.26" filter={`url(#${rg}skb)`} />
       </g>
     );
   }
@@ -597,88 +642,127 @@ export function RefreshedFurn({ furn, rg }: { furn?: string[]; rg: string }) {
       ) : null}
       {has("rug") ? (
         <g>
-          <ellipse cx="100" cy="203" rx="74" ry="13.5" fill="#ffbfd8" stroke="#f08eb6" strokeWidth="1.6" opacity="0.82" />
-          <ellipse cx="100" cy="203" rx="64" ry="9.5" fill="none" stroke="#fff5f9" strokeWidth="1.6" strokeDasharray="4 3" />
+          {/* Grounded 2.5D rug contact shadow + thick braided plush rim */}
+          <ellipse cx="100" cy="205.5" rx="77" ry="15" fill="#964d72" opacity="0.2" />
+          <ellipse cx="100" cy="203" rx="75" ry="14" fill="#eb8fb6" />
+          <ellipse cx="100" cy="201.5" rx="73.5" ry="12.8" fill="#ffc4dd" />
+          <ellipse cx="94" cy="199" rx="56" ry="8.5" fill="#ffe2ef" opacity="0.55" />
+          <ellipse cx="100" cy="201.5" rx="63" ry="9.5" fill="none" stroke="#fff7fb" strokeWidth="1.8" strokeDasharray="5 3.5" />
         </g>
       ) : null}
       {has("cushion_cloud") ? (
         <g transform="translate(154 190)">
-          <ellipse cx="0" cy="6" rx="28" ry="12" fill="#ffffff" stroke="#d4c2e6" strokeWidth="1.8" />
-          <circle cx="-14" cy="-1" r="10" fill="#fff9fc" /><circle cx="0" cy="-5" r="12" fill="#ffffff" /><circle cx="14" cy="-1" r="10" fill="#fff9fc" />
+          <ellipse cx="0" cy="15" rx="29" ry="6.5" fill="#7a5896" opacity="0.2" />
+          <ellipse cx="0" cy="6" rx="28" ry="12" fill="#f5eefc" stroke="#c8b2de" strokeWidth="1.2" />
+          <circle cx="-14" cy="-1" r="10.5" fill="#ffffff" /><circle cx="0" cy="-5" r="12.5" fill="#ffffff" /><circle cx="14" cy="-1" r="10.5" fill="#faf5ff" />
+          <ellipse cx="-4" cy="-9" rx="8" ry="3.5" fill="#ffffff" opacity="0.8" />
         </g>
       ) : null}
       {has("d_cat_bed") ? (
         <g transform="translate(154 194)">
-          <ellipse cx="0" cy="5" rx="26" ry="11" fill="#ffe6f0" stroke="#d97aa2" strokeWidth="1.8" />
-          <ellipse cx="0" cy="3" rx="19" ry="7" fill="#fff7fa" />
-          <g transform="translate(0 13)"><path d="M0 0 l-6 -4 v8 z M0 0 l6 -4 v8 z" fill="#ff7eb6" /><circle r="2.2" fill="#ffd4e5" /></g>
+          <ellipse cx="0" cy="13" rx="28" ry="6" fill="#964d72" opacity="0.2" />
+          <ellipse cx="0" cy="5" rx="26" ry="11.5" fill="#ffbfd8" stroke="#c96b94" strokeWidth="1.2" />
+          <ellipse cx="0" cy="3" rx="19" ry="7.2" fill="#fff5f9" />
+          <g transform="translate(0 13)"><path d="M0 0 l-6 -4 v8 z M0 0 l6 -4 v8 z" fill="#ff6e9f" /><circle r="2.2" fill="#ffd4e5" /></g>
         </g>
       ) : null}
       {has("bed") ? (
         <g>
-          <rect x="8" y="168" width="56" height="36" rx="9" fill="#ff9fc6" stroke="#c94378" strokeWidth="1.7" />
-          <rect x="13" y="163" width="24" height="14" rx="6" fill="#ffffff" stroke="#e4a6c2" strokeWidth="1.3" />
-          <path d="M8 184 h56" stroke="#ffd4e5" strokeWidth="3.2" />
+          <ellipse cx="36" cy="206" rx="31" ry="6" fill="#964d72" opacity="0.22" />
+          <rect x="8" y="168" width="56" height="36" rx="10" fill="#ff94be" stroke="#b83b6e" strokeWidth="1.15" strokeOpacity="0.5" />
+          <rect x="8" y="184" width="56" height="20" rx="8" fill="#e673a2" opacity="0.45" />
+          <rect x="13" y="162" width="25" height="14.5" rx="6.5" fill="#ffffff" stroke="#d99bb6" strokeWidth="1.1" />
+          <ellipse cx="21" cy="166" rx="8" ry="2.6" fill="#ffffff" />
+          <path d="M8 184 h56" stroke="#ffe4f0" strokeWidth="3.6" />
         </g>
       ) : null}
       {has("clock") ? (
         <g transform="translate(30 56)">
-          <ellipse cx="-8" cy="-14" rx="4.4" ry="8.5" fill="#ffb8d6" stroke="#d4568a" strokeWidth="1.3" />
-          <ellipse cx="8" cy="-14" rx="4.4" ry="8.5" fill="#ffb8d6" stroke="#d4568a" strokeWidth="1.3" />
-          <ellipse cx="-8" cy="-14" rx="1.8" ry="4.2" fill="#ffe6f0" /><ellipse cx="8" cy="-14" rx="1.8" ry="4.2" fill="#ffe6f0" />
-          <circle r="13.5" fill="#fffaf7" stroke="#ff7eb6" strokeWidth="2.4" />
-          <path d="M0 -6.5 v6.5 l5.2 3" fill="none" stroke="#8f2160" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <circle r="1.8" fill="#ff6b9d" />
+          <circle cx="1.5" cy="3" r="14" fill="#964d72" opacity="0.18" />
+          <ellipse cx="-8" cy="-14" rx="4.6" ry="8.8" fill="#ffaad0" stroke="#c2467c" strokeWidth="1.1" />
+          <ellipse cx="8" cy="-14" rx="4.6" ry="8.8" fill="#ffaad0" stroke="#c2467c" strokeWidth="1.1" />
+          <ellipse cx="-8" cy="-14" rx="1.9" ry="4.4" fill="#ffe6f0" /><ellipse cx="8" cy="-14" rx="1.9" ry="4.4" fill="#ffe6f0" />
+          <circle r="14" fill="#fffaf7" stroke="#ff73ae" strokeWidth="2.6" />
+          <path d="M-9 -6 A10 10 0 0 1 6 -9" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+          <path d="M0 -6.5 v6.5 l5.2 3" fill="none" stroke="#8f2160" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          <circle r="2" fill="#ff5c93" />
         </g>
       ) : null}
       {has("plant") ? (
         <g>
-          <path d="M4 206 h18 l-2.5 -20 h-13 z" fill="#eba072" stroke="#a6623c" strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x="2.5" y="183" width="21" height="4.5" rx="2" fill="#f5b48a" stroke="#a6623c" strokeWidth="1.3" />
-          <path d="M13 183 q-14 -19 -5 -33 q9 11 5 33 q4 -20 13 -24 q-2 14 -13 24" fill="#5ec98c" stroke="#2d8a58" strokeWidth="1.3" strokeLinejoin="round" />
-          <circle cx="9" cy="158" r="2.6" fill="#ff9cc6" />
+          {/* 2.5D potted plant with grounded shadow, curved shaded terracotta pot & layered foliage */}
+          <ellipse cx="14" cy="207.5" rx="15" ry="4.5" fill="#7d4a32" opacity="0.25" />
+          <path d="M13 184 C2 168, 2 150, 10 144 C17 154, 17 170, 13 184 Z" fill="#3da870" />
+          <path d="M14 184 C15 162, 24 150, 31 154 C28 168, 22 178, 14 184 Z" fill="#52c488" />
+          <path d="M13 184 C10 166, 14 152, 21 146 C22 162, 18 174, 13 184 Z" fill="#72de9f" />
+          <path d="M11 180 Q9 162 11 149 M16 179 Q21 164 26 157" fill="none" stroke="#c8fae0" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+          <circle cx="11" cy="154" r="3" fill="#ff8ab5" /><circle cx="10.2" cy="153.2" r="1" fill="#ffffff" />
+          {/* 3D shaded terracotta pot */}
+          <path d="M4.5 206 h19 l-2.8 -21 h-13.4 z" fill="#e69262" stroke="#9e5630" strokeWidth="1.1" strokeOpacity="0.5" strokeLinejoin="round" />
+          <path d="M7.5 186 l1.4 19 h-3.6 l-0.6 -19 z" fill="#f7b992" opacity="0.65" />
+          <path d="M17.5 186 l1.6 19 h4.2 l-2.4 -19 z" fill="#bd693c" opacity="0.45" />
+          <rect x="2.5" y="182" width="23" height="5.5" rx="2.6" fill="#f2a67a" stroke="#9e5630" strokeWidth="1.1" strokeOpacity="0.5" />
+          <path d="M5 184 h10" stroke="#ffe0cc" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
         </g>
       ) : null}
       {has("ny_peach_tree") ? (
         <g transform="translate(174 196)">
-          <path d="M-12 10 h24 l-3 -14 h-18 z" fill="#d93d54" stroke="#8f182c" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M0 -4 v-26 M0 -16 l-11 -10 M0 -19 l11 -8" fill="none" stroke="#7a4c32" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="0" cy="11.5" rx="15" ry="4.2" fill="#8f182c" opacity="0.24" />
+          <path d="M-12 10 h24 l-3 -14 h-18 z" fill="#d93d54" stroke="#8f182c" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M-9 -3 l1.5 12 h4 l-1 -12 z" fill="#ff8a9b" opacity="0.45" />
+          <path d="M0 -4 v-26 M0 -16 l-11 -10 M0 -19 l11 -8" fill="none" stroke="#6e422a" strokeWidth="3.2" strokeLinecap="round" />
           {[[-11, -27], [0, -32], [11, -27], [-6, -21], [7, -20]].map(([x, y], i) => (
-            <g key={i} transform={`translate(${x} ${y})`}><circle r="4.8" fill={i % 2 ? "#ff8ab5" : "#ffb8d6"} /><circle r="1.6" fill="#ffe066" /></g>
+            <g key={i} transform={`translate(${x} ${y})`}><circle r="5.2" fill={i % 2 ? "#ff7eb6" : "#ffb3d4"} /><circle r="1.7" fill="#ffe066" /></g>
           ))}
         </g>
       ) : null}
       {has("desk") ? (
         <g>
-          <rect x="140" y="178" width="56" height="8.5" rx="3.5" fill="#e6b082" stroke="#a66f46" strokeWidth="1.5" />
-          <path d="M146 186.5 v20 M190 186.5 v20" stroke="#b87e50" strokeWidth="4.8" strokeLinecap="round" />
-          <rect x="147" y="166" width="14" height="12" rx="2.5" fill="#ff8ab5" stroke="#c94378" strokeWidth="1.2" />
-          <rect x="163" y="170" width="16" height="8" rx="2" fill="#8fb8ff" stroke="#4d7ec4" strokeWidth="1.2" />
+          <ellipse cx="168" cy="207" rx="30" ry="5" fill="#8f5c36" opacity="0.22" />
+          <path d="M146 186.5 v20 M190 186.5 v20" stroke="#a66f46" strokeWidth="5.2" strokeLinecap="round" />
+          <rect x="140" y="177.5" width="56" height="9.5" rx="4" fill="#e6b082" stroke="#965d36" strokeWidth="1.15" strokeOpacity="0.55" />
+          <path d="M143 180 h44" stroke="#fff0de" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+          <rect x="147" y="165" width="14" height="12.5" rx="2.8" fill="#ff7eb6" stroke="#b8346a" strokeWidth="1.1" />
+          <rect x="163" y="169" width="16" height="8.5" rx="2.2" fill="#7ab8ff" stroke="#3c6eb5" strokeWidth="1.1" />
         </g>
       ) : null}
       {has("tea_table") ? (
         <g transform="translate(150 176)">
-          <ellipse cx="22" cy="6" rx="22" ry="7" fill="#fff7fa" stroke="#e49bb8" strokeWidth="1.6" />
-          <path d="M22 13 v18 M12 31 h20" stroke="#c88a5e" strokeWidth="3.5" strokeLinecap="round" />
-          <circle cx="15" cy="1" r="6" fill="#ff9cc6" stroke="#c94378" strokeWidth="1.2" />
-          <path d="M21 1 q4 -2 4 2 q0 3 -4 2" fill="none" stroke="#c94378" strokeWidth="1.3" />
-          <rect x="26" y="-1" width="9" height="6" rx="2" fill="#fff2c2" stroke="#c98a1e" strokeWidth="1.1" />
-          <circle cx="30.5" cy="-2" r="2" fill="#ff4d79" />
+          <ellipse cx="22" cy="32" rx="16" ry="4" fill="#965d36" opacity="0.22" />
+          <path d="M22 13 v18 M12 31 h20" stroke="#bd8054" strokeWidth="3.8" strokeLinecap="round" />
+          <ellipse cx="22" cy="7" rx="23" ry="7.5" fill="#f0c8d8" />
+          <ellipse cx="22" cy="5.5" rx="22.5" ry="6.8" fill="#fff8fb" stroke="#dc92b0" strokeWidth="1.2" />
+          <circle cx="15" cy="1" r="6.2" fill="#ff8eb8" stroke="#b8346a" strokeWidth="1.1" />
+          <circle cx="13" cy="-1" r="1.8" fill="#ffd4e5" />
+          <path d="M21 1 q4 -2 4 2 q0 3 -4 2" fill="none" stroke="#b8346a" strokeWidth="1.3" />
+          <rect x="26" y="-1" width="9" height="6" rx="2" fill="#ffe9a6" stroke="#b87814" strokeWidth="1" />
+          <circle cx="30.5" cy="-2" r="2.1" fill="#ff476c" />
         </g>
       ) : null}
       {has("lamp") ? (
         has("desk") ? (
           <g>
-            <path d="M186 178 v-11" stroke="#b580e6" strokeWidth="3.2" strokeLinecap="round" />
-            <ellipse cx="186" cy="164" rx="14" ry="8" fill="#ffe680" opacity="0.32" />
-            <path d="M175 168 h22 l-4.5 -12 h-13 z" fill="#ffe07a" stroke="#c98a1e" strokeWidth="1.4" strokeLinejoin="round" />
+            <polygon points="175,168 197,168 204,186 166,186" fill="#ffe888" opacity="0.26" />
+            <path d="M186 178 v-11" stroke="#a672db" strokeWidth="3.6" strokeLinecap="round" />
+            <ellipse cx="186" cy="164" rx="16" ry="9" fill="#ffe680" opacity="0.34" />
+            <path d="M174 168 h24 l-5 -13 h-14 z" fill="#ffe070" stroke="#bd7a16" strokeWidth="1.15" strokeOpacity="0.55" strokeLinejoin="round" />
+            <path d="M178 157 l-2 9" stroke="#fff9d6" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
           </g>
         ) : (
           <g>
-            <ellipse cx="179" cy="154" rx="22" ry="14" fill="#ffe680" opacity="0.28" />
-            <path d="M169 206 h20 M179 206 v-48" stroke="#b580e6" strokeWidth="4" strokeLinecap="round" />
-            <path d="M163 160 h32 l-6 -20 h-20 z" fill="#ffe07a" stroke="#c98a1e" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M166 157 h26" stroke="#fff7cc" strokeWidth="2" strokeLinecap="round" />
+            {/* 2.5D floor lamp with grounded shadow, warm volumetric light cone & pleated 3D shade */}
+            <ellipse cx="179" cy="207.5" rx="18" ry="5" fill="#7a5896" opacity="0.24" />
+            <polygon points="163,160 195,160 206,214 148,214" fill="#ffe888" opacity="0.22" />
+            <ellipse cx="179" cy="154" rx="28" ry="18" fill="#ffe680" opacity="0.3" />
+            <ellipse cx="179" cy="205.5" rx="13" ry="3.6" fill="#9c6ad4" />
+            <path d="M179 205 v-48" stroke="#9c6ad4" strokeWidth="4.6" strokeLinecap="round" />
+            <path d="M177.5 203 v-44" stroke="#e4d0ff" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
+            <circle cx="179" cy="138" r="2.6" fill="#ffd454" />
+            {/* 3D pleated shaded lampshade */}
+            <path d="M161 161 h36 l-7 -22 h-22 z" fill="#ffda66" stroke="#b87614" strokeWidth="1.15" strokeOpacity="0.5" strokeLinejoin="round" />
+            <path d="M167 141 l-3 18 h7 l2 -18 z" fill="#fff7cc" opacity="0.65" />
+            <path d="M185 141 l3 18 h7 l-5 -18 z" fill="#df9b26" opacity="0.42" />
+            <path d="M164 159 h30" stroke="#fff7d6" strokeWidth="2.2" strokeLinecap="round" />
           </g>
         )
       ) : null}
@@ -693,47 +777,55 @@ export function ActionFx() {
     <g className="pet-fx" aria-hidden="true">
       {/* 1. Rainbow soap bubbles (act_bubbles) */}
       <g className="pet-fx-rbubbles">
-        {[[46, 134, 11, "#9be4ff"], [152, 122, 13, "#ffb8e6"], [68, 76, 9, "#b8f5d4"], [136, 68, 10, "#ffe49e"], [100, 44, 12, "#d0b8ff"], [164, 162, 7.5, "#9be4ff"]].map(([x, y, r, c], i) => (
+        {[[38, 134, 13, "#7ce2ff"], [158, 118, 15, "#ff9ee0"], [62, 74, 11, "#8ef0be"], [142, 66, 12, "#ffd970"], [98, 42, 13, "#c4a6ff"], [166, 162, 9, "#7ce2ff"], [34, 170, 8.5, "#ffb3d9"]].map(([x, y, r, c], i) => (
           <g key={i} className="pet-fx-bit">
-            <circle cx={Number(x)} cy={Number(y)} r={Number(r)} fill={String(c)} fillOpacity="0.42" stroke={String(c)} strokeWidth="1.8" />
-            <path d={`M${Number(x) - Number(r) * 0.45} ${Number(y) - Number(r) * 0.3} a${Number(r) * 0.4} ${Number(r) * 0.4} 0 0 1 ${Number(r) * 0.55} -${Number(r) * 0.15}`} fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx={Number(x)} cy={Number(y)} r={Number(r)} fill={String(c)} fillOpacity="0.46" stroke={String(c)} strokeWidth="2" />
+            <path d={`M${Number(x) - Number(r) * 0.45} ${Number(y) - Number(r) * 0.3} a${Number(r) * 0.42} ${Number(r) * 0.42} 0 0 1 ${Number(r) * 0.58} -${Number(r) * 0.15}`} fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" />
           </g>
         ))}
       </g>
-      {/* 2. Heart shower (act_hearts) */}
+      {/* 2. Heart shower (act_hearts) — nested translate so CSS animation never overrides position */}
       <g className="pet-fx-hshower">
-        {[[44, 52, 1.1, "#ff5c93"], [78, 34, 0.9, "#ff8ab5"], [118, 28, 1.2, "#ff4d79"], [154, 48, 1.0, "#ff9c86"], [60, 88, 0.85, "#ff7eb6"], [144, 92, 0.95, "#e63562"]].map(([x, y, s, c], i) => (
-          <path key={i} className="pet-fx-bit" transform={`translate(${x} ${y}) scale(${s})`} d="M0 10 l-8 -8 a5 5 0 0 1 8 -4.5 a5 5 0 0 1 8 4.5 z" fill={String(c)} stroke="#fff" strokeWidth="1" />
+        {[[38, 64, 1.25, "#ff4d88"], [72, 42, 1.05, "#ff7eb6"], [126, 38, 1.3, "#ff3b6b"], [160, 62, 1.15, "#ff8c7a"], [46, 126, 1.0, "#ff6699"], [154, 128, 1.1, "#e62e5c"], [100, 26, 1.0, "#ff9cc6"]].map(([x, y, s, c], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+            <path className="pet-fx-bit" d="M0 10 l-8.5 -8.5 a5.2 5.2 0 0 1 8.5 -4.6 a5.2 5.2 0 0 1 8.5 4.6 z" fill={String(c)} stroke="#ffffff" strokeWidth="1.2" />
+          </g>
         ))}
       </g>
       {/* 3. Musical concert (act_music) */}
       <g className="pet-fx-concert">
-        {[[48, 84, "#ff5c93", "♪"], [148, 72, "#7c58c4", "♫"], [74, 44, "#ff9c42", "♪"], [132, 42, "#38b89a", "♬"], [162, 118, "#ff6b9d", "♪"]].map(([x, y, c, ch], i) => (
-          <text key={i} className="pet-fx-bit" x={Number(x)} y={Number(y)} fontSize="22" fontWeight="900" fill={String(c)} stroke="#fff" strokeWidth="0.6">{ch}</text>
+        {[[34, 92, "#ff4d88", "♪"], [154, 82, "#7c52c9", "♫"], [62, 52, "#ff8c2b", "♪"], [136, 48, "#28b08c", "♬"], [162, 132, "#ff5c93", "♪"], [32, 146, "#4d88ff", "♫"]].map(([x, y, c, ch], i) => (
+          <text key={i} className="pet-fx-bit" x={Number(x)} y={Number(y)} fontSize="25" fontWeight="900" fill={String(c)} stroke="#ffffff" strokeWidth="0.9">{ch}</text>
         ))}
       </g>
       {/* 4. Starlight magic circle (act_starmagic) */}
       <g className="pet-fx-starmagic">
-        <ellipse className="pet-fx-ring" cx="100" cy="192" rx="64" ry="13" fill="none" stroke="#ffd86b" strokeWidth="2.6" strokeDasharray="6 4" />
-        <ellipse className="pet-fx-ring" cx="100" cy="192" rx="48" ry="9" fill="none" stroke="#c59bff" strokeWidth="1.8" />
-        {[[50, 66, "#ffe066"], [150, 62, "#c59bff"], [100, 32, "#ffe066"], [40, 128, "#9be4ff"], [162, 132, "#ff9cc6"]].map(([x, y, c], i) => (
-          <path key={i} className="pet-fx-bit" d={`M${x} ${Number(y) - 9} l2.5 6.5 l6.5 2.5 l-6.5 2.5 l-2.5 6.5 l-2.5 -6.5 l-6.5 -2.5 l6.5 -2.5 z`} fill={String(c)} stroke="#fff" strokeWidth="0.8" />
+        <ellipse className="pet-fx-ring" cx="100" cy="194" rx="68" ry="14" fill="none" stroke="#ffd447" strokeWidth="3.2" strokeDasharray="7 4" />
+        <ellipse className="pet-fx-ring" cx="100" cy="194" rx="50" ry="10" fill="none" stroke="#b98cff" strokeWidth="2.2" />
+        {[[42, 74, "#ffd84d"], [158, 70, "#b98cff"], [100, 34, "#ffd84d"], [34, 134, "#7ce2ff"], [166, 136, "#ff8ab5"], [62, 166, "#ffe066"], [138, 166, "#c59bff"]].map(([x, y, c], i) => (
+          <path key={i} className="pet-fx-bit" d={`M${x} ${Number(y) - 10} l2.8 7.2 l7.2 2.8 l-7.2 2.8 l-2.8 7.2 l-2.8 -7.2 l-7.2 -2.8 l7.2 -2.8 z`} fill={String(c)} stroke="#ffffff" strokeWidth="1" />
         ))}
       </g>
       {/* 5. Blossom petal vortex (act_blossom) */}
       <g className="pet-fx-blossom">
-        {[[42, 72, -25, "#ff9cc6"], [158, 66, 28, "#ffb8d6"], [68, 42, 12, "#ffe082"], [136, 40, -18, "#ff8ab5"], [48, 134, 35, "#ffd4e5"], [154, 136, -32, "#ff9cc6"], [100, 28, 8, "#ffb8d6"]].map(([x, y, r, c], i) => (
-          <ellipse key={i} className="pet-fx-bit" cx={Number(x)} cy={Number(y)} rx="5.5" ry="9.5" transform={`rotate(${r} ${x} ${y})`} fill={String(c)} stroke="#fff" strokeWidth="0.9" />
+        {[[36, 78, -25, "#ff7eb6"], [164, 72, 28, "#ffa8cc"], [66, 46, 12, "#ffd86b"], [138, 44, -18, "#ff6e9f"], [42, 138, 35, "#ffc6df"], [158, 140, -32, "#ff8ab5"], [100, 32, 8, "#ffa8cc"], [54, 174, -15, "#ff7eb6"], [148, 172, 22, "#ffb3d4"]].map(([x, y, r, c], i) => (
+          <ellipse key={i} className="pet-fx-bit" cx={Number(x)} cy={Number(y)} rx="6.2" ry="10.5" transform={`rotate(${r} ${x} ${y})`} fill={String(c)} stroke="#ffffff" strokeWidth="1.1" />
         ))}
       </g>
-      {/* 6. New Year Fireworks show (act_fireworks) */}
+      {/* 6. New Year Fireworks show (act_fireworks) — nested translate so CSS scale bursts in place! */}
       <g className="pet-fx-fireworks">
-        {[[38, 86, "#ff4d6d", 22], [162, 82, "#ffd447", 24], [100, 56, "#7ce8ff", 18]].map(([x, y, c, r], idx) => (
-          <g key={idx} className="pet-fx-bit" transform={`translate(${x} ${y})`}>
-            {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((a) => (
-              <path key={a} d={`M0 -4 L0 -${r}`} stroke={String(c)} strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${a})`} />
-            ))}
-            <circle r="4" fill="#fff7cc" />
+        {[[36, 92, "#ff3b6b", "#ffe066", 26], [164, 86, "#ffae19", "#ff5c93", 28], [46, 152, "#38c6ff", "#ffe066", 20], [156, 150, "#b966ff", "#ff8ab5", 21], [100, 56, "#ff4d79", "#7ce8ff", 22]].map(([x, y, c1, c2, r], idx) => (
+          <g key={idx} transform={`translate(${x} ${y})`}>
+            <g className="pet-fx-bit">
+              <circle r={Number(r) * 0.92} fill={String(c1)} opacity="0.16" />
+              {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => (
+                <g key={a} transform={`rotate(${a})`}>
+                  <path d={`M0 -5 L0 -${r}`} stroke={a % 60 === 0 ? String(c1) : String(c2)} strokeWidth={a % 60 === 0 ? "3" : "2.2"} strokeLinecap="round" />
+                  <circle cx="0" cy={-Number(r) - 2.5} r={a % 60 === 0 ? "2.4" : "1.8"} fill="#fff9d6" />
+                </g>
+              ))}
+              <circle r="5.5" fill="#fffbe0" stroke={String(c1)} strokeWidth="1.4" />
+            </g>
           </g>
         ))}
       </g>
