@@ -1235,11 +1235,11 @@ export default function App() {
   const answered = Object.keys(pAns).length + ORD.filter((q: OrdQ) => (pOrd[q.id] ?? []).length > 0).length;
 
   return (
-    <Page title="HSK 4 系统学习 · Học HSK 4 có hệ thống (中文–Tiếng Việt)" summary="按《HSK标准教程4》上下册 20 课整理：10 周学习计划、602 个生词（越南语释义 + 闪卡）、100 个语言点、水平测试和每课小测。· Theo 20 bài của giáo trình chuẩn HSK 4 (Quyển Thượng và Hạ): kế hoạch 10 tuần, 602 từ mới có nghĩa tiếng Việt và thẻ từ, 100 điểm ngữ pháp, bài kiểm tra trình độ và bài kiểm tra từng bài. HSK 3.0 bắt đầu áp dụng từ 13/12/2026, xem «Thông tin kỳ thi»." width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", icon: "plan", label: "学习计划 · Kế hoạch" }, { value: "read", icon: "read", label: "课文文章 · Bài khoá" }, { value: "lessons", icon: "lessons", label: "课程 · Bài học" }, { value: "quiz", icon: "quiz", label: "每课小测 · Tiểu trắc" }, { value: "listen", icon: "listen", label: "听力练习 · Luyện nghe" }, { value: "mock", icon: "mock", label: "全真模拟考 · Thi thử HSK 4" }, { value: "test", icon: "test", label: "随机测验 · Kiểm tra nhanh" }, { value: "exam", icon: "exam", label: "考试须知 · Thông tin thi" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物 · Thú cưng" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
+    <Page compact={tab !== "plan"} title="HSK 4 系统学习 · Học HSK 4 có hệ thống (中文–Tiếng Việt)" summary="按《HSK标准教程4》上下册 20 课整理：10 周学习计划、602 个生词（越南语释义 + 闪卡）、100 个语言点、水平测试和每课小测。· Theo 20 bài của giáo trình chuẩn HSK 4 (Quyển Thượng và Hạ): kế hoạch 10 tuần, 602 từ mới có nghĩa tiếng Việt và thẻ từ, 100 điểm ngữ pháp, bài kiểm tra trình độ và bài kiểm tra từng bài. HSK 3.0 bắt đầu áp dụng từ 13/12/2026, xem «Thông tin kỳ thi»." width="column" lang="zh-Hans">
+      <Segmented layout="grid" options={[{ value: "plan", icon: "plan", label: "学习计划", sub: "Kế hoạch" }, { value: "read", icon: "read", label: "课文文章", sub: "Bài khoá" }, { value: "lessons", icon: "lessons", label: "课程学习", sub: "Bài học" }, { value: "quiz", icon: "quiz", label: "每课小测", sub: "Tiểu trắc" }, { value: "listen", icon: "listen", label: "听力练习", sub: "Luyện nghe" }, { value: "mock", icon: "mock", label: "全真模拟", sub: "Thi thử 3.0" }, { value: "test", icon: "test", label: "随机测验", sub: "Kiểm tra" }, { value: "exam", icon: "exam", label: "考试须知", sub: "Thông tin" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物", sub: "Thú cưng" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
 
       {tab === "plan" ? (
-        <Section heading="10 周学习计划 · Kế hoạch học 10 tuần">
+        <Section icon="plan" heading="10 周学习计划 · Kế hoạch học 10 tuần">
           <div style={{ padding: "14px 16px", borderRadius: 18, background: "linear-gradient(135deg, rgba(var(--pr),.13), rgba(var(--pr),.05))", border: "1.5px solid rgba(var(--pr),.32)", marginBottom: 14, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ flex: "1 1 220px", minWidth: 0 }}>
               <div style={{ fontWeight: 900, fontSize: 15, color: "var(--head)" }}>HSK 4 全真模拟考（新版 3.0）· Thi thử HSK 4 chuẩn 3.0</div>
@@ -1267,7 +1267,19 @@ export default function App() {
           <Segmented options={[{ value: "words", label: "生词 · Từ mới", count: lw.length }, { value: "cards", label: "闪卡 · Thẻ từ" }, { value: "grammar", label: "语言点 · Ngữ pháp" }, { value: "texts", label: "课文 · Bài khóa" }]} value={view} onChange={(v: string) => setView(v)} />
           <div><Button label="本课听力练习（3套）· Luyện nghe bài này (3 đề)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
-            <Table columns={["汉字 · Chữ Hán", "拼音 · Pinyin", "词性 · Từ loại", "越南语 · Nghĩa tiếng Việt"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", <MeaningCell v={w.v} hv={w.hv} />])} align={["start", "start", "start", "start"]} />
+            <div className="vocab-cards">
+              {lw.map((w: Word, wi: number) => (
+                <div key={`${L}-w-${wi}`} className="vocab-card">
+                  <div className="vocab-top">
+                    <SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={32} />
+                    <span lang="zh-Hans" className="vocab-hanzi">{w.h}</span>
+                    <span className="vocab-pinyin">{w.p}</span>
+                    {w.pos ? <span className="vocab-pos">{w.pos}</span> : null}
+                  </div>
+                  <div className="vocab-meaning"><MeaningCell v={w.v} hv={w.hv} /></div>
+                </div>
+              ))}
+            </div>
           ) : null}
           {view === "cards" ? <Flashcards key={`fc-${L}`} words={lw} /> : null}
           {view === "grammar" ? (

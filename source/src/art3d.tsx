@@ -26,7 +26,7 @@ export const ACC_META: Record<string, AccMeta> = {
   puppy_sunhat:    { slot: "hat", scale: 0.48, dx: 0,  dy: 4,  wrap: true },
   santahat:        { slot: "hat", scale: 0.40, dx: 6,  dy: 4,  wrap: true },
   tiger_bandana:   { slot: "hat", scale: 0.38, dx: 0,  dy: 50, wrap: true },
-  d_bunny_hood:    { slot: "hat", scale: 0.44, dx: 0,  dy: 8,  wrap: true },
+  d_bunny_hood:    { slot: "hat", scale: 0.56, dx: 0,  dy: 74, wrap: true },
   cat_headphones:  { slot: "hat", scale: 0.48, dx: 0,  dy: 78, wrap: true },
 
   // Crowns, Tiaras & Wreaths — seated snugly on crown/forehead (never floating)
@@ -40,7 +40,7 @@ export const ACC_META: Record<string, AccMeta> = {
   bunnyears_bunny: { slot: "hat", scale: 0.28, dx: 0,  dy: 58 },
 
   // Halos
-  angel_wings:     { slot: "wings", scale: 0.65, dx: 0, dy: 175 },
+  angel_wings:     { slot: "hat", scale: 0.34, dx: 0,  dy: 24 },
   dragon_halo:     { slot: "hat", scale: 0.32, dx: 0,  dy: 26 },
 
   // Hairpins, Bows, Clips & Forehead Gems
@@ -71,19 +71,19 @@ export const ACC_META: Record<string, AccMeta> = {
   // Necklaces & Collars — seated on neck below chin
   bunny_pearl:     { slot: "neck", scale: 0.28, dx: 0, dy: 244 },
   kitten_bell:     { slot: "neck", scale: 0.17, dx: 0, dy: 276 },
-  puppy_bell:      { slot: "neck", scale: 0.17, dx: 0, dy: 278 },
+  puppy_bell:      { slot: "neck", scale: 0.24, dx: 0, dy: 274 },
 
-  // Held Items — held snugly in the pet's right paw
-  fan:             { slot: "hold", scale: 0.30, dx: 78, dy: 276 },
-  ny_fan_gold:     { slot: "hold", scale: 0.30, dx: 78, dy: 276 },
-  bouquet:         { slot: "hold", scale: 0.30, dx: 76, dy: 280 },
-  d_bouquet_rose:  { slot: "hold", scale: 0.30, dx: 76, dy: 280 },
-  d_boba_plush:    { slot: "hold", scale: 0.28, dx: 76, dy: 288 },
-  d_wand_star:     { slot: "hold", scale: 0.32, dx: 80, dy: 264 },
-  gift:            { slot: "hold", scale: 0.28, dx: 76, dy: 292 },
-  lantern:         { slot: "hold", scale: 0.30, dx: 80, dy: 282 },
-  lixi:            { slot: "hold", scale: 0.26, dx: 74, dy: 294 },
-  rose:            { slot: "hold", scale: 0.28, dx: 78, dy: 276 },
+  // Held Items — held cleanly in the pet's right paw, 100% clear of cheek & face!
+  fan:             { slot: "hold", scale: 0.25, dx: 114, dy: 308 },
+  ny_fan_gold:     { slot: "hold", scale: 0.25, dx: 114, dy: 308 },
+  bouquet:         { slot: "hold", scale: 0.26, dx: 112, dy: 310 },
+  d_bouquet_rose:  { slot: "hold", scale: 0.26, dx: 112, dy: 310 },
+  d_boba_plush:    { slot: "hold", scale: 0.24, dx: 110, dy: 316 },
+  d_wand_star:     { slot: "hold", scale: 0.27, dx: 116, dy: 300 },
+  gift:            { slot: "hold", scale: 0.24, dx: 110, dy: 318 },
+  lantern:         { slot: "hold", scale: 0.26, dx: 114, dy: 310 },
+  lixi:            { slot: "hold", scale: 0.23, dx: 108, dy: 318 },
+  rose:            { slot: "hold", scale: 0.25, dx: 114, dy: 308 },
 };
 
 // Fur tones per species for natural blinking eyelid overlay

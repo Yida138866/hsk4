@@ -2,7 +2,7 @@ import React from "react";
 
 export type UiGlyph =
   | "plan" | "read" | "lessons" | "quiz" | "listen" | "mock" | "test" | "exam" | "pet"
-  | "theme" | "music" | "edit" | "speaker" | "paw" | "words" | "cards" | "grammar" | "texts";
+  | "theme" | "music" | "edit" | "speaker" | "paw" | "timer" | "trophy" | "chart" | "bulb";
 
 export function NavIcon({ name, size = 18, active = false }: { name: UiGlyph; size?: number; active?: boolean }) {
   const s = { width: size, height: size, flex: "0 0 auto", display: "inline-block", verticalAlign: "middle", filter: active ? "drop-shadow(0 1px 2px rgba(0,0,0,0.22))" : "drop-shadow(0 1px 2px rgba(100,45,75,0.16))" } as React.CSSProperties;
@@ -130,6 +130,41 @@ export function NavIcon({ name, size = 18, active = false }: { name: UiGlyph; si
           <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={active ? "#fff" : "#ff7aa8"}/><stop offset="100%" stopColor={active ? "#ffe0ec" : "#e64980"}/></linearGradient></defs>
           <path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill={`url(#${id})`} />
           <path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke={`url(#${id})`} strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+      );
+    case "timer":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" style={s}>
+          <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={active ? "#fff" : "#ff9a62"}/><stop offset="100%" stopColor={active ? "#ffe5d6" : "#f05a5b"}/></linearGradient></defs>
+          <path d="M9 3h6" stroke={`url(#${id})`} strokeWidth="2.2" strokeLinecap="round"/>
+          <circle cx="12" cy="13.5" r="7.5" fill={`url(#${id})`} />
+          <path d="M12 9.5v4l2.8 1.8" fill="none" stroke={active ? "#e04a4b" : "#fff"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" style={s}>
+          <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#ffe066"/><stop offset="100%" stopColor="#f59f00"/></linearGradient></defs>
+          <path d="M7 4h10v5.5a5 5 0 0 1-10 0V4z" fill={`url(#${id})`} />
+          <path d="M7 6H4.5a2 2 0 0 0 0 4H7M17 6h2.5a2 2 0 0 1 0 4H17" fill="none" stroke="#f59f00" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M12 14.5v4M8.5 19.5h7" stroke="#e67700" strokeWidth="2.2" strokeLinecap="round"/>
+        </svg>
+      );
+    case "chart":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" style={s}>
+          <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#7cc6ff"/><stop offset="100%" stopColor="#7c4dff"/></linearGradient></defs>
+          <rect x="4" y="12" width="4" height="8" rx="1.8" fill="#ff85b3" />
+          <rect x="10" y="7" width="4" height="13" rx="1.8" fill={`url(#${id})`} />
+          <rect x="16" y="4" width="4" height="16" rx="1.8" fill="#5ce1b8" />
+        </svg>
+      );
+    case "bulb":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" style={s}>
+          <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fff07c"/><stop offset="100%" stopColor="#ffa94d"/></linearGradient></defs>
+          <path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1.1 1.4 1.2 2.4h5.6c.1-1 .5-1.8 1.2-2.4A6.5 6.5 0 0 0 12 3z" fill={`url(#${id})`} />
+          <path d="M9.5 19.5h5M10.5 21.5h3" stroke="#e67700" strokeWidth="2" strokeLinecap="round"/>
         </svg>
       );
     default:

@@ -1175,11 +1175,11 @@ export default function App() {
   const answered = Object.keys(pAns).length + ORD.filter((q: OrdQ) => (pOrd[q.id] ?? []).length > 0).length;
 
   return (
-    <Page title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", icon: "plan", label: "学习计划 · Study Plan" }, { value: "read", icon: "read", label: "课文文章 · Texts" }, { value: "lessons", icon: "lessons", label: "课程 · Lessons" }, { value: "quiz", icon: "quiz", label: "每课小测 · Quiz" }, { value: "listen", icon: "listen", label: "听力练习 · Listening" }, { value: "mock", icon: "mock", label: "全真模拟考 · Mock Exam" }, { value: "test", icon: "test", label: "随机测验 · Level Test" }, { value: "exam", icon: "exam", label: "考试须知 · Exam Info" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
+    <Page compact={tab !== "plan"} title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
+      <Segmented layout="grid" options={[{ value: "plan", icon: "plan", label: "学习计划", sub: "Study Plan" }, { value: "read", icon: "read", label: "课文文章", sub: "Texts" }, { value: "lessons", icon: "lessons", label: "课程学习", sub: "Lessons" }, { value: "quiz", icon: "quiz", label: "每课小测", sub: "Quiz" }, { value: "listen", icon: "listen", label: "听力练习", sub: "Listening" }, { value: "mock", icon: "mock", label: "全真模拟", sub: "Mock Exam" }, { value: "test", icon: "test", label: "随机测验", sub: "Level Test" }, { value: "exam", icon: "exam", label: "考试须知", sub: "Exam Info" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物", sub: "My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
 
       {tab === "plan" ? (
-        <Section heading="10 周学习计划">
+        <Section icon="plan" heading="10 周学习计划">
           <ProgressBar value={doneCount} total={totalDays} />
           <Select label="选择周" options={weekOpts} value={week} onChange={(v: string) => setWeek(v)} />
           <div>
@@ -1199,7 +1199,19 @@ export default function App() {
           <Segmented options={[{ value: "words", label: "生词", count: lw.length }, { value: "cards", label: "闪卡" }, { value: "grammar", label: "语言点" }, { value: "texts", label: "课文" }]} value={view} onChange={(v: string) => setView(v)} />
           <div><Button label="本课听力练习（3套）· Listening practice for this lesson (3 sets)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
-            <Table columns={["汉字", "拼音", "词性", "释义"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", w.m])} align={["start", "start", "start", "start"]} />
+            <div className="vocab-cards">
+              {lw.map((w: Word, wi: number) => (
+                <div key={`${L}-w-${wi}`} className="vocab-card">
+                  <div className="vocab-top">
+                    <SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={32} />
+                    <span lang="zh-Hans" className="vocab-hanzi">{w.h}</span>
+                    <span className="vocab-pinyin">{w.p}</span>
+                    {w.pos ? <span className="vocab-pos">{w.pos}</span> : null}
+                  </div>
+                  <div className="vocab-meaning">{w.m}</div>
+                </div>
+              ))}
+            </div>
           ) : null}
           {view === "cards" ? <Flashcards key={`fc-${L}`} words={lw} /> : null}
           {view === "grammar" ? (

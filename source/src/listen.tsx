@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // 听力练习 · Luyện nghe · Listening practice — 3 original sets per lesson in the HSK 4 listening format.
 // Audio: pre-recorded MP3 per line (female / male / announcer voices); falls back to the browser's zh-CN speech voice.
 import { useState, useEffect, useRef, ZH_FONT } from "./kit";
@@ -175,8 +176,8 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
   const controls = (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
       <div role="group" aria-label="mode" style={{ display: "flex", gap: 6 }}>
-        <button className="lmode-p" aria-pressed={mode === "p"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "p" })} style={pill(mode === "p")}>🎧 {vi ? "练习 · Luyện tập" : "练习 · Practice"}</button>
-        <button className="lmode-e" aria-pressed={mode === "e"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "e" })} style={pill(mode === "e")}>⏱️ {vi ? "考试 · Thi thử" : "考试 · Exam"}</button>
+        <button className="lmode-p" aria-pressed={mode === "p"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "p" })} style={{ ...pill(mode === "p"), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="listen" size={16} active={mode === "p"} /><span>{vi ? "练习 · Luyện tập" : "练习 · Practice"}</span></button>
+        <button className="lmode-e" aria-pressed={mode === "e"} disabled={!!set && (st.run || (answered > 0 && !done))} onClick={() => upd({ mode: "e" })} style={{ ...pill(mode === "e"), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="timer" size={16} active={mode === "e"} /><span>{vi ? "考试 · Thi thử" : "考试 · Exam"}</span></button>
       </div>
       <div role="group" aria-label="speed" style={{ display: "flex", gap: 4, alignItems: "center" }}>
         <span style={{ fontSize: 13, color: "var(--muted)", fontWeight: 700 }}>{vi ? "语速 · Tốc độ" : "语速 · Speed"}</span>
@@ -193,7 +194,7 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
     return (
       <section id="listen-top" className="listen" style={{ display: "flex", flexDirection: "column", gap: 12, fontFamily: `"Nunito", ${ZH_FONT}` }}>
         <div style={{ ...card, background: "var(--hero)" }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: "var(--head)" }} lang="zh-Hans">🎧 听力练习 · {vi ? "Luyện nghe" : "Listening practice"}</div>
+          <div style={{ fontSize: 20, fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 9 }} lang="zh-Hans"><span className="sec-icon-badge"><NavIcon name="listen" size={18} active /></span><span>听力练习 · {vi ? "Luyện nghe" : "Listening practice"}</span></div>
           <div style={{ fontSize: 13.5, color: "var(--ink-c)", lineHeight: "20px", marginTop: 6 }}>{vi ? "Mỗi bài có 3 đề, mỗi đề 10 câu theo đúng 3 phần của đề nghe HSK 4: đúng/sai, hội thoại ngắn, hội thoại dài/đoạn văn. Nội dung tự soạn, dùng từ mới của bài. «Luyện tập»: nghe lại bao nhiêu lần cũng được. «Thi thử»: mỗi câu phát đúng 2 lần, tự chuyển câu như khi thi thật." : "Each lesson has 3 sets of 10 questions in the three parts of the HSK 4 listening paper: true/false, short dialogues, long dialogues/passages. Original content using the lesson's words. Practice: replay as often as you like. Exam: each item plays exactly twice and moves on automatically, like the real test."}</div>
           <div className="listen-summary" style={{ fontSize: 13, color: "var(--head)", fontWeight: 800, marginTop: 8 }}>{vi ? `Đã làm ${all}/${LSETS.length} đề` : `Done ${all}/${LSETS.length} sets`}{rec.tn ? (vi ? ` · Tỉ lệ đúng ${Math.round((rec.tc / rec.tn) * 100)}%` : ` · Accuracy ${Math.round((rec.tc / rec.tn) * 100)}%`) : ""}</div>
         </div>
@@ -215,8 +216,8 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
               </div>
               <div lang="zh-Hans" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>{s.w.slice(0, 10).map((w) => <span key={w} style={{ fontSize: 12, fontFamily: ZH_FONT, padding: "2px 8px", borderRadius: 9999, background: "rgba(var(--chip),0.8)", color: "var(--head)" }}>{w}</span>)}{s.w.length > 10 ? <span style={{ fontSize: 12, color: "var(--muted)" }}>+{s.w.length - 10}</span> : null}</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button className="listen-open" onClick={() => open(s.id, "p")} style={pill(true)}>🎧 {vi ? "练习 · Luyện tập" : "练习 · Practice"}</button>
-                <button className="listen-exam" onClick={() => open(s.id, "e")} style={pill(false)}>⏱️ {vi ? "考试 · Thi thử" : "考试 · Exam"}</button>
+                <button className="listen-open" onClick={() => open(s.id, "p")} style={{ ...pill(true), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="listen" size={16} active /><span>{vi ? "练习 · Luyện tập" : "练习 · Practice"}</span></button>
+                <button className="listen-exam" onClick={() => open(s.id, "e")} style={{ ...pill(false), display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="timer" size={16} /><span>{vi ? "考试 · Thi thử" : "考试 · Exam"}</span></button>
               </div>
             </div>); })}
           {!lsets.length ? <div style={{ ...card, fontSize: 14 }}>{vi ? "Bài này chưa có đề nghe." : "No listening sets for this lesson yet."}</div> : null}
@@ -263,7 +264,7 @@ export function ListenTab({ lang, lesson, onLesson, lessonOpts }: { lang: "vi" |
             return (
               <div key={i} id={`li-${i}`} className={`listen-item${reveal ? " revealed" : ""}`} style={{ ...card, scrollMarginTop: exam && !done ? 150 : 12, outline: cur ? "3px solid rgba(var(--pr),0.55)" : "none", display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  {!exam || done ? <button className="listen-play" aria-label="play" onClick={() => playPractice(i)} style={{ ...pill(playing === i), width: 44, height: 44, padding: 0, flex: "0 0 auto", fontSize: 16 }}>{playing === i ? "■" : "▶"}</button> : <div style={{ width: 44, height: 44, flex: "0 0 auto", borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: cur ? "linear-gradient(135deg,var(--g1),var(--g2))" : "rgba(var(--chip),0.8)", color: cur ? "#fff" : "var(--muted)", fontSize: 18 }}>{cur ? "🔊" : "🎧"}</div>}
+                  {!exam || done ? <button className="listen-play" aria-label="play" onClick={() => playPractice(i)} style={{ ...pill(playing === i), width: 44, height: 44, padding: 0, flex: "0 0 auto", fontSize: 16 }}>{playing === i ? "■" : "▶"}</button> : <div style={{ width: 44, height: 44, flex: "0 0 auto", borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: cur ? "linear-gradient(135deg,var(--g1),var(--g2))" : "rgba(var(--chip),0.8)", color: cur ? "#fff" : "var(--muted)", fontSize: 18 }}>{cur ? <NavIcon name="speaker" size={18} active /> : <NavIcon name="listen" size={18} />}</div>}
                   <div style={{ fontWeight: 800, color: "var(--head)", fontSize: 14 }}>{it.qs.length > 1 ? `${first}–${first + it.qs.length - 1}` : first}{it.p === 3 ? <span style={{ fontWeight: 600, color: "var(--muted)", marginLeft: 6 }} lang="zh-Hans">{vi ? (it.segs.some((g) => g.sp) ? "对话 · hội thoại" : "短文 · đoạn văn") : (it.segs.some((g) => g.sp) ? "对话 · dialogue" : "短文 · passage")}</span> : null}</div>
                 </div>
                 {it.qs.map((q, k) => {

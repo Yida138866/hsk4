@@ -525,3 +525,211 @@ main table tbody tr:hover td {
   48% { transform: translateY(-6px) scale(0.97, 1.03); }
   72% { transform: translateY(-18px) scale(1.07) rotate(4deg); }
 }
+
+/* ===== v3 Full Site-Wide Redesign: Two-Part Hero Banner, 3-Col Icon Nav Grid, Stacked Vocab Cards & Unified Screen Polish ===== */
+.hero-v3 {
+  padding: 0 !important;
+}
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: 184px;
+  overflow: hidden;
+  background: var(--hero);
+}
+.hero-banner .hero-art-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+:root:not([data-theme]) .hero-banner .hero-art-sakura,
+html[data-theme="sakura"] .hero-banner .hero-art-sakura {
+  opacity: 1;
+}
+html[data-theme="love"] .hero-banner .hero-art-love {
+  opacity: 1;
+}
+html.has-bg .hero-banner .hero-art-bg { opacity: 0 !important; }
+.hero-banner-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 52px;
+  background: linear-gradient(180deg, transparent 0%, rgba(var(--sf), 0.96) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-body {
+  position: relative;
+  z-index: 2;
+  padding: 4px 16px 16px;
+  margin-top: -24px;
+}
+.hero-mascot-wrap {
+  margin-top: -18px;
+  flex: 0 0 auto;
+}
+.hero-intro-box {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 18px;
+  background: rgba(var(--chip), 0.58);
+  border: 1px solid rgba(var(--bd), 0.45);
+}
+
+/* Tidy 3-Column Icon Tile Navigation Grid (works cleanly at 360px in VI & EN!) */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px;
+  border-radius: 26px;
+  background: rgba(var(--sf), 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(var(--bd), 0.65);
+  box-shadow: 0 10px 28px rgba(var(--sh), 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.nav-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 6px 9px;
+  border-radius: 18px;
+  border: 1px solid rgba(var(--pr), 0.12);
+  background: rgba(var(--chip), 0.72);
+  color: var(--head);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  min-width: 0;
+  box-shadow: 0 2px 6px rgba(var(--sh), 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.nav-tile-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(var(--sh), 0.10);
+  margin-bottom: 1px;
+}
+.nav-tile-zh {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.nav-tile-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  opacity: 0.76;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.nav-tile-on {
+  border-color: transparent !important;
+  background: linear-gradient(145deg, var(--g1), var(--g2)) !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 18px rgba(var(--pr), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+.nav-tile-on .nav-tile-ico {
+  background: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+.nav-tile-on .nav-tile-sub {
+  opacity: 0.92;
+}
+
+/* Polished Section Header Icon Badge */
+.sec-head {
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(var(--bd), 0.42);
+}
+.sec-icon-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--g1), var(--g2));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(var(--pr), 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Mobile-Friendly Stacked Porcelain Vocabulary Cards (replaces cramped 4-column table!) */
+.vocab-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.vocab-card {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(var(--sf), 0.98), rgba(var(--chip), 0.52));
+  border: 1.5px solid rgba(var(--bd), 0.55);
+  box-shadow: 0 4px 12px rgba(var(--sh), 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vocab-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vocab-hanzi {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--head);
+  line-height: 1.2;
+}
+.vocab-pinyin {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--acc);
+}
+.vocab-pos {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--head);
+  background: rgba(var(--pr), 0.11);
+  padding: 2px 8px;
+  border-radius: 9999;
+  margin-left: auto;
+}
+.vocab-meaning {
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink-c);
+  padding-left: 40px;
+}
+
+/* Unified Porcelain Polish for Study Plan, Quiz, Listening, Reader, Random Test, Mock Exam & Pet Page */
+main section.card button:not(.kbtn):not(.pet-poop):not([aria-label="pet"]) {
+  transition: transform 150ms cubic-bezier(.22,1,.36,1), box-shadow 160ms ease, background 160ms ease;
+}
+main section.card button:not(.kbtn):not(.pet-poop):not([aria-label="pet"]):active {
+  transform: scale(0.985);
+}
+.pet-stats-grid > div {
+  border-radius: 18px !important;
+  transition: transform 160ms ease;
+}

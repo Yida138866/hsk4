@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // 随机水平测验: random 30-question level test drawn from a ~2,100-item bank (lessons 1–20).
 import { useState, useEffect, ZH_FONT, Sparkle } from "./kit";
 import { loveCheer } from "./love";
@@ -117,7 +118,7 @@ export function RandomTest({ lang }: { lang: "vi" | "en" }) {
   const pill = (on: boolean) => ({ cursor: "pointer", border: on ? "none" : "1.5px solid rgba(var(--pr),0.3)", borderRadius: 9999, padding: "11px 20px", fontFamily: "inherit", fontSize: 15, fontWeight: 800, background: on ? "linear-gradient(135deg,var(--g1),var(--g2))" : "var(--sf-c)", color: on ? "#fff" : "var(--head)", boxShadow: on ? "0 5px 14px rgba(var(--pr),0.3)" : "none" } as const);
   return (
     <section id="rtest-top" className="card" style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 16px", borderRadius: 24, background: "rgba(var(--sf),0.92)", boxShadow: "0 8px 26px rgba(var(--sh),0.12)", border: "1.5px solid rgba(var(--bd),0.55)", minWidth: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 800, color: "var(--head)" }}><span aria-hidden style={{ color: "var(--acc)", marginRight: 6 }}>✿</span>{vi ? "随机水平测验 · Kiểm tra ngẫu nhiên" : "随机水平测验 · Random Level Test"}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, lineHeight: "28px", fontWeight: 900, color: "var(--head)", display: "flex", alignItems: "center", gap: 10 }}><span className="sec-icon-badge"><NavIcon name="test" size={18} active /></span><span>{vi ? "随机水平测验 · Kiểm tra ngẫu nhiên" : "随机水平测验 · Random Level Test"}</span></h2>
       <div style={{ padding: "12px 14px", borderRadius: 18, background: "linear-gradient(135deg,var(--sf2),var(--sf2))", color: "var(--ink-c)", fontSize: 14, lineHeight: "21px" }}>
         <Sparkle color="#c58bff" /> {vi
           ? `Ngân hàng ${BANK.length} câu hỏi phủ bài 1–20: nghĩa từ (${counts.meaning}), chọn từ (${counts.hanzi}), pinyin/thanh điệu (${counts.pinyin}), điền từ (${counts.fill}), ngữ pháp & chọn câu đúng (${counts.grammar}), đọc hiểu (${counts.reading}). Mỗi lần bấm sẽ rút ngẫu nhiên 30 câu, chia đều các bài và các dạng. Câu đọc hiểu/điền từ lấy từ bài khoá luyện tập của trang này.`
@@ -169,7 +170,7 @@ export function RandomTest({ lang }: { lang: "vi" | "en" }) {
                   <div lang="zh-Hans" style={{ fontFamily: it.ty === "hanzi" ? "inherit" : ZH_FONT, fontSize: 17 }}>{it.stem}</div>
                   <div style={{ color: "var(--t-danger)" }}>✗ {ch === undefined ? (vi ? "(chưa trả lời)" : "(no answer)") : it.opts[d.perm[ch]]}</div>
                   <div style={{ color: "var(--ok)", fontWeight: 700 }}>✓ {it.opts[0]}</div>
-                  <div style={{ color: "var(--ink-c)", marginTop: 2 }}>💡 {it.ex}</div>
+                  <div style={{ color: "var(--ink-c)", marginTop: 2 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><NavIcon name="bulb" size={15} /><span>{it.ex}</span></span></div>
                 </div>
                 {it.au ? <SpeakBtn items={[[it.au[0], it.au[1], "rv:" + d.id]]} k={"rv:" + d.id} size={34} label={vi ? "Nghe phát âm" : "Play audio"} /> : null}
               </div>); })}
