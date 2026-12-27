@@ -1,6 +1,8 @@
 // Upgraded kawaii chibi sticker-style pet artwork (inline SVG): bunny, panda, kitten, tiger, dragon, puppy × 5 stages, with outfits, accessories, rooms.
 import { useState, useEffect, useRef } from "./kit";
 import type { ReactNode } from "./kit";
+import { ExtraOutfit, ExtraAcc, ExtraHold, RefreshedRoomBg, RefreshedFurn, ActionFx, FancyAoDai } from "./petart_extra";
+import { EXTRA_CUSTOM_ICONS, ExtraItemIcon } from "./peticons";
 
 export type Kind = "bunny" | "panda" | "kitten" | "tiger" | "dragon" | "puppy";
 export const KINDS: Kind[] = ["bunny", "panda", "kitten", "tiger", "dragon", "puppy"];
@@ -144,9 +146,10 @@ function Face({ k, stage, mood, g, anim = true }: { k: Kind; stage: number; mood
       {k === "panda" ? <ellipse cx={cx} cy={ey} rx={rx + 2} ry={ry + 1.8} fill="#ffffff" /> : null}
       <ellipse cx={cx} cy={ey} rx={rx} ry={ry} fill={`url(#${g}eye)`} />
       <path d={`M${cx - rx * 0.72} ${ey + ry * 0.28} A${rx * 0.78} ${ry * 0.65} 0 0 0 ${cx + rx * 0.72} ${ey + ry * 0.28} A${rx * 0.9} ${ry * 0.45} 0 0 1 ${cx - rx * 0.72} ${ey + ry * 0.28} Z`} fill={p.irisLo} opacity="0.65" />
-      <circle cx={cx - 2.3} cy={ey - 3.2} r={stage >= 3 ? 3.1 : 2.6} fill="#ffffff" />
-      <circle cx={cx + 2.5} cy={ey + 2.6} r={stage >= 3 ? 1.45 : 1.2} fill="#ffffff" opacity="0.95" />
-      <circle cx={cx + 2.7} cy={ey - 2.8} r="0.95" fill="#ffffff" opacity="0.9" />
+      <ellipse cx={cx} cy={ey - ry * 0.45} rx={rx * 0.72} ry={ry * 0.3} fill="#ffffff" opacity="0.18" />
+      <circle cx={cx - 2.4} cy={ey - 3.3} r={stage >= 3 ? 3.25 : 2.75} fill="#ffffff" />
+      <circle cx={cx + 2.5} cy={ey + 2.7} r={stage >= 3 ? 1.55 : 1.25} fill="#ffffff" opacity="0.96" />
+      <path d={`M${cx + 2.6} ${ey - 4.1} l0.65 1.35 l1.35 0.65 l-1.35 0.65 l-0.65 1.35 l-0.65 -1.35 l-1.35 -0.65 l1.35 -0.65 z`} fill="#fff9d6" opacity="0.95" />
       {stage >= 2 && k !== "panda" ? (
         <g stroke={INK} strokeWidth="1.6" strokeLinecap="round" fill="none">
           <path d={left ? `M${cx - rx + 0.5} ${ey - 2} q-2.2 -2 -4.2 -3.2` : `M${cx + rx - 0.5} ${ey - 2} q2.2 -2 4.2 -3.2`} />
@@ -195,8 +198,10 @@ function Face({ k, stage, mood, g, anim = true }: { k: Kind; stage: number; mood
           <path d="M73 82 q6 2 11 4.5" /><path d="M127 82 q-6 2 -11 4.5" />
         </g>
       ) : null}
-      <ellipse cx="66" cy="108" rx={great ? 10 : 8.5} ry={great ? 5.5 : 4.8} fill={`url(#${g}cheek)`} />
-      <ellipse cx="134" cy="108" rx={great ? 10 : 8.5} ry={great ? 5.5 : 4.8} fill={`url(#${g}cheek)`} />
+      <ellipse cx="66" cy="108" rx={great ? 10.5 : 9} ry={great ? 5.8 : 5} fill={`url(#${g}cheek)`} />
+      <ellipse cx="134" cy="108" rx={great ? 10.5 : 9} ry={great ? 5.8 : 5} fill={`url(#${g}cheek)`} />
+      <circle cx="63.5" cy="106.5" r="1.35" fill="#ffffff" opacity="0.72" />
+      <circle cx="131.5" cy="106.5" r="1.35" fill="#ffffff" opacity="0.72" />
       {great && !sad ? (
         <g stroke="#ff6b9d" strokeWidth="1.2" strokeLinecap="round" opacity="0.7">
           <path d="M63 109 l2 -3 M67 109 l2 -3 M131 109 l2 -3 M135 109 l2 -3" />
@@ -245,44 +250,7 @@ function Face({ k, stage, mood, g, anim = true }: { k: Kind; stage: number; mood
   );
 }
 
-function AoDai({ main, hi, lo, trim, pants, pantsLo, stroke, flower, flowerCenter }: {
-  main: string; hi: string; lo: string; trim: string; pants: string; pantsLo: string; stroke: string; flower: string; flowerCenter: string;
-}) {
-  return (
-    <g>
-      {/* Flowing wide-leg silk trousers (quan lua) peeking along both side slits */}
-      <path d="M74 166 L65 196 Q77 199 88 195 L90 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M126 166 L135 196 Q123 199 112 195 L110 172 Z" fill={pants} stroke={pantsLo} strokeWidth="1.5" strokeLinejoin="round" />
-      {/* Back flap (ta sau) peeking softly behind */}
-      <path d="M76 156 L70 191 Q100 197 130 191 L124 156 Z" fill={lo} stroke={stroke} strokeWidth="1.35" strokeLinejoin="round" />
-      {/* Raglan sleeves */}
-      <path d="M76 132 C68 139, 67 150, 74 155 L82 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M124 132 C132 139, 133 150, 126 155 L118 149 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      {/* Seamless fitted bodice flowing continuously into long front flap (ta truoc) */}
-      <path d="M84 131 L77 148 C80 153, 80 167, 75 196 Q100 202 125 196 C120 167, 120 153, 123 148 L116 131 Q100 137 84 131 Z" fill={main} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
-      {/* Subtle silk drape highlight */}
-      <path d="M88 152 C87 168, 85 182, 84 193" fill="none" stroke={hi} strokeWidth="3.2" strokeLinecap="round" opacity="0.38" />
-      {/* Traditional diagonal side-button closure (khuy ao dai) */}
-      <path d="M101 135 Q114 141 118.5 154" fill="none" stroke={trim} strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="109" cy="139" r="1.4" fill={trim} />
-      <circle cx="114.5" cy="145" r="1.4" fill={trim} />
-      <circle cx="117.5" cy="151" r="1.4" fill={trim} />
-      {/* High Mandarin stand collar (co ao dai) */}
-      <path d="M87 128 Q100 133 113 128 L114 135 Q100 140 86 135 Z" fill={main} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M88 129.5 Q100 134 112 129.5" fill="none" stroke={trim} strokeWidth="1.6" strokeLinecap="round" />
-      {/* Delicate lotus / mai blossom embroidery */}
-      <g transform="translate(95 166)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.4" rx="2.1" ry="3.4" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
-      </g>
-      <g transform="translate(107 179) scale(0.76)">
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-3.4" rx="2.1" ry="3.4" transform={`rotate(${a})`} fill={flower} />)}
-        <circle r="1.8" fill={flowerCenter} />
-      </g>
-      <path d="M98 170 q5 4 7 8" fill="none" stroke={trim} strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
-    </g>
-  );
-}
+const AoDai = FancyAoDai;
 
 function Outfit({ id, stage }: { id?: string; stage: number }) {
   if (!id) {
@@ -551,7 +519,7 @@ function Outfit({ id, stage }: { id?: string; stage: number }) {
       </g>
     );
   }
-  return null;
+  return <ExtraOutfit id={id} />;
 }
 
 function Acc({ id, k }: { id?: string; k: Kind }) {
@@ -829,7 +797,7 @@ function Acc({ id, k }: { id?: string; k: Kind }) {
       </g>
     );
   }
-  return null;
+  return <ExtraAcc id={id} k={k} />;
 }
 
 export function Hold({ id }: { id?: string }) {
@@ -841,7 +809,7 @@ export function Hold({ id }: { id?: string }) {
   if (id === "rose") return g(<g transform="rotate(-10)"><path d="M0 0 v28" stroke="#53b06b" strokeWidth="2.8" strokeLinecap="round" /><path d="M0 13 q-9 -4 -11 4 q7 2 11 -4" fill="#6ccf9a" /><circle cx="0" cy="-4" r="8.5" fill="#e8384f" stroke="#b8213a" strokeWidth="1.2" /><path d="M-4.5 -6 q4.5 -5.5 9 0 q-4.5 4.5 -9 0" fill="#ff7383" /><path d="M-3 -3 q3 3 6 0" stroke="#b8213a" strokeWidth="1.3" fill="none" /></g>);
   if (id === "bouquet") return g(<g><path d="M-13 4 L0 30 L13 4 Z" fill="#c58bff" stroke="#9960d6" strokeWidth="1.4" strokeLinejoin="round" /><path d="M-4 20 l4 4 l4 -4" fill="#ffd36e" />{[[-7.5, -6, "#ff8cc0"], [0, -11.5, "#ffd36e"], [7.5, -6, "#ff6f91"]].map(([x, y, c], i) => <g key={i}><path d={`M${x} ${Number(y) + 6} V6`} stroke="#5cb874" strokeWidth="1.9" /><path d={`M${Number(x) - 4.8} ${y} q0 7.5 4.8 7.5 q4.8 0 4.8 -7.5 l-2.4 2.8 l-2.4 -3.8 l-2.4 3.8z`} fill={String(c)} /></g>)}</g>);
   if (id === "gift") return g(<g><rect x="-12" y="-7" width="24" height="20" rx="3" fill="#7ad8c8" stroke="#4ba898" strokeWidth="1.3" /><rect x="-14" y="-12" width="28" height="6.5" rx="2" fill="#5cc0b0" stroke="#4ba898" strokeWidth="1.2" /><rect x="-2.8" y="-12" width="5.6" height="25" fill="#ff5fa2" /><path d="M0 -12 q-9 -11 -11 -2 q4 4 11 2 q7 2 11 -2 q-2 -9 -11 2" fill="#ff8cc0" stroke="#d44583" strokeWidth="1" /></g>);
-  return null;
+  return <ExtraHold id={id} />;
 }
 
 export function usePetAct(opts: { anim?: boolean; lite?: boolean; mood?: string; egg?: boolean; tap?: number; care?: { seq: number; act: string } }) {
@@ -867,7 +835,7 @@ export function usePetAct(opts: { anim?: boolean; lite?: boolean; mood?: string;
   }, [opts.tap]);
   useEffect(() => {
     if (!opts.care?.seq || !opts.anim || reduce()) return;
-    play(opts.care.act, 1050);
+    play(opts.care.act, opts.care.act.startsWith("act_") ? 1550 : 1050);
   }, [opts.care?.seq]);
   useEffect(() => {
     if (!opts.anim || reduce()) return;
@@ -928,15 +896,8 @@ export function Room({ id, furn, children }: { id?: string; furn?: string[]; chi
         <linearGradient id={`${rg}teye`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#261433" /><stop offset="70%" stopColor="#452757" /><stop offset="100%" stopColor="#a86b4c" /></linearGradient>
         <linearGradient id={`${rg}tbow`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffb3d1" /><stop offset="100%" stopColor="#ff6fa8" /></linearGradient>
       </defs>
-      {id && bg[id] ? bg[id] : <rect width="200" height="220" fill={`url(#${rg}rbg)`} />}
-      {furn?.includes("rug") ? <ellipse cx="100" cy="202" rx="70" ry="12" fill="#ffc2dc" opacity="0.7" /> : null}
-      {furn?.includes("bed") ? <g><rect x="8" y="168" width="54" height="36" rx="8" fill="#ffb3d1" /><rect x="12" y="164" width="22" height="14" rx="5" fill="#fff" /><path d="M8 184 h54" stroke="#ff8cc0" strokeWidth="3" /></g> : null}
-      {furn?.includes("clock") ? <g transform="translate(30 56)"><ellipse cx="-8" cy="-14" rx="4.2" ry="8" fill="#ffc2dc" /><ellipse cx="8" cy="-14" rx="4.2" ry="8" fill="#ffc2dc" /><ellipse cx="-8" cy="-14" rx="1.8" ry="4" fill="#ffe4f0" /><ellipse cx="8" cy="-14" rx="1.8" ry="4" fill="#ffe4f0" /><circle r="13" fill="#fffaf5" stroke="#ff8cc0" strokeWidth="2.5" /><circle cx="0" cy="-7.5" r="1.1" fill="#ff8cc0" /><circle cx="7.5" cy="0" r="1.1" fill="#ff8cc0" /><circle cx="0" cy="7.5" r="1.1" fill="#ff8cc0" /><circle cx="-7.5" cy="0" r="1.1" fill="#ff8cc0" /><path d="M0 -6.5 v6.5 l5.2 3" fill="none" stroke="#8f2160" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle r="1.6" fill="#ff8cc0" /></g> : null}
-      {furn?.includes("plant") ? <g><path d="M3 206 h16 l-2.5 -20 h-11z" fill="#f2a679" /><path d="M11 186 q-13 -20 -4 -34 q8 12 4 34 q3 -20 12 -24 q-1 14 -12 24" fill="#6ccf9a" /></g> : null}
-      {furn?.includes("desk") ? <g><rect x="140" y="178" width="58" height="8" rx="3" fill="#e0a87a" /><path d="M146 186 v20 M192 186 v20" stroke="#c98c5e" strokeWidth="5" /><rect x="148" y="166" width="14" height="12" rx="2" fill="#ff8cc0" /><rect x="164" y="170" width="16" height="8" rx="2" fill="#8fb8ff" /></g> : null}
-      {furn?.includes("lamp") ? (furn?.includes("desk")
-        ? <g><path d="M186 178 v-10" stroke="#c58bff" strokeWidth="3.2" strokeLinecap="round" /><path d="M176 168 h20 l-4 -12 h-12z" fill="#ffd36e" /></g>
-        : <g><path d="M170 206 h18 M179 206 v-50" stroke="#c58bff" strokeWidth="4" strokeLinecap="round" /><path d="M164 160 h30 l-6 -20 h-18z" fill="#ffd36e" /></g>) : null}
+      {RefreshedRoomBg({ id, rg }) || (id && bg[id] ? bg[id] : <rect width="200" height="220" fill={`url(#${rg}rbg)`} />)}
+      <RefreshedFurn furn={furn} rg={rg} />
       {furn?.includes("plushie") ? <g transform="translate(36 206)">
         <ellipse cx="0" cy="3.6" rx="17.5" ry="5.2" fill={`url(#${rg}tsh)`} />
         <ellipse cx="-10.8" cy="2.1" rx="8.4" ry="5.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
@@ -1062,6 +1023,7 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
         <g className="pet-fx-bit"><circle cx="122" cy="146" r="7" fill="rgba(190,240,255,0.65)" stroke="#88d8f5" strokeWidth="1.4" /></g>
         <g className="pet-fx-bit"><circle cx="76" cy="152" r="5.5" fill="rgba(210,248,255,0.7)" stroke="#9ae2fa" strokeWidth="1.4" /></g>
       </g>
+      <ActionFx />
     </g>
   ) : null;
 
@@ -1182,7 +1144,7 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
           <g className="pet-ears"><Ears k={kind} g={g} /></g>
 
           <path d="M100 52 C127 52, 146 67, 148 91 C150 115, 132 135, 100 135 C68 135, 50 115, 52 91 C54 67, 73 52, 100 52 Z" fill={`url(#${g}body)`} stroke={p.stroke} strokeWidth="2.3" strokeLinejoin="round" />
-          <ellipse cx="83" cy="67" rx="14" ry="5" transform="rotate(-16 83 67)" fill="rgba(255,255,255,0.24)" />
+          <ellipse cx="82" cy="66" rx="16" ry="5.5" transform="rotate(-16 82 66)" fill="rgba(255,255,255,0.42)" /><ellipse cx="118" cy="64" rx="6" ry="2.6" transform="rotate(14 118 64)" fill="rgba(255,255,255,0.32)" />
 
           <Face k={kind} stage={stage} mood={mood} g={g} anim={anim} />
           <g className="pet-ears-front"><EarsFront k={kind} g={g} /></g>
@@ -1241,14 +1203,15 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
         ) : null}
       </g>
       </g>
-      {fx}
+      <g className={act ? "pet-act-" + act : undefined}>{fx}</g>
     </g>
   );
 }
 
 
-export const CUSTOM_ICONS = new Set(["matcha", "pho", "baozi", "banhmi", "strawberry"]);
+export const CUSTOM_ICONS = new Set(["matcha", "pho", "baozi", "banhmi", "strawberry", ...EXTRA_CUSTOM_ICONS]);
 export function ItemIcon({ id, fallback, size = 24 }: { id?: string; fallback: string; size?: number }) {
+  if (id && EXTRA_CUSTOM_ICONS.has(id)) return <ExtraItemIcon id={id} size={size} />;
   if (id === "matcha") {
     return (
       <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle" }}>

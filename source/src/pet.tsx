@@ -2,6 +2,7 @@
 import { useState, useEffect, ZH_FONT } from "./kit";
 import type { ReactNode } from "./kit";
 import { PetArt, PoopSvg, Room, usePetAct, ItemIcon, CUSTOM_ICONS } from "./petart";
+import { UiIcon } from "./peticons";
 import type { Kind, Equip } from "./petart";
 import { speakSeq, SpeakBtn } from "./audio";
 import { LINES } from "./pet_lines";
@@ -13,8 +14,9 @@ import { useDockState } from "./dock";
 import type { CardData } from "./petcard";
 
 declare const __PET__: boolean;
+declare const __PET_KEY__: string;
 export const PET_ON = typeof __PET__ !== "undefined" && __PET__;
-const KEY = "hsk4-pet-v1";
+const KEY = typeof __PET_KEY__ === "string" ? __PET_KEY__ : "hsk4-pet-v1";
 const LANG: "vi" | "en" = typeof location !== "undefined" && /\/en\/?/.test(location.pathname) ? "en" : "vi";
 const VI = LANG === "vi";
 
@@ -132,7 +134,7 @@ function syncCare(s: St, now = Date.now()): boolean {
   return true;
 }
 let loadedChanged = false;
-function load(): St { try { const r = window.localStorage.getItem(KEY); if (r) { const m = migrate(JSON.parse(r)); loadedChanged = syncCare(m) || !JSON.parse(r).careAt; return m; } } catch (e) { /* storage unavailable */ } return fresh(); }
+function load(): St { try { const r = window.localStorage.getItem(KEY) || (KEY !== "hsk4-pet-v1" ? window.localStorage.getItem("hsk4-pet-v1") : null); if (r) { const m = migrate(JSON.parse(r)); loadedChanged = syncCare(m) || !JSON.parse(r).careAt; return m; } } catch (e) { /* storage unavailable */ } return fresh(); }
 let S: St = typeof window !== "undefined" ? load() : fresh();
 const subs = new Set<() => void>();
 function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } subs.forEach((f) => f()); }
@@ -270,7 +272,7 @@ function claim(k: string, perDay: boolean): boolean { const t = today(); const p
 function graduate() {
   if (S.gradDone) return;
   S.gradDone = true; S.gradDate = today();
-  SHOP.forEach((i) => { if (i.cat !== "food" && !i.ev && !S.owned.includes(i.id)) S.owned.push(i.id); });
+  SHOP.forEach((i) => { if (i.cat !== "food" && i.cat !== "action" && !i.ev && !i.limited && !i.daily && !S.owned.includes(i.id)) S.owned.push(i.id); });
   toast(VI ? "🎓 Tốt nghiệp! Mở khoá TẤT CẢ phụ kiện, trang phục, phòng và nội thất (trừ quà giới hạn dịp lễ) 🎁" : "🎓 Graduated! ALL accessories, outfits, rooms and furniture unlocked (festival-limited gifts excepted) 🎁", "gift");
 }
 function finish(parts: string[]) {
@@ -397,7 +399,7 @@ export function adopt(kind: Kind, rawName: string) {
 function keepAcross(): Partial<St> { return { stars: S.stars, hearts: S.hearts, owned: S.owned, earned: S.earned, grads: S.grads, stats: S.stats, gifts: S.gifts, ciLast: S.ciLast, ciStreak: S.ciStreak, ciMax: S.ciMax, ciDays: S.ciDays, pq: S.pq, claims: S.claims, day: S.day, dayXp: S.dayXp, best: S.best }; }
 
 // ---------- shop & badges ----------
-type Item = { ev?: string; pet?: Kind; id: string; cat: "acc" | "outfit" | "food" | "room" | "furn" | "hold"; zh: string; vi: string; en: string; s?: number; h?: number; happy?: number; fill?: number; icon: string };
+type Item = { ev?: string; limited?: boolean; daily?: boolean; pet?: Kind; id: string; cat: "acc" | "outfit" | "food" | "room" | "furn" | "hold" | "action"; zh: string; vi: string; en: string; s?: number; h?: number; happy?: number; fill?: number; icon: string };
 export const SHOP: Item[] = [
   // Accessories: 5 common + 3 exclusive per pet (8 per pet)
   { id: "bow", cat: "acc", zh: "蝴蝶结", vi: "Nơ xinh", en: "Bow", s: 15, icon: "🎀" },
@@ -492,7 +494,89 @@ export const SHOP: Item[] = [
   { ev: "xmas", id: "santahat", cat: "acc", zh: "圣诞帽", vi: "Mũ Noel", en: "Santa hat", icon: "🎅" },
   { ev: "xmas", id: "gift", cat: "hold", zh: "礼物盒", vi: "Hộp quà", en: "Gift box", icon: "🎁" },
   { ev: "xmas", id: "snowroom", cat: "room", zh: "雪景房间", vi: "Phòng tuyết", en: "Snowy room", icon: "❄️" },
+  // --- New permanent Accessories (8) ---
+  { id: "cherry_clip", cat: "acc", zh: "樱桃发卡", vi: "Kẹp anh đào", en: "Cherry hairclip", s: 28, icon: "🍒" },
+  { id: "ribbon_silk", cat: "acc", zh: "丝带发结", vi: "Nơ lụa dài", en: "Silk ribbon", s: 32, icon: "🎀" },
+  { id: "cat_headphones", cat: "acc", zh: "粉嫩耳机", vi: "Tai nghe mèo hồng", en: "Pastel headphones", s: 48, icon: "🎧" },
+  { id: "moon_tiara", cat: "acc", zh: "月光小冠", vi: "Vương miện ánh trăng", en: "Moonlight tiara", s: 55, icon: "🌙" },
+  { id: "pearl_beret", cat: "acc", zh: "珍珠丝绒贝雷帽", vi: "Mũ nồi nhung ngọc trai", en: "Pearl velvet beret", s: 65, icon: "👒" },
+  { id: "angel_wings", cat: "acc", zh: "天使光环", vi: "Vòng thiên thần", en: "Angel halo", s: 75, icon: "😇" },
+  { id: "crystal_crown", cat: "acc", zh: "水晶皇冠", vi: "Vương miện pha lê", en: "Crystal crown", s: 100, icon: "👑" },
+  { id: "lotus_pin", cat: "acc", zh: "莲花步摇", vi: "Trâm hoa sen ngọc", en: "Jade lotus hairpin", h: 8, icon: "🪷" },
+  // --- New permanent Outfits (8) ---
+  { id: "sweater_heart", cat: "outfit", zh: "爱心毛衣", vi: "Áo len trái tim", en: "Heart-knit sweater", s: 38, icon: "🧶" },
+  { id: "aodai_pink", cat: "outfit", zh: "樱粉奥黛", vi: "Áo dài hồng phấn", en: "Blossom pink áo dài", s: 45, icon: "🌸" },
+  { id: "trench_coat", cat: "outfit", zh: "奶茶风衣", vi: "Áo măng-tô trà sữa", en: "Milk-tea trench coat", s: 52, icon: "🧥" },
+  { id: "lolita_dress", cat: "outfit", zh: "草莓洛丽塔裙", vi: "Váy Lolita dâu tây", en: "Strawberry Lolita dress", s: 68, icon: "🍓" },
+  { id: "hanfu_jade", cat: "outfit", zh: "青瓷汉服", vi: "Hán phục thanh ngọc", en: "Celadon jade hanfu", s: 85, icon: "🎋" },
+  { id: "aodai_gold", cat: "outfit", zh: "鎏金锦缎奥黛", vi: "Áo dài gấm vàng", en: "Imperial gold áo dài", s: 95, icon: "✨" },
+  { id: "princess_gown", cat: "outfit", zh: "星光公主裙", vi: "Váy công chúa ánh sao", en: "Starlight princess gown", s: 120, icon: "👗" },
+  { id: "velvet_cape", cat: "outfit", zh: "玫瑰丝绒斗篷", vi: "Áo choàng nhung hoa hồng", en: "Rose velvet cape", h: 10, icon: "🌹" },
+  // --- New permanent Rooms (5) ---
+  { id: "bakery", cat: "room", zh: "草莓甜品屋", vi: "Tiệm bánh dâu tây", en: "Strawberry bakery", s: 50, icon: "🍰" },
+  { id: "rosegarden", cat: "room", zh: "玫瑰花房", vi: "Nhà kính hoa hồng", en: "Rose conservatory", s: 55, icon: "🌹" },
+  { id: "teahouse", cat: "room", zh: "江南茶室", vi: "Trà thất cổ điển", en: "Classic teahouse", s: 65, icon: "🍵" },
+  { id: "aurora", cat: "room", zh: "极光雪夜", vi: "Đêm cực quang", en: "Aurora night", s: 90, icon: "🌌" },
+  { id: "palace", cat: "room", zh: "梦幻水晶宫", vi: "Cung điện pha lê", en: "Crystal palace", s: 120, icon: "🏰" },
+  // --- New permanent Furniture (7) ---
+  { id: "fairylights", cat: "furn", zh: "暖光彩灯串", vi: "Dây đèn cổ tích", en: "Fairy string lights", s: 28, icon: "✨" },
+  { id: "bookshelf", cat: "furn", zh: "梦幻书架", vi: "Kệ sách nhỏ", en: "Pastel bookshelf", s: 36, icon: "📚" },
+  { id: "cushion_cloud", cat: "furn", zh: "云朵懒人沙发", vi: "Đệm mây êm ái", en: "Cloud beanbag", s: 40, icon: "☁️" },
+  { id: "window_frame", cat: "furn", zh: "拱形花窗", vi: "Cửa sổ hoa vòm", en: "Arched flower window", s: 44, icon: "🪟" },
+  { id: "tea_table", cat: "furn", zh: "下午茶小桌", vi: "Bàn trà chiều", en: "Afternoon tea table", s: 52, icon: "🫖" },
+  { id: "musicbox", cat: "furn", zh: "水晶音乐盒", vi: "Hộp nhạc pha lê", en: "Crystal music box", s: 70, icon: "🎵" },
+  { id: "chandelier", cat: "furn", zh: "水晶吊灯", vi: "Đèn chùm pha lê", en: "Crystal chandelier", s: 95, icon: "💎" },
+  // --- New Year / Tết 2027 Seasonal Limited (buyable in 限定, 8 items) ---
+  { limited: true, id: "ny_hairpin", cat: "acc", zh: "新年流苏发饰", vi: "Trâm tua rua Tết", en: "New Year tassel pin", s: 35, icon: "🏮" },
+  { limited: true, id: "ny_fan_gold", cat: "hold", zh: "金箔折扇", vi: "Quạt xếp nhũ vàng", en: "Gold-leaf folding fan", s: 45, icon: "🪭" },
+  { limited: true, id: "ny_lantern_pair", cat: "furn", zh: "双喜大红灯笼", vi: "Đôi đèn lồng đỏ", en: "Twin festive lanterns", s: 48, icon: "🏮" },
+  { limited: true, id: "ny_peach_tree", cat: "furn", zh: "桃花盆景", vi: "Chậu hoa đào Tết", en: "Peach blossom bonsai", s: 55, icon: "🌸" },
+  { limited: true, id: "ny_tangzhuang", cat: "outfit", zh: "喜庆唐装小袄", vi: "Áo Đường chúc Tết", en: "Festive Tang jacket", s: 65, icon: "🧧" },
+  { limited: true, id: "ny_aodai_2027", cat: "outfit", zh: "2027新春锦绣奥黛", vi: "Áo dài gấm Xuân 2027", en: "2027 Spring brocade áo dài", s: 80, icon: "🌺" },
+  { limited: true, id: "ny_fireworks_room", cat: "room", zh: "跨年烟花夜", vi: "Đêm pháo hoa Giao thừa", en: "New Year's Eve fireworks", s: 110, icon: "🎆" },
+  { limited: true, id: "ny_crown_gold", cat: "acc", zh: "新春金梅花冠", vi: "Vương miện mai vàng", en: "Golden apricot crown", h: 9, icon: "🌼" },
+  // --- Daily Rotating Limited-Time Shop Pool (12 items; 4 shown deterministically each day) ---
+  { daily: true, id: "d_star_glasses", cat: "acc", zh: "星光圆眼镜", vi: "Kính tròn ánh sao", en: "Starlight glasses", s: 30, icon: "👓" },
+  { daily: true, id: "d_bunny_hood", cat: "acc", zh: "草莓毛绒耳罩", vi: "Chụp tai dâu tây", en: "Berry earmuffs", s: 34, icon: "🍓" },
+  { daily: true, id: "d_butterfly_pin", cat: "acc", zh: "幻彩蝴蝶发夹", vi: "Kẹp bướm ngũ sắc", en: "Butterfly hairclip", s: 42, icon: "🦋" },
+  { daily: true, id: "d_sailor_pink", cat: "outfit", zh: "樱花水手裙", vi: "Váy thủy thủ anh đào", en: "Sakura sailor dress", s: 58, icon: "🎀" },
+  { daily: true, id: "d_kimono_spring", cat: "outfit", zh: "绯樱小振袖", vi: "Áo hoa anh đào xuân", en: "Spring blossom robe", s: 78, icon: "🌸" },
+  { daily: true, id: "d_magic_cloak", cat: "outfit", zh: "星辰魔法袍", vi: "Áo choàng phép thuật", en: "Starlight mage cloak", s: 88, icon: "✨" },
+  { daily: true, id: "d_boba_plush", cat: "hold", zh: "迷你奶茶杯", vi: "Ly trà sữa mini", en: "Mini boba cup", s: 36, icon: "🧋" },
+  { daily: true, id: "d_wand_star", cat: "hold", zh: "星月魔法棒", vi: "Đũa phép trăng sao", en: "Starlight wand", s: 50, icon: "🪄" },
+  { daily: true, id: "d_bouquet_rose", cat: "hold", zh: "粉玫瑰花束", vi: "Bó hồng phấn", en: "Pink rose bouquet", h: 6, icon: "💐" },
+  { daily: true, id: "d_cat_bed", cat: "furn", zh: "奶油蝴蝶结小窝", vi: "Ổ nơ kem xinh", en: "Cream bow pet bed", s: 46, icon: "🛋️" },
+  { daily: true, id: "d_cherry_arch", cat: "furn", zh: "鲜花拱门", vi: "Cổng hoa lãng mạn", en: "Floral arch", s: 72, icon: "🌺" },
+  { daily: true, id: "d_sunset_room", cat: "room", zh: "落日海湾", vi: "Vịnh hoàng hôn", en: "Sunset bay room", s: 85, icon: "🌅" },
+  // --- Unlockable Elaborate Signature Pet Actions (6) ---
+  { id: "act_bubbles", cat: "action", zh: "吹泡泡秀", vi: "Thổi bong bóng", en: "Bubble show", s: 30, icon: "🫧" },
+  { id: "act_hearts", cat: "action", zh: "爱心雨", vi: "Cơn mưa trái tim", en: "Heart shower", s: 45, icon: "💗" },
+  { id: "act_music", cat: "action", zh: "旋律演唱会", vi: "Hòa nhạc vui vẻ", en: "Mini concert", s: 60, icon: "🎵" },
+  { id: "act_starmagic", cat: "action", zh: "星月魔法阵", vi: "Phép thuật trăng sao", en: "Starlight magic", s: 75, icon: "✨" },
+  { id: "act_blossom", cat: "action", zh: "花瓣旋风", vi: "Cơn lốc cánh hoa", en: "Blossom swirl", s: 90, icon: "🌸" },
+  { id: "act_fireworks", cat: "action", zh: "跨年烟花秀", vi: "Pháo hoa Giao thừa", en: "Fireworks show", s: 120, icon: "🎆" },
 ];
+
+// Deterministic daily rotating shop: picks 1 acc, 1 outfit, 1 hold, 1 room/furn per calendar day (YYYY-MM-DD).
+export function dailyShopItems(day: string): Item[] {
+  const n = Math.max(0, Math.floor(Date.parse(day + "T00:00:00Z") / 86400000)) || 20000;
+  const pool = SHOP.filter((i) => i.daily);
+  const bAcc = pool.filter((i) => i.cat === "acc");
+  const bOut = pool.filter((i) => i.cat === "outfit");
+  const bHold = pool.filter((i) => i.cat === "hold");
+  const bSpace = pool.filter((i) => i.cat === "room" || i.cat === "furn");
+  const pick = (arr: Item[], mul: number, off: number) => arr.length ? [arr[(n * mul + off) % arr.length]] : [];
+  return [...pick(bAcc, 1, 0), ...pick(bOut, 2, 1), ...pick(bHold, 1, 2), ...pick(bSpace, 2, 0)];
+}
+const ACTION_LINES: Record<string, Line> = {
+  act_bubbles: { zh: "看我吹的彩虹泡泡，亮晶晶的！", vi: "Xem mình thổi bong bóng cầu vồng lấp lánh nè!", en: "Look at my shiny rainbow bubbles!" },
+  act_hearts: { zh: "满满的爱心全都送给你！", vi: "Gửi tặng cậu cơn mưa trái tim tràn đầy yêu thương!", en: "Sending you a whole shower of hearts!" },
+  act_music: { zh: "一起来听我唱歌跳舞吧！", vi: "Cùng nghe mình hát và nhảy múa nhé!", en: "Let's sing and groove together!" },
+  act_starmagic: { zh: "星月魔法！祝你今天学习超顺利！", vi: "Phép thuật trăng sao! Chúc cậu học thật suôn sẻ!", en: "Starlight magic! Wishing you smooth studying!" },
+  act_blossom: { zh: "花瓣飞起来啦，好浪漫呀！", vi: "Cánh hoa bay xoay vòng đẹp quá đi!", en: "Swirling blossoms — how magical!" },
+  act_fireworks: { zh: "新年快乐！一起看绚丽的烟花吧！", vi: "Chúc mừng năm mới! Cùng ngắm pháo hoa rực rỡ nhé!", en: "Happy New Year! Let's watch the fireworks!" },
+};
+
 const BADGES: { id: string; icon: string; zh: string; vi: string; en: string; ok: (s: St) => boolean }[] = [
   { id: "first", icon: "🌱", zh: "第一步", vi: "Bước đầu tiên", en: "First step", ok: (s) => s.xp > 0 },
   { id: "vocab", icon: "📇", zh: "词汇达人", vi: "Cao thủ từ vựng (10 lượt thẻ từ)", en: "Vocab star (10 flashcard sets)", ok: (s) => s.stats.cards >= 10 },
@@ -561,7 +645,7 @@ function buy(it: Item): { ok: boolean; line: Line | null } {
     return { ok: true, line: l };
   }
   S.stars -= it.s || 0; S.hearts -= it.h || 0;
-  S.owned.push(it.id); wear(it); toast(`${it.icon} ${VI ? it.vi : it.en} ✓`, "info");
+  S.owned.push(it.id); if (it.cat !== "action") wear(it); toast(`${VI ? it.vi : it.en} ✓`, "info", undefined, it.id);
   save();
   return { ok: true, line: null };
 }
@@ -642,7 +726,7 @@ const WARD_TABS: { id: WardTab; shop: Item["cat"]; icon: string; zh: string; vi:
   { id: "limited", shop: "hold", icon: "🎁", zh: "限定", vi: "Giới hạn", en: "Limited" },
 ];
 function wardOwn(s: St, cat: "acc" | "outfit" | "room" | "furn" | "hold", evOnly: boolean) {
-  return SHOP.filter((i) => i.cat === cat && !!i.ev === evOnly && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
+  return SHOP.filter((i) => i.cat === cat && (!!i.ev || !!i.limited) === evOnly && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
 }
 function wardOn(s: St, it: Item) {
   return it.cat === "furn" ? (s.equip.furn || []).includes(it.id) : (s.equip as Record<string, unknown>)[it.cat] === it.id;
@@ -685,7 +769,7 @@ function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (
   const outfits = wardOwn(s, "outfit", false);
   const rooms = wardOwn(s, "room", false);
   const furn = wardOwn(s, "furn", false);
-  const limited = SHOP.filter((i) => !!i.ev && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
+  const limited = SHOP.filter((i) => (!!i.ev || !!i.limited || (!!i.daily && i.cat === "hold")) && s.owned.includes(i.id) && (!i.pet || i.pet === s.pet));
   const foods = FOODS.filter((f) => (s.bag[f.id] || 0) > 0);
   const emptyMsg: Record<WardTab, string> = {
     acc: VI ? "Chưa có phụ kiện nào. Vào cửa hàng chọn một món xinh nhé!" : "No accessories yet. Pick a cute one in the shop!",
@@ -706,7 +790,7 @@ function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (
               border: on ? "none" : "1.5px solid rgba(var(--pr),0.28)",
               boxShadow: on ? "0 3px 8px rgba(var(--pr),0.26)" : "none",
             }}>
-              <span className="ward-ico" aria-hidden>{t.icon}</span>
+              <span className="ward-ico" aria-hidden><UiIcon name={t.id} size={20} /></span>
               <span className="ward-zh" lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{t.zh}</span>
               <span className="ward-sublab">{VI ? t.vi : t.en}</span>
             </button>
@@ -731,7 +815,7 @@ function QuickWardrobe({ s, st, setCat, onFeed }: { s: St; st: number; setCat: (
                 : <div style={{ fontSize: 12, color: "var(--muted)", padding: "0 4px 4px" }}>{VI ? "Chưa có nội thất. " : "No furniture yet. "}<button type="button" onClick={() => goShopCat(setCat, "furn")} style={{ ...btn(), padding: "3px 10px", fontSize: 11 }}>{L3("去商店", "Cửa hàng", "Shop")}</button></div>}
             </div>
           ) : <WardEmpty text={emptyMsg.furn} shop="furn" setCat={setCat} />) : null}
-          {tab === "limited" ? (limited.length ? <WardStrip key={"l-" + [s.equip.acc, s.equip.outfit, s.equip.room, s.equip.hold].join()}>{wardSort(s, limited).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.limited} shop="hold" setCat={setCat} />) : null}
+          {tab === "limited" ? (limited.length ? <WardStrip key={"l-" + [s.equip.acc, s.equip.outfit, s.equip.room, s.equip.hold, (s.equip.furn || []).join(".")].join()}>{wardSort(s, limited).map((it) => <WardChip key={it.id} it={it} on={wardOn(s, it)} onClick={() => wear(it)} />)}</WardStrip> : <WardEmpty text={emptyMsg.limited} shop="hold" setCat={setCat} />) : null}
         </div>
       ) : null}
     </div>
@@ -812,6 +896,31 @@ function PetTabInner() {
               <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, color: "var(--head)", fontWeight: 700 }}>🔊 {line.zh}</div>{VI ? line.vi : line.en}</div> : null}
           </div>
           <div className="pet-talk-hint" style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{VI ? "Chạm vào bạn ấy để nghe nói chuyện 🔊" : "Tap your pet to hear it talk 🔊"}</div>
+          {st > 0 ? (() => {
+            const acts = SHOP.filter((i) => i.cat === "action" && s.owned.includes(i.id));
+            return (
+              <div className="pet-action-bar" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "6px 2px 2px", marginTop: 4, WebkitOverflowScrolling: "touch" }}>
+                {acts.map((a) => (
+                  <button key={a.id} type="button" className={`pet-act-btn pet-act-btn-${a.id}`} onClick={() => triggerCare(a.id, ACTION_LINES[a.id] || null)} style={{
+                    flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 11px", borderRadius: 9999,
+                    background: "linear-gradient(135deg,var(--soft1),var(--soft2))", border: "1.5px solid rgba(var(--pr),0.32)",
+                    color: "var(--head)", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                  }}>
+                    <ItemIcon id={a.id} fallback={a.icon} size={16} />
+                    <span lang="zh-Hans" style={{ fontFamily: ZH_FONT }}>{a.zh}</span>
+                  </button>
+                ))}
+                <button type="button" className="pet-act-more" onClick={() => goShopCat(setCat, "action")} style={{
+                  flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 4, padding: "5px 11px", borderRadius: 9999,
+                  background: "var(--sf2)", border: "1.5px dashed rgba(var(--pr),0.4)", color: "var(--head)",
+                  fontWeight: 700, fontSize: 11.5, cursor: "pointer", fontFamily: "inherit",
+                }}>
+                  <UiIcon name="action" size={15} />
+                  <span>{acts.length ? (VI ? "+ Thêm động tác" : "+ More moves") : (VI ? "✨ Mở khoá động tác mới" : "✨ Unlock new moves")}</span>
+                </button>
+              </div>
+            );
+          })() : null}
           <QuickWardrobe s={s} st={st} setCat={setCat} onFeed={(id) => { const r = feedBag(id); if (r.ok) triggerCare("eat", r.line); }} />
         </div>
         <div style={{ flex: "1 1 240px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -833,21 +942,21 @@ function PetTabInner() {
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{VI ? "XP học hôm nay" : "Study XP today"}: {s.day === today() ? s.dayXp : 0}/{DAILY_CAP}{ciCur(s) >= 7 ? (VI ? " · thưởng chuỗi +10%" : " · streak bonus +10%") : ""}</div>
           </div>
           <div style={{ ...box, display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, textAlign: "center" }}>
-            <div><div style={{ fontSize: 22 }}>⭐</div><b className="cur-stars" style={{ color: "var(--head)" }}>{s.stars}</b></div>
-            <div><div style={{ fontSize: 22 }}>💗</div><b className="cur-hearts" style={{ color: "var(--head)" }}>{s.hearts}</b></div>
-            <div><div style={{ fontSize: 22 }}>🔥</div><b className="cur-streak" style={{ color: "var(--head)" }}>{ciCur(s)}</b> <span style={{ fontSize: 11, color: "var(--muted)" }}>{VI ? "ngày" : "days"}</span></div>
+            <div><div style={{ height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="star" size={24} /></div><b className="cur-stars" style={{ color: "var(--head)" }}>{s.stars}</b></div>
+            <div><div style={{ height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="heart" size={24} /></div><b className="cur-hearts" style={{ color: "var(--head)" }}>{s.hearts}</b></div>
+            <div><div style={{ height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><UiIcon name="streak" size={24} /></div><b className="cur-streak" style={{ color: "var(--head)" }}>{ciCur(s)}</b> <span style={{ fontSize: 11, color: "var(--muted)" }}>{VI ? "ngày" : "days"}</span></div>
           </div>
           <div className="care-bars" style={{ ...box, display: "flex", flexDirection: "column", gap: 8 }}>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>🍙 {L3("饱食", "Độ no", "Satiety")}</span><b>{Math.round(s.hunger)}%</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><UiIcon name="rice" size={17} /> {L3("饱食", "Độ no", "Satiety")}</span><b>{Math.round(s.hunger)}%</b></div>
               <Bar v={s.hunger} max={100} color={s.hunger < 30 ? "linear-gradient(90deg,#ff8b7b,#ffb38a)" : "linear-gradient(90deg,#ffb86c,#ff8cc0)"} />
             </div>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>🫧 {L3("清洁", "Sạch sẽ", "Cleanliness")}</span><b>{Math.round(s.clean)}%{s.dirty ? (VI ? " · Bẩn" : " · Muddy") : s.poop > 0 ? ` · 💩×${s.poop}` : ""}</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><UiIcon name="bubbles" size={17} /> {L3("清洁", "Sạch sẽ", "Cleanliness")}</span><b>{Math.round(s.clean)}%{s.dirty ? (VI ? " · Bẩn" : " · Muddy") : s.poop > 0 ? ` · 💩×${s.poop}` : ""}</b></div>
               <Bar v={s.clean} max={100} color={s.clean < 50 || s.dirty ? "linear-gradient(90deg,#d8a878,#ffd36e)" : "linear-gradient(90deg,#7ad8c8,#8fb8ff)"} />
             </div>
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span>💗 {L3("心情", "Vui vẻ", "Mood")}</span><b>{happyNow}%</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink-c)", marginBottom: 3 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><UiIcon name="heart" size={17} /> {L3("心情", "Vui vẻ", "Mood")}</span><b>{happyNow}%</b></div>
               <Bar v={happyNow} max={100} color="linear-gradient(90deg,#ffd36e,#ff9cc6)" />
             </div>
             {st === 0 ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? "🥚 Trứng đang ấp nên chưa cần ăn hay tắm đâu nhé!" : "🥚 Still an egg — no food or bath needed yet!"}</div>
@@ -858,7 +967,7 @@ function PetTabInner() {
       </div>
       <div className="care-tray" style={{ ...box, background: "linear-gradient(160deg,var(--sf-c),var(--sf2))", display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-          <span style={{ fontWeight: 800, color: "var(--head)" }}>🍱 {L3("照顾宠物", "Chăm sóc bạn nhỏ", "Pet care")}</span>
+          <span style={{ fontWeight: 800, color: "var(--head)", display: "inline-flex", alignItems: "center", gap: 6 }}><UiIcon name="food" size={20} /> {L3("照顾宠物", "Chăm sóc bạn nhỏ", "Pet care")}</span>
           {st > 0 && s.hunger >= 100 ? <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ok)", background: "var(--okbg)", padding: "3px 10px", borderRadius: 9999 }}>{VI ? "✓ Đã no 100%" : "✓ Full 100%"}</span> : null}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
@@ -867,7 +976,7 @@ function PetTabInner() {
             const dis = st === 0 || cnt <= 0 || s.hunger >= 100;
             return (
               <button key={f.id} className={`care-feed care-feed-${f.id}`} disabled={dis} onClick={() => { const r = feedBag(f.id); if (r.ok) triggerCare("eat", r.line); }} title={s.hunger >= 100 ? (VI ? "Đã no 100%" : "Already full") : undefined} style={{ ...btn(!dis), padding: "7px 12px", fontSize: 13, opacity: dis ? 0.5 : 1, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span>{f.icon}</span>
+                <UiIcon name={f.id} size={18} />
                 <span>{VI ? f.vi : f.en}</span>
                 <span style={{ fontSize: 11.5, opacity: 0.9 }}>+{f.fill}%</span>
                 <span style={{ fontSize: 11.5, background: dis ? "rgba(var(--dp),0.12)" : "rgba(var(--sf),0.28)", borderRadius: 9999, padding: "1px 6px" }}>×{cnt}</span>
@@ -875,10 +984,10 @@ function PetTabInner() {
             );
           })}
           <button className="care-clean" disabled={st === 0 || s.poop <= 0} onClick={() => sweep(0, CARE_RULES.maxPoop)} style={{ ...btn(st > 0 && s.poop > 0), padding: "7px 12px", fontSize: 13, opacity: st > 0 && s.poop > 0 ? 1 : 0.45 }}>
-            🧹 {VI ? "Dọn dẹp" : "Clean"}{s.poop > 0 ? ` (${s.poop})` : ""}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><UiIcon name="clean" size={16} /> {VI ? "Dọn dẹp" : "Clean"}</span>{s.poop > 0 ? ` (${s.poop})` : ""}
           </button>
           <button className="care-bath" disabled={st === 0 || (!s.dirty && s.clean >= 100)} onClick={() => { const r = giveBath(); if (r.ok) triggerCare("bath", r.line); }} style={{ ...btn(st > 0 && (s.dirty || s.clean < 100)), padding: "7px 12px", fontSize: 13, opacity: st > 0 && (s.dirty || s.clean < 100) ? 1 : 0.45 }}>
-            🛁 {VI ? "Tắm rửa" : "Bath"}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><UiIcon name="bath" size={16} /> {VI ? "Tắm rửa" : "Bath"}</span>
           </button>
         </div>
         <div style={{ fontSize: 12, color: "var(--muted)" }}>{VI ? "Học từ mới, nghe bài khoá, làm bài tập hoặc điểm danh mỗi ngày đều tặng thêm đồ ăn vào túi! Đạt 100% no sẽ không cho ăn thêm để tránh lãng phí." : "Studying flashcards, listening, quizzes and daily check-in all add snacks to your bag! Feeding stops at 100% satiety."}</div>
@@ -888,28 +997,83 @@ function PetTabInner() {
       <WrongBook s={s} />
       <PetQuiz s={s} />
       <div id="pet-shop" style={{ ...box }}>
-        <div style={{ fontWeight: 800, color: "var(--head)", marginBottom: 8 }}>🛍️ {L3("商店", "Cửa hàng", "Shop")}</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+          <div style={{ fontWeight: 800, color: "var(--head)", fontSize: 16, display: "inline-flex", alignItems: "center", gap: 6 }}><UiIcon name="shop" size={21} /> {L3("商店", "Cửa hàng", "Shop")}</div>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "4px 11px", borderRadius: 9999, background: "var(--sf2)", border: "1.5px solid rgba(var(--bd),0.8)", fontSize: 13, fontWeight: 800, color: "var(--head)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><UiIcon name="star" size={16} />{s.stars}</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><UiIcon name="heart" size={16} />{s.hearts}</span>
+          </div>
+        </div>
+        {/* Daily rotating limited-time shop */}
+        {(() => {
+          const dItems = dailyShopItems(today());
+          return (
+            <div className="daily-shop" style={{ marginBottom: 12, padding: "10px 10px 11px", borderRadius: 18, background: "linear-gradient(145deg,var(--soft1),var(--soft2))", border: "1.5px solid rgba(var(--pr),0.28)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+                <span style={{ fontWeight: 800, fontSize: 13.5, color: "var(--head)", display: "inline-flex", alignItems: "center", gap: 5 }}><UiIcon name="daily" size={18} /> {L3("每日限时精选", "Cửa hàng xoay vòng hôm nay", "Today's rotating shop")}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", background: "rgba(var(--sf),0.75)", padding: "2px 8px", borderRadius: 9999 }}>{today()} · {VI ? "Đổi mỗi ngày" : "Refreshes daily"}</span>
+              </div>
+              <div className="shop">
+                {dItems.map((it) => {
+                  const own = s.owned.includes(it.id);
+                  const on = own && wardOn(s, it);
+                  const afford = (it.s ? s.stars >= it.s : true) && (it.h ? s.hearts >= it.h : true);
+                  return (
+                    <div key={it.id} className="daily-card" style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: "rgba(var(--sf),0.92)", border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.22)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                      <div>
+                        <div style={{ height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={28} /></div>
+                        <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13, fontWeight: 800, color: "var(--head)", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
+                        <div style={{ fontSize: 10.5, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}</div>
+                      </div>
+                      <div>
+                        {own ? <button onClick={() => wear(it)} style={{ ...btn(on), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{on ? (VI ? "Đang dùng ✓" : "On ✓") : VI ? "Dùng" : "Use"}</button>
+                          : <button disabled={!afford} onClick={() => buy(it)} style={{ ...btn(afford), marginTop: 6, padding: "4px 10px", fontSize: 11.5, opacity: afford ? 1 : 0.45 }}>{it.s ? `${it.s}⭐` : `${it.h}💗`} {VI ? "Mua" : "Buy"}</button>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
-          {([["acc", "饰品", "Phụ kiện", "Accessories"], ["outfit", "衣服", "Trang phục", "Outfits"], ["food", "美食", "Đồ ăn", "Food"], ["room", "房间", "Phòng", "Rooms"], ["furn", "家具", "Nội thất", "Furniture"], ["hold", "限定", "Quà dịp lễ", "Festival gifts"]] as [Item["cat"], string, string, string][]).map(([c, zh, v, e]) => <button key={c} onClick={() => setCat(c)} style={btn(cat === c)}>{zh} · {VI ? v : e}</button>)}
+          {([
+            ["acc", "acc", "饰品", "Phụ kiện", "Accessories"],
+            ["outfit", "outfit", "衣服", "Trang phục", "Outfits"],
+            ["room", "room", "房间", "Phòng", "Rooms"],
+            ["furn", "furn", "家具", "Nội thất", "Furniture"],
+            ["action", "action", "动作", "Động tác", "Moves"],
+            ["hold", "limited", "限定", "Giới hạn", "Limited"],
+            ["food", "food", "美食", "Đồ ăn", "Food"],
+          ] as [Item["cat"], string, string, string, string][]).map(([c, ico, zh, v, e]) => (
+            <button key={c} className={`shop-tab shop-tab-${c}`} onClick={() => setCat(c)} style={{ ...btn(cat === c), display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 10px", fontSize: 12.5 }}>
+              <UiIcon name={ico} size={15} /><span>{zh} · {VI ? v : e}</span>
+            </button>
+          ))}
         </div>
         <div className="shop">
-          {cat === "hold" ? <div style={{ gridColumn: "1 / -1", fontSize: 12.5, color: "var(--muted)" }}>{VI ? "🎊 Quà giới hạn chỉ có trong dịp lễ (Tết, Trung Thu, 8/3, 20/10…): học như bình thường là nhận được, không cần làm thêm gì." : "🎊 Limited gifts appear only during festivals (Tết, Mid-Autumn, 8/3, 20/10…): just study as usual to receive them, nothing extra needed."}</div> : null}
-          {SHOP.filter((i) => (cat === "hold" ? !!i.ev : i.cat === cat && !i.ev) && (!i.ev || s.owned.includes(i.id)) && (!i.pet || i.pet === s.pet)).map((it) => {
+          {cat === "hold" ? <div style={{ gridColumn: "1 / -1", fontSize: 12, color: "var(--muted)", lineHeight: "17px", padding: "2px 2px 4px" }}>{VI ? "🧧 Bộ sưu tập Năm mới / Tết 2027 có thể mua ngay bằng ⭐ hoặc 💗! Quà sự kiện dịp lễ đã nhận cũng hiển thị tại đây." : "🧧 New Year / Tết 2027 seasonal items are available to buy with ⭐ or 💗! Any festival gifts you earned also appear here."}</div> : null}
+          {cat === "action" ? <div style={{ gridColumn: "1 / -1", fontSize: 12, color: "var(--muted)", lineHeight: "17px", padding: "2px 2px 4px" }}>{VI ? "✨ Mở khoá động tác biểu diễn đặc biệt bằng ⭐! Sau khi mua, chạm nút ngay dưới phòng thú cưng để biểu diễn." : "✨ Unlock signature animated moves with ⭐! Once unlocked, tap the pills under your pet's room to perform them."}</div> : null}
+          {SHOP.filter((i) => !i.daily && (cat === "hold" ? (!!i.limited || (!!i.ev && s.owned.includes(i.id))) : i.cat === cat && !i.ev && !i.limited) && (!i.pet || i.pet === s.pet)).map((it) => {
             const own = it.cat !== "food" && s.owned.includes(it.id);
-            const on = own && (it.cat === "furn" ? (s.equip.furn || []).includes(it.id) : (s.equip as Record<string, unknown>)[it.cat] === it.id);
+            const on = own && it.cat !== "action" && wardOn(s, it);
             const afford = (it.s ? s.stars >= it.s : true) && (it.h ? s.hearts >= it.h : true);
             const fullBlock = it.cat === "food" && (st === 0 || s.hunger >= 100);
             const canBuy = afford && !fullBlock;
+            const highTier = (it.s && it.s >= 80) || (it.h && it.h >= 8);
             return (
-              <div key={it.id} style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)", border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.18)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div key={it.id} style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)", border: on ? "2px solid var(--pri)" : highTier ? "1.5px solid rgba(var(--pr),0.4)" : "1.5px solid rgba(var(--pr),0.18)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative" }}>
+                {highTier ? <span style={{ position: "absolute", right: 6, top: 5, fontSize: 9.5, fontWeight: 800, color: "var(--pri)", background: "rgba(var(--sf),0.85)", padding: "1px 5px", borderRadius: 9999 }}>{it.limited ? "2027" : "★"}</span> : null}
                 <div>
-                  <div style={{ fontSize: 22, lineHeight: "26px", height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={26} /></div>
+                  <div style={{ fontSize: 22, lineHeight: "28px", height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={28} /></div>
                   <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13.5, fontWeight: 800, color: "var(--head)", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
-                  <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}{it.pet ? (VI ? " · riêng" : " · exclusive") : ""}{it.ev ? (VI ? " · giới hạn" : " · limited") : ""}{it.fill ? ` · +${it.fill}%🍙` : ""}{it.happy ? ` · +${it.happy}♡` : ""}</div>
+                  <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}{it.pet ? (VI ? " · riêng" : " · exclusive") : ""}{it.ev || it.limited ? (VI ? " · giới hạn" : " · limited") : ""}{it.fill ? ` · +${it.fill}%` : ""}{it.happy ? ` · +${it.happy}♡` : ""}</div>
                 </div>
                 <div>
-                  {own ? <button onClick={() => wear(it)} style={{ ...btn(on), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{on ? (VI ? "Đang dùng ✓" : "On ✓") : VI ? "Dùng" : "Use"}</button>
-                    : <button disabled={!canBuy} onClick={() => { const r = buy(it); if (r.ok && it.cat === "food") triggerCare("eat", r.line); }} style={{ ...btn(canBuy), marginTop: 6, padding: "4px 10px", fontSize: 11.5, opacity: canBuy ? 1 : 0.45 }}>{it.s ? `${it.s}⭐` : `${it.h}💗`} {it.cat === "food" ? (s.hunger >= 100 && st > 0 ? (VI ? "Đã no" : "Full") : VI ? "Cho ăn" : "Feed") : VI ? "Mua" : "Buy"}</button>}
+                  {own ? (it.cat === "action"
+                    ? <button onClick={() => { triggerCare(it.id, ACTION_LINES[it.id] || null); document.getElementById("pet-top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ ...btn(true), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{VI ? "Biểu diễn ▶" : "Play ▶"}</button>
+                    : <button onClick={() => wear(it)} style={{ ...btn(on), marginTop: 6, padding: "4px 10px", fontSize: 11.5 }}>{on ? (VI ? "Đang dùng ✓" : "On ✓") : VI ? "Dùng" : "Use"}</button>)
+                    : <button disabled={!canBuy} onClick={() => { const r = buy(it); if (r.ok && it.cat === "food") triggerCare("eat", r.line); if (r.ok && it.cat === "action") { triggerCare(it.id, ACTION_LINES[it.id] || null); document.getElementById("pet-top")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} style={{ ...btn(canBuy), marginTop: 6, padding: "4px 10px", fontSize: 11.5, opacity: canBuy ? 1 : 0.45 }}>{it.s ? `${it.s}⭐` : `${it.h}💗`} {it.cat === "food" ? (s.hunger >= 100 && st > 0 ? (VI ? "Đã no" : "Full") : VI ? "Cho ăn" : "Feed") : VI ? "Mua" : "Buy"}</button>}
                 </div>
               </div>
             );

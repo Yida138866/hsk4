@@ -8,10 +8,13 @@ if os.environ.get("PREVIEW") == "1":
 # /preview-love/): own theme storage key, own SW cache name (not hsk4-*), noindex, and
 # HSK_BASE pointing at the repo-root audio/ + music/. Without it this is the normal build.
 LOVE_PV = os.environ.get("LOVE_PV") == "1"
-THEME_KEY = "hsk4love-theme-v1" if LOVE_PV else "hsk4-theme-v1"
-# Love theme is the default look for visitors who never picked a theme (a stored pick always wins).
-LOVE_DEFAULT = os.environ.get("LOVE_DEFAULT", "1") == "1"
-out = "dist_love" if LOVE_PV else "dist"
+PET_PV = os.environ.get("PET_PV") == "1"
+IS_PV = LOVE_PV or PET_PV
+THEME_KEY = "hsk4petpv-theme-v1" if PET_PV else ("hsk4love-theme-v1" if LOVE_PV else "hsk4-theme-v1")
+PET_KEY = "hsk4petpv-pet-v1" if PET_PV else "hsk4-pet-v1"
+# Sakura stays the default for students; love is opt-in via ?theme=love unless LOVE_DEFAULT=1.
+LOVE_DEFAULT = os.environ.get("LOVE_DEFAULT", "0") == "1"
+out = "dist_pet" if PET_PV else ("dist_love" if LOVE_PV else "dist")
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out + "/en/assets", exist_ok=True); os.makedirs(out + "/assets", exist_ok=True); os.makedirs(out + "/data", exist_ok=True)
 
@@ -88,7 +91,35 @@ PV_CSS = """
 .pet-act-bath{animation:pbath 1s ease-in-out}
 @keyframes pbath{0%,100%{transform:rotate(0) scale(1)}22%{transform:rotate(-9deg) translateY(-4px)}46%{transform:rotate(9deg) translateY(-2px)}70%{transform:rotate(-6deg) translateY(-4px)}}
 .pet-fx{pointer-events:none}
-.pet-fx-heart,.pet-fx-spark,.pet-fx-crumbs,.pet-fx-bubbles{opacity:0}
+.pet-fx-heart,.pet-fx-spark,.pet-fx-crumbs,.pet-fx-bubbles,.pet-fx-rbubbles,.pet-fx-hshower,.pet-fx-concert,.pet-fx-starmagic,.pet-fx-blossom,.pet-fx-fireworks{opacity:0}
+.pet-act-act_bubbles{animation:pactbub 1.5s ease-in-out}
+@keyframes pactbub{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-6px) scale(1.06,.95)}55%{transform:translateY(-10px) scale(.97,1.05)}80%{transform:translateY(-3px) scale(1.03,.98)}}
+.pet-act-act_hearts{animation:pacthrt 1.5s ease-in-out}
+@keyframes pacthrt{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-14px) rotate(-10deg)}45%{transform:translateY(-4px) rotate(10deg)}70%{transform:translateY(-16px) rotate(-8deg)}}
+.pet-act-act_music{animation:pactmus 1.5s ease-in-out}
+@keyframes pactmus{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-8px,-7px) rotate(-10deg)}36%{transform:translate(8px,-2px) rotate(10deg)}54%{transform:translate(-8px,-9px) rotate(-10deg)}74%{transform:translate(8px,-3px) rotate(10deg)}}
+.pet-act-act_starmagic{animation:pactmag 1.55s ease-in-out}
+@keyframes pactmag{0%,100%{transform:translateY(0) scale(1)}30%,70%{transform:translateY(-22px) scale(1.04)}50%{transform:translateY(-26px) scale(1.06) rotate(4deg)}}
+.pet-act-act_blossom{animation:pactbls 1.5s ease-in-out;transform-origin:100px 128px}
+@keyframes pactbls{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) translateY(-10px) scale(1.04)}100%{transform:rotate(360deg) scale(1)}}
+.pet-act-act_fireworks{animation:pactfw 1.55s ease-out}
+@keyframes pactfw{0%,100%{transform:translateY(0) scale(1)}22%{transform:translateY(-24px) scale(1.05,.96)}44%{transform:translateY(0) scale(1.06,.94)}66%{transform:translateY(-18px) rotate(-8deg)}84%{transform:translateY(-6px) rotate(8deg)}}
+.pet-act-act_bubbles .pet-fx-rbubbles,.pet-act-act_hearts .pet-fx-hshower,.pet-act-act_music .pet-fx-concert,.pet-act-act_starmagic .pet-fx-starmagic,.pet-act-act_blossom .pet-fx-blossom,.pet-act-act_fireworks .pet-fx-fireworks{opacity:1}
+.pet-act-act_bubbles .pet-fx-rbubbles .pet-fx-bit{animation:prbub 1.45s ease-out both}
+@keyframes prbub{0%{opacity:0;transform:translateY(16px) scale(.35)}25%{opacity:1}100%{opacity:0;transform:translateY(-44px) scale(1.25)}}
+.pet-act-act_hearts .pet-fx-hshower .pet-fx-bit{animation:phshow 1.45s ease-out both}
+@keyframes phshow{0%{opacity:0;transform:translateY(-18px) scale(.5)}22%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(38px) scale(.95)}}
+.pet-act-act_music .pet-fx-concert .pet-fx-bit{animation:pconc 1.45s ease-out both}
+@keyframes pconc{0%{opacity:0;transform:translate(0,12px) scale(.5) rotate(-14deg)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-34px) scale(1.2) rotate(14deg)}}
+.pet-act-act_starmagic .pet-fx-starmagic .pet-fx-ring{animation:pmagring 1.5s ease-in-out both;transform-origin:100px 192px}
+@keyframes pmagring{0%{opacity:0;transform:scale(.4)}30%,75%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.2)}}
+.pet-act-act_starmagic .pet-fx-starmagic .pet-fx-bit{animation:pfx 1.45s ease-out both}
+.pet-act-act_blossom .pet-fx-blossom .pet-fx-bit{animation:pblsp 1.45s ease-out both}
+@keyframes pblsp{0%{opacity:0;transform:translate(-14px,-16px) scale(.4) rotate(0)}28%{opacity:1}100%{opacity:0;transform:translate(22px,30px) scale(1.15) rotate(120deg)}}
+.pet-act-act_fireworks .pet-fx-fireworks .pet-fx-bit{animation:pfwpop 1.45s ease-out both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pfwpop{0%{opacity:0;transform:scale(.2)}32%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.35)}}
+.pet-action-bar::-webkit-scrollbar{height:4px}
+.pet-action-bar::-webkit-scrollbar-thumb{background:rgba(var(--pr),0.3);border-radius:99px}
 .pet-act-heart .pet-fx-heart,.pet-act-sparkle .pet-fx-spark,.pet-act-eat .pet-fx-crumbs,.pet-act-bath .pet-fx-bubbles,.pet-act-bath .pet-fx-spark{opacity:1}
 .pet-act-heart .pet-fx-heart .pet-fx-bit,.pet-act-sparkle .pet-fx-spark .pet-fx-bit,.pet-act-bath .pet-fx-spark .pet-fx-bit{animation:pfx .95s ease-out both}
 .pet-act-eat .pet-fx-crumbs .pet-fx-bit{animation:pcrumb .9s ease-out both}
@@ -200,8 +231,8 @@ html.hsk-chat-lock,html.hsk-chat-lock body{overflow:hidden;overscroll-behavior:n
 THEME_CSS = open("theme/themes.css").read()
 BOOT = ('<script>(function(){var d=document.documentElement,T={"sakura":"#ffd6e8","mint":"#d4f3e4","starry":"#1a1538","ocean":"#d6ebfc","milktea":"#f3e2cc","love":"#ffe0e6"},K="%s",DF="%s",s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}try{var q=new URLSearchParams(location.search).get("theme");if(q&&T[q]){s.id=q;localStorage.setItem(K,JSON.stringify({id:q,veil:s.veil===0||s.veil===2?s.veil:1,bg:!!s.bg}))}}catch(e){}var t=T[s.id]?s.id:DF;d.setAttribute("data-theme",t);d.setAttribute("data-veil",String(s.veil===0||s.veil===2?s.veil:1));if(s.bg)d.className+=" has-cbg";var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",T[t]);})();</script>' % (THEME_KEY, "love" if LOVE_DEFAULT else "sakura"))
 for k, c in cfg.items():
-    _hb = ("../../" if k == "en" else "../") if LOVE_PV else ("../" if k == "en" else "")
-    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if LOVE_PV else "")
+    _hb = ("../../" if k == "en" else "../") if IS_PV else ("../" if k == "en" else "")
+    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if IS_PV else "")
     src = open(f"src/{k}.tsx").read()
     data = {}
     for n in NAMES:
@@ -221,7 +252,7 @@ for k, c in cfg.items():
     open(f"{c['dir']}/assets/bank.js", "w").write("window.HSK_BANK = " + open(f"bank_{k}.json").read() + ";\n")
     js = "window.HSK_DATA = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n"
     open(f"{c['dir']}/assets/data.js", "w").write(js)
-    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--define:__THEME_KEY__=\"{THEME_KEY}\"", f"--define:__LOVE_DEFAULT__={'true' if LOVE_DEFAULT else 'false'}", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
+    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--define:__THEME_KEY__=\"{THEME_KEY}\"", f"--define:__PET_KEY__=\"{PET_KEY}\"", f"--define:__LOVE_DEFAULT__={'true' if LOVE_DEFAULT else 'false'}", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
     app_v = hashlib.sha1(open(f"{c['dir']}/assets/app.js", "rb").read()).hexdigest()[:10]
     html = f"""<!doctype html>
 <html lang="{c['lang']}">
@@ -280,7 +311,10 @@ os.path.exists("../course_vi.json") and shutil.copy("../course_vi.json", out + "
 os.path.exists("../course.json") and shutil.copy("../course.json", out + "/data/course.json")
 open(out + "/.nojekyll", "w").write("")
 _sw = open("sw.js").read()
-if LOVE_PV:
+if PET_PV:
+    _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hskpetpv-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hskpetpv-")')
+    assert 'hskpetpv-v1' in _sw and 'startsWith("hskpetpv-")' in _sw
+elif LOVE_PV:
     _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hsklove-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hsklove-")')
     assert 'hsklove-v1' in _sw and 'startsWith("hsklove-")' in _sw
 open(out + "/sw.js", "w").write(_sw)
