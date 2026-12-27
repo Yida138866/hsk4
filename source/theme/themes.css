@@ -1042,3 +1042,10 @@ html[data-theme="love"] .hero-intro-box { margin-top: 5px; padding: 6px 10px; }
 html[data-theme="love"] .hero-v3 .love-note { margin-top: 5px !important; padding: 5px 10px !important; }
 html[data-theme="love"] .nav-grid { padding: 6px; gap: 5px; }
 html[data-theme="love"] .nav-tile { padding: 6px 4px 5px; }
+
+
+/* Level-up particles: kept along the card edges, behind the text */
+.levelup .lvl-fx{position:absolute;inset:0;height:auto;z-index:0;pointer-events:none}
+.levelup .lvl-fx .lvl-fx-p{position:absolute;top:auto;display:block;line-height:0;animation:lvlfx 2.4s ease-in-out infinite}
+.levelup > :not(.lvl-fx){position:relative;z-index:1}
+@keyframes lvlfx{0%,100%{transform:translateY(4px) scale(.9) rotate(-8deg);opacity:.75}50%{transform:translateY(-6px) scale(1.08) rotate(8deg);opacity:1}}

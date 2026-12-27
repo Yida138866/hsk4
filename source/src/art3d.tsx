@@ -40,7 +40,7 @@ export const ACC_META: Record<string, AccMeta> = {
   bunnyears_bunny: { slot: "hat", scale: 0.28, dx: 0,  dy: 58 },
 
   // Halos
-  angel_wings:     { slot: "hat", scale: 0.38, dx: 0,  dy: 18 },
+  angel_wings:     { slot: "hat", scale: 0.36, dx: 0,  dy: -44 },
   dragon_halo:     { slot: "hat", scale: 0.32, dx: 0,  dy: 26 },
 
   // Hairpins, Bows, Clips & Forehead Gems

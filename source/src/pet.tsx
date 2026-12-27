@@ -1,4 +1,4 @@
-import { NavIcon } from "./uiicons";
+import { NavIcon, type UiGlyph } from "./uiicons";
 import { Pet3D, Room3D, artUrl } from "./art3d";
 // Study pet + rewards. All data in localStorage; no backend.
 import { useState, useEffect, ZH_FONT } from "./kit";
@@ -179,6 +179,25 @@ type Toast = { id: number; text: string; iconId?: string; kind: "reward" | "leve
 let toasts: Toast[] = []; let tid = 0;
 const tsubs = new Set<() => void>();
 function toast(text: string, kind: Toast["kind"] = "reward", sub?: string, iconId?: string) { const t: Toast = { id: ++tid, text, iconId, kind, sub, snap: kind === "level" && S.pet ? { pet: S.pet, stage: S.stage, equip: { ...S.equip } } : undefined }; toasts = [...toasts, t]; tsubs.forEach((f) => f()); setTimeout(() => { toasts = toasts.filter((x) => x.id !== t.id); tsubs.forEach((f) => f()); }, kind === "level" ? 6000 : 3200); }
+const TOAST_EMOJI_ICON: Record<string, UiGlyph> = {
+  "🎉": "trophy", "🏅": "trophy", "🏆": "trophy", "⭐": "star", "🌟": "star", "💗": "heart", "🩷": "heart", "💕": "heart",
+  "🎁": "bag", "🎓": "grad", "🔥": "fire", "✨": "sparkle", "🎊": "sparkle", "👗": "bag", "🎀": "sparkle",
+};
+const TOAST_EMOJI_RE = /(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+/gu;
+function ToastText({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  let last = 0; let k = 0;
+  for (const m of text.matchAll(TOAST_EMOJI_RE)) {
+    const idx = m.index || 0;
+    if (idx > last) out.push(text.slice(last, idx));
+    const chars = Array.from(m[0]).filter((c) => c !== "\uFE0F" && c !== "\u200D");
+    const g = chars.map((c) => TOAST_EMOJI_ICON[c]).find(Boolean) || "sparkle";
+    out.push(<NavIcon key={"e" + k++} name={g} size={16} />);
+    last = idx + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out.map((x, i) => typeof x === "string" ? <span key={"t" + i}>{x.replace(/\s{2,}/g, " ")}</span> : x)}</>;
+}
 function useToasts(): Toast[] { const [, f] = useState(0); useEffect(() => { const g = () => f((x: number) => x + 1); tsubs.add(g); return () => { tsubs.delete(g); }; }, []); return toasts; }
 export function say(k: string, then?: [string, string, string][]) { const pool = LINES.filter((l) => l.k === k); const l = pool[Math.floor(Math.random() * pool.length)]; if (!l) return null; speakSeq([[l.au, l.zh, "pet:" + l.au], ...(then || [])]); return l; }
 
@@ -1441,14 +1460,26 @@ export function PetWidget() {
   const toasts = (
       <div className="toasts" aria-live="polite" style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 96, zIndex: 80, display: "flex", flexDirection: "column", gap: 8, alignItems: "center", pointerEvents: "none", width: "min(92vw, 420px)" }}>
         {ts.slice(-3).map((t) => t.kind === "level"
-          ? <div key={t.id} className="levelup" style={{ pointerEvents: "none", background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(var(--dp),0.3)", textAlign: "center", border: "2px solid var(--pri)", width: "100%" }}>
+          ? <div key={t.id} className="levelup" style={{ position: "relative", overflow: "hidden", pointerEvents: "none", background: "linear-gradient(135deg,var(--sf-c),var(--soft1))", borderRadius: 26, padding: "16px 18px", boxShadow: "0 14px 40px rgba(var(--dp),0.3)", textAlign: "center", border: "2px solid var(--pri)", width: "100%" }}>
             <div style={{ fontSize: 13, fontWeight: 900, color: "var(--acc)", letterSpacing: 2, display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="sparkle" size={15} /> LEVEL UP <NavIcon name="sparkle" size={15} /></div>
             {t.snap ? <div style={{ width: 110, margin: "4px auto" }}><PetSvg kind={t.snap.pet} stage={t.snap.stage} equip={t.snap.equip} size={110} /></div> : null}
-            <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)" }}>{t.text}</div>
+            <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 16, fontWeight: 800, color: "var(--head)" }}><ToastText text={t.text} /></div>
             {t.sub ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{t.sub}</div> : null}
-            <div className="confetti" aria-hidden>{["💗", "⭐", "🌸", "✨", "💗", "⭐"].map((c, i) => <span key={i} style={{ left: `${10 + i * 15}%`, animationDelay: `${i * 0.12}s` }}>{c}</span>)}</div>
+            <div className="confetti lvl-fx" aria-hidden>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                const side = i % 2 === 0;
+                const heart = i % 3 !== 1;
+                return (
+                  <span key={i} className="lvl-fx-p" style={{ [side ? "left" : "right"]: `${1 + ((i * 3) % 6)}%`, top: `${6 + ((i * 29) % 78)}%`, animationDelay: `${(i * 0.21).toFixed(2)}s` }}>
+                    {heart
+                      ? <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 21.2 C12 21.2 3 15.2 3 8.8 A5 5 0 0 1 12 5.9 A5 5 0 0 1 21 8.8 C21 15.2 12 21.2 12 21.2 Z" fill={i % 4 === 0 ? "#ff6f9f" : "#ff9ec0"} stroke="#fff" strokeWidth="1.2" /></svg>
+                      : <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2 L14.9 8.2 L21.7 9.1 L16.7 13.8 L18 20.6 L12 17.3 L6 20.6 L7.3 13.8 L2.3 9.1 L9.1 8.2 Z" fill="#ffc53d" stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" /></svg>}
+                  </span>
+                );
+              })}
+            </div>
           </div>
-          : <div key={t.id} className="toast" style={{ background: t.kind === "gift" ? "linear-gradient(135deg,var(--warm),var(--soft1))" : "var(--sf-c)", borderRadius: 9999, padding: "9px 16px", boxShadow: "0 8px 24px rgba(var(--dp),0.22)", fontSize: 14, fontWeight: 800, color: "var(--head)", border: "1.5px solid rgba(var(--bd),0.95)", display: "inline-flex", alignItems: "center", gap: 6 }}>{t.iconId && CUSTOM_ICONS.has(t.iconId) ? <ItemIcon id={t.iconId} fallback="" size={20} /> : null}{t.text}</div>)}
+          : <div key={t.id} className="toast" style={{ background: t.kind === "gift" ? "linear-gradient(135deg,var(--warm),var(--soft1))" : "var(--sf-c)", borderRadius: 9999, padding: "9px 16px", boxShadow: "0 8px 24px rgba(var(--dp),0.22)", fontSize: 14, fontWeight: 800, color: "var(--head)", border: "1.5px solid rgba(var(--bd),0.95)", display: "inline-flex", alignItems: "center", gap: 6 }}>{t.iconId && CUSTOM_ICONS.has(t.iconId) ? <ItemIcon id={t.iconId} fallback="" size={20} /> : null}<ToastText text={t.text} /></div>)}
       </div>
   );
   if (dock.hidden) return <><DockPeek kind="hide" />{toasts}</>;
