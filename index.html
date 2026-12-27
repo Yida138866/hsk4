@@ -254,7 +254,37 @@ rt{user-select:none}
 .pet-act-bath{animation:pbath 1s ease-in-out}
 @keyframes pbath{0%,100%{transform:rotate(0) scale(1)}22%{transform:rotate(-9deg) translateY(-4px)}46%{transform:rotate(9deg) translateY(-2px)}70%{transform:rotate(-6deg) translateY(-4px)}}
 .pet-fx{pointer-events:none}
-.pet-fx-heart,.pet-fx-spark,.pet-fx-crumbs,.pet-fx-bubbles{opacity:0}
+.pet-fx-heart,.pet-fx-spark,.pet-fx-crumbs,.pet-fx-bubbles,.pet-fx-rbubbles,.pet-fx-hshower,.pet-fx-concert,.pet-fx-starmagic,.pet-fx-blossom,.pet-fx-fireworks{opacity:0}
+.pet-act-act_bubbles{animation:pactbub 1.5s ease-in-out}
+@keyframes pactbub{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-6px) scale(1.06,.95)}55%{transform:translateY(-10px) scale(.97,1.05)}80%{transform:translateY(-3px) scale(1.03,.98)}}
+.pet-act-act_hearts{animation:pacthrt 1.5s ease-in-out}
+@keyframes pacthrt{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-14px) rotate(-10deg)}45%{transform:translateY(-4px) rotate(10deg)}70%{transform:translateY(-16px) rotate(-8deg)}}
+.pet-act-act_music{animation:pactmus 1.5s ease-in-out}
+@keyframes pactmus{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-8px,-7px) rotate(-10deg)}36%{transform:translate(8px,-2px) rotate(10deg)}54%{transform:translate(-8px,-9px) rotate(-10deg)}74%{transform:translate(8px,-3px) rotate(10deg)}}
+.pet-act-act_starmagic{animation:pactmag 1.55s ease-in-out}
+@keyframes pactmag{0%,100%{transform:translateY(0) scale(1)}30%,70%{transform:translateY(-22px) scale(1.04)}50%{transform:translateY(-26px) scale(1.06) rotate(4deg)}}
+.pet-act-act_blossom{animation:pactbls 1.5s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pactbls{0%,100%{transform:translateX(0) rotate(0) scaleX(1)}14%{transform:translateX(-6px) rotate(-7deg) scaleX(.94)}32%{transform:translateX(4px) rotate(5deg) scaleX(.78)}50%{transform:translateX(6px) rotate(7deg) scaleX(.96)}68%{transform:translateX(-4px) rotate(-5deg) scaleX(.78)}86%{transform:translateX(-3px) rotate(-3deg) scaleX(.97)}}
+.pet-act-act_fireworks{animation:pactfw 1.55s ease-out}
+@keyframes pactfw{0%,100%{transform:translateY(0) scale(1)}22%{transform:translateY(-24px) scale(1.05,.96)}44%{transform:translateY(0) scale(1.06,.94)}66%{transform:translateY(-18px) rotate(-8deg)}84%{transform:translateY(-6px) rotate(8deg)}}
+.pet-act-act_bubbles .pet-fx-rbubbles,.pet-act-act_hearts .pet-fx-hshower,.pet-act-act_music .pet-fx-concert,.pet-act-act_starmagic .pet-fx-starmagic,.pet-act-act_blossom .pet-fx-blossom,.pet-act-act_fireworks .pet-fx-fireworks{opacity:1}
+.pet-act-act_bubbles .pet-fx-rbubbles .pet-fx-bit{animation:prbub 1.45s ease-out both}
+@keyframes prbub{0%{opacity:0;transform:translateY(16px) scale(.35)}25%{opacity:1}100%{opacity:0;transform:translateY(-44px) scale(1.25)}}
+.pet-act-act_hearts .pet-fx-hshower .pet-fx-bit{animation:phshow 1.45s ease-out both}
+@keyframes phshow{0%{opacity:0;transform:translateY(-18px) scale(.5)}22%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(38px) scale(.95)}}
+.pet-act-act_music .pet-fx-concert .pet-fx-bit{animation:pconc 1.45s ease-out both}
+@keyframes pconc{0%{opacity:0;transform:translate(0,12px) scale(.5) rotate(-14deg)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-34px) scale(1.2) rotate(14deg)}}
+.pet-act-act_starmagic .pet-fx-starmagic .pet-fx-ring{animation:pmagring 1.5s ease-in-out both;transform-origin:100px 192px}
+@keyframes pmagring{0%{opacity:0;transform:scale(.4)}30%,75%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.2)}}
+.pet-act-act_starmagic .pet-fx-starmagic .pet-fx-bit{animation:pfx 1.45s ease-out both}
+.pet-act-act_blossom .pet-fx-blossom .pet-fx-bit{animation:pblsp 1.45s ease-out both}
+@keyframes pblsp{0%{opacity:0;transform:translate(-14px,-16px) scale(.4) rotate(0)}28%{opacity:1}100%{opacity:0;transform:translate(22px,30px) scale(1.15) rotate(120deg)}}
+.pet-act-act_fireworks .pet-fx-fireworks .pet-fx-bit{animation:pfwpop 1.45s ease-out both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pfwpop{0%{opacity:0;transform:scale(.25)}25%{opacity:1;transform:scale(1.18)}78%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.35)}}
+.pet-25d-sway{animation:p25sway 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 85%}
+@keyframes p25sway{0%,100%{transform:translateY(0) scaleX(1) skewX(-.8deg)}50%{transform:translateY(-4px) scaleX(1.015) skewX(.8deg)}}
+.pet-action-bar::-webkit-scrollbar{height:4px}
+.pet-action-bar::-webkit-scrollbar-thumb{background:rgba(var(--pr),0.3);border-radius:99px}
 .pet-act-heart .pet-fx-heart,.pet-act-sparkle .pet-fx-spark,.pet-act-eat .pet-fx-crumbs,.pet-act-bath .pet-fx-bubbles,.pet-act-bath .pet-fx-spark{opacity:1}
 .pet-act-heart .pet-fx-heart .pet-fx-bit,.pet-act-sparkle .pet-fx-spark .pet-fx-bit,.pet-act-bath .pet-fx-spark .pet-fx-bit{animation:pfx .95s ease-out both}
 .pet-act-eat .pet-fx-crumbs .pet-fx-bit{animation:pcrumb .9s ease-out both}
@@ -272,7 +302,7 @@ rt{user-select:none}
 .quick-ward{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
 .ward-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%;min-width:0}
 .ward-tab{min-width:0;width:100%;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:5px 1px 4px;border-radius:14px;cursor:pointer;font-family:inherit;overflow:hidden}
-.ward-tab .ward-ico{font-size:18px;line-height:20px}
+.ward-tab .ward-ico{height:27px;display:flex;align-items:center;justify-content:center;margin-bottom:1px}
 .ward-tab .ward-zh{font-size:10px;font-weight:800;line-height:13px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ward-tab .ward-sublab{font-size:8px;font-weight:700;line-height:10px;opacity:.9;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ward-panel{min-width:0;max-width:100%;overflow:hidden;margin-top:7px}
@@ -379,9 +409,10 @@ noscript{display:block;padding:24px;font-family:sans-serif}
 <script src="assets/texts.js"></script>
 <script src="assets/tracks.js"></script>
 <script src="assets/listen.js"></script>
+<script src="assets/exam.js"></script>
 <script src="assets/bank.js"></script>
 <script src="assets/data.js"></script>
-<script src="assets/app.js?v=56d8ba0304"></script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=56d8ba0304").catch(function(){})}</script>
+<script src="assets/app.js?v=3db5de9d01"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=3db5de9d01").catch(function(){})}</script>
 </body>
 </html>
