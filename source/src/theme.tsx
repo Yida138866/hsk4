@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 // Theme picker + device-only custom background (IndexedDB, fallback localStorage).
 import { useEffect, useRef, useState } from "react";
 
@@ -124,11 +125,11 @@ export function ThemePicker({ lang }: { lang: "vi" | "en" }) {
   return (
     <div ref={wrap} style={{ position: "relative" }}>
       <button type="button" className="tp-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} title={T("更换主题", "Đổi giao diện", "Change theme")}>
-        <span aria-hidden>🎨</span><span className="tp-dot" aria-hidden style={{ background: cur.sw }} /><span className="tp-lbl">{T("主题", "Chủ đề", "Theme")}</span>
+        <NavIcon name="theme" size={16} /><span className="tp-dot" aria-hidden style={{ background: cur.sw }} /><span className="tp-lbl">{T("主题", "Chủ đề", "Theme")}</span>
       </button>
       {open ? (
         <div className="tp-panel" role="dialog" aria-label={T("主题", "Chủ đề", "Theme")}>
-          <div className="tp-h"><span>🎨 {T("选择主题", "Chọn giao diện", "Pick a theme")}</span><button type="button" className="tp-chip" onClick={() => setOpen(false)} aria-label="close" style={{ padding: "2px 9px" }}>✕</button></div>
+          <div className="tp-h"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><NavIcon name="theme" size={17} /> {T("选择主题", "Chọn giao diện", "Pick a theme")}</span><button type="button" className="tp-chip" onClick={() => setOpen(false)} aria-label="close" style={{ padding: "2px 9px" }}>✕</button></div>
           <div className="tp-grid" role="radiogroup">
             {THEMES.map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={cfg.id === t.id} className="tp-sw" data-theme-id={t.id} onClick={() => upd({ id: t.id })}>

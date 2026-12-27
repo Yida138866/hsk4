@@ -1,3 +1,4 @@
+import { NavIcon } from "./uiicons";
 import { ZH_FONT } from "./kit";
 import { checkIn, ciCur, usePet } from "./pet";
 import { ChatSheet } from "./chatui";
@@ -167,7 +168,7 @@ export function DockPeek({ kind }: { kind: "min" | "hide" }) {
       style={kind === "hide"
         ? { position: "fixed", right: 0, bottom: 120, zIndex: 70, width: 28, height: 44, borderRadius: "10px 0 0 10px", border: "1.5px solid rgba(var(--bd),0.9)", borderRight: "none", background: "rgba(var(--sf),0.95)", boxShadow: "0 4px 12px rgba(var(--dp),0.18)", cursor: "pointer", fontSize: 16 }
         : { position: "fixed", right: 12, bottom: 12, zIndex: 70, width: 52, height: 52, borderRadius: 18, border: "2px solid rgba(var(--bd),0.95)", background: "rgba(var(--sf),0.95)", boxShadow: "0 8px 22px rgba(var(--dp),0.2)", cursor: "pointer", fontSize: 22 }}>
-      🐾
+      <NavIcon name="paw" size={22} />
     </button>
   );
 }

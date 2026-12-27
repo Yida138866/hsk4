@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ActionFx } from "./petart_extra";
 import { PoopSvg } from "./petart";
 
@@ -13,79 +13,116 @@ export function artUrl(rel: string): string {
   return base + rel;
 }
 
-type AccMeta = { slot: "hat" | "headphones" | "glasses" | "forehead" | "clip" | "neck" | "wings"; scale: number; dx: number; dy: number };
+type AccMeta = { slot: "hat" | "face" | "neck" | "hold" | "wings"; scale: number; dx: number; dy: number; wrap?: boolean };
 
+// Calibrated 512x512 canonical pet coordinates:
+// Head crown y=118; forehead y=130..168; eyes y=186..224; neck y=292..306; right paw x=336..364, y=354..382.
 export const ACC_META: Record<string, AccMeta> = {
-  angel_wings: { slot: "wings", scale: 0.62, dx: 0, dy: 22 },
-  beret: { slot: "hat", scale: 0.36, dx: 0, dy: 14 },
-  bow: { slot: "clip", scale: 0.20, dx: 52, dy: 8 },
-  bunny_carrot: { slot: "clip", scale: 0.19, dx: 52, dy: 6 },
-  bunny_earbow: { slot: "clip", scale: 0.20, dx: 50, dy: 4 },
-  bunny_pearl: { slot: "neck", scale: 0.22, dx: 0, dy: 10 },
-  bunnyears: { slot: "hat", scale: 0.38, dx: 0, dy: -4 },
-  cat_headphones: { slot: "headphones", scale: 0.39, dx: 0, dy: -14 },
-  cherry_clip: { slot: "clip", scale: 0.18, dx: 54, dy: 10 },
-  crown: { slot: "hat", scale: 0.28, dx: 0, dy: 4 },
-  crystal_crown: { slot: "hat", scale: 0.28, dx: 0, dy: 6 },
-  d_bunny_hood: { slot: "hat", scale: 0.44, dx: 0, dy: 28 },
-  d_butterfly_pin: { slot: "clip", scale: 0.19, dx: 54, dy: 6 },
-  d_star_glasses: { slot: "glasses", scale: 0.34, dx: 0, dy: 0 },
-  dragon_gem: { slot: "forehead", scale: 0.11, dx: 0, dy: 0 },
-  dragon_halo: { slot: "hat", scale: 0.30, dx: 0, dy: -12 },
-  dragon_hornflow: { slot: "clip", scale: 0.20, dx: 48, dy: 4 },
-  glasses: { slot: "glasses", scale: 0.33, dx: 0, dy: 0 },
-  hairpin: { slot: "clip", scale: 0.19, dx: 54, dy: 10 },
-  heartglasses: { slot: "glasses", scale: 0.33, dx: 0, dy: 0 },
-  kitten_bell: { slot: "neck", scale: 0.16, dx: 0, dy: 14 },
-  kitten_fish: { slot: "clip", scale: 0.19, dx: 54, dy: 10 },
-  kitten_yarn: { slot: "clip", scale: 0.18, dx: 54, dy: 12 },
-  lotus_pin: { slot: "clip", scale: 0.20, dx: 52, dy: 8 },
-  moon_tiara: { slot: "hat", scale: 0.34, dx: 0, dy: 16 },
-  nonla: { slot: "hat", scale: 0.46, dx: 0, dy: 18 },
-  ny_crown_gold: { slot: "hat", scale: 0.30, dx: 0, dy: 6 },
-  ny_hairpin: { slot: "clip", scale: 0.20, dx: 52, dy: 8 },
-  panda_bamboo: { slot: "clip", scale: 0.20, dx: 52, dy: 4 },
-  panda_beret: { slot: "hat", scale: 0.36, dx: 0, dy: 14 },
-  panda_leaf: { slot: "clip", scale: 0.18, dx: 42, dy: -6 },
-  pearl_beret: { slot: "hat", scale: 0.36, dx: 0, dy: 12 },
-  puppy_bell: { slot: "neck", scale: 0.17, dx: 0, dy: 14 },
-  puppy_bone: { slot: "clip", scale: 0.19, dx: 52, dy: 10 },
-  puppy_sunhat: { slot: "hat", scale: 0.44, dx: 0, dy: 16 },
-  ribbon_silk: { slot: "clip", scale: 0.22, dx: 50, dy: 12 },
-  santahat: { slot: "hat", scale: 0.40, dx: 4, dy: 6 },
-  starclip: { slot: "clip", scale: 0.17, dx: 54, dy: 10 },
-  tiara: { slot: "hat", scale: 0.30, dx: 0, dy: 8 },
-  tiger_bandana: { slot: "hat", scale: 0.38, dx: 0, dy: 32 },
-  tiger_star: { slot: "clip", scale: 0.18, dx: 54, dy: 8 },
-  tiger_wang: { slot: "hat", scale: 0.25, dx: 0, dy: 10 },
+  // Wrapping hats — bottom rim sits snugly on forehead, back rim wraps behind head
+  beret:           { slot: "hat", scale: 0.38, dx: 4,  dy: 18, wrap: true },
+  panda_beret:     { slot: "hat", scale: 0.38, dx: 4,  dy: 18, wrap: true },
+  pearl_beret:     { slot: "hat", scale: 0.38, dx: 4,  dy: 18, wrap: true },
+  nonla:           { slot: "hat", scale: 0.50, dx: 0,  dy: -4, wrap: true },
+  puppy_sunhat:    { slot: "hat", scale: 0.48, dx: 0,  dy: 4,  wrap: true },
+  santahat:        { slot: "hat", scale: 0.40, dx: 6,  dy: 4,  wrap: true },
+  tiger_bandana:   { slot: "hat", scale: 0.38, dx: 0,  dy: 50, wrap: true },
+  d_bunny_hood:    { slot: "hat", scale: 0.44, dx: 0,  dy: 8,  wrap: true },
+  cat_headphones:  { slot: "hat", scale: 0.48, dx: 0,  dy: 78, wrap: true },
+
+  // Crowns, Tiaras & Wreaths — seated snugly on crown/forehead (never floating)
+  crown:           { slot: "hat", scale: 0.36, dx: 0,  dy: 44 },
+  crystal_crown:   { slot: "hat", scale: 0.30, dx: 0,  dy: 36 },
+  tiara:           { slot: "hat", scale: 0.32, dx: 0,  dy: 38 },
+  moon_tiara:      { slot: "hat", scale: 0.32, dx: 0,  dy: 36 },
+  ny_crown_gold:   { slot: "hat", scale: 0.32, dx: 0,  dy: 32 },
+  tiger_wang:      { slot: "hat", scale: 0.26, dx: 0,  dy: 46 },
+  bunnyears:       { slot: "hat", scale: 0.38, dx: 0,  dy: 8 },
+  bunnyears_bunny: { slot: "hat", scale: 0.28, dx: 0,  dy: 58 },
+
+  // Halos
+  angel_wings:     { slot: "wings", scale: 0.65, dx: 0, dy: 175 },
+  dragon_halo:     { slot: "hat", scale: 0.32, dx: 0,  dy: 26 },
+
+  // Hairpins, Bows, Clips & Forehead Gems
+  bow:             { slot: "hat", scale: 0.26, dx: 0,  dy: 64 },
+  ribbon_silk:     { slot: "hat", scale: 0.28, dx: 0,  dy: 62 },
+  bunny_earbow:    { slot: "hat", scale: 0.22, dx: 44, dy: 58 },
+  bunny_carrot:    { slot: "hat", scale: 0.22, dx: 52, dy: 92 },
+  cherry_clip:     { slot: "hat", scale: 0.20, dx: 52, dy: 98 },
+  d_butterfly_pin: { slot: "hat", scale: 0.22, dx: 52, dy: 96 },
+  dragon_hornflow: { slot: "hat", scale: 0.24, dx: 46, dy: 76 },
+  hairpin:         { slot: "hat", scale: 0.22, dx: 52, dy: 96 },
+  kitten_fish:     { slot: "hat", scale: 0.20, dx: 52, dy: 100 },
+  kitten_yarn:     { slot: "hat", scale: 0.22, dx: 52, dy: 96 },
+  lotus_pin:       { slot: "hat", scale: 0.22, dx: 52, dy: 94 },
+  ny_hairpin:      { slot: "hat", scale: 0.22, dx: 52, dy: 94 },
+  panda_bamboo:    { slot: "hat", scale: 0.22, dx: 50, dy: 94 },
+  panda_leaf:      { slot: "hat", scale: 0.22, dx: 0,  dy: 56 },
+  puppy_bone:      { slot: "hat", scale: 0.22, dx: 52, dy: 96 },
+  starclip:        { slot: "hat", scale: 0.20, dx: 52, dy: 98 },
+  tiger_star:      { slot: "hat", scale: 0.22, dx: 50, dy: 96 },
+  dragon_gem:      { slot: "hat", scale: 0.13, dx: 0,  dy: 122 },
+
+  // Glasses — translucent lenses centered on eyes
+  glasses:         { slot: "face", scale: 0.38, dx: 0, dy: 118 },
+  heartglasses:    { slot: "face", scale: 0.38, dx: 0, dy: 118 },
+  d_star_glasses:  { slot: "face", scale: 0.38, dx: 0, dy: 118 },
+
+  // Necklaces & Collars — seated on neck below chin
+  bunny_pearl:     { slot: "neck", scale: 0.28, dx: 0, dy: 244 },
+  kitten_bell:     { slot: "neck", scale: 0.17, dx: 0, dy: 276 },
+  puppy_bell:      { slot: "neck", scale: 0.17, dx: 0, dy: 278 },
+
+  // Held Items — held snugly in the pet's right paw
+  fan:             { slot: "hold", scale: 0.30, dx: 78, dy: 276 },
+  ny_fan_gold:     { slot: "hold", scale: 0.30, dx: 78, dy: 276 },
+  bouquet:         { slot: "hold", scale: 0.30, dx: 76, dy: 280 },
+  d_bouquet_rose:  { slot: "hold", scale: 0.30, dx: 76, dy: 280 },
+  d_boba_plush:    { slot: "hold", scale: 0.28, dx: 76, dy: 288 },
+  d_wand_star:     { slot: "hold", scale: 0.32, dx: 80, dy: 264 },
+  gift:            { slot: "hold", scale: 0.28, dx: 76, dy: 292 },
+  lantern:         { slot: "hold", scale: 0.30, dx: 80, dy: 282 },
+  lixi:            { slot: "hold", scale: 0.26, dx: 74, dy: 294 },
+  rose:            { slot: "hold", scale: 0.28, dx: 78, dy: 276 },
 };
 
-const PET_CROWN_Y: Record<string, number> = { bunny: 135, kitten: 138, puppy: 146, panda: 138, tiger: 142, dragon: 135 };
-const PET_EYE_Y: Record<string, number> = { bunny: 226, kitten: 230, puppy: 234, panda: 230, tiger: 232, dragon: 226 };
+// Fur tones per species for natural blinking eyelid overlay
+const FUR_TONE: Record<string, string> = {
+  bunny: "#fff5ee",
+  kitten: "#f6cfab",
+  puppy: "#f2cb9e",
+  panda: "#2c2830",
+  tiger: "#f6a94f",
+  dragon: "#b9dfc4",
+};
 
-// Grounded dollhouse room placement for all 17 furniture items (percentages of room stage)
+// Grounded, non-overlapping dollhouse room placement for all 17 furniture items
 type FurnPos = { left: string; top?: string; bottom?: string; width: string; z: number };
 const FURN_POS: Record<string, FurnPos> = {
-  rug: { left: "50%", bottom: "-14%", width: "56%", z: 2 },
-  chandelier: { left: "50%", top: "0%", width: "26%", z: 4 },
-  fairylights: { left: "50%", top: "2%", width: "62%", z: 4 },
-  window_frame: { left: "50%", top: "6%", width: "30%", z: 1 },
-  clock: { left: "24%", top: "12%", width: "16%", z: 3 },
-  bookshelf: { left: "15%", bottom: "18%", width: "24%", z: 3 },
-  desk: { left: "82%", bottom: "16%", width: "25%", z: 3 },
-  tea_table: { left: "81%", bottom: "12%", width: "24%", z: 5 },
-  plant: { left: "14%", bottom: "12%", width: "18%", z: 5 },
-  lamp: { left: "85%", bottom: "15%", width: "18%", z: 4 },
-  plushie: { left: "22%", bottom: "8%", width: "21%", z: 8 },
-  musicbox: { left: "78%", bottom: "10%", width: "16%", z: 8 },
-  cushion_cloud: { left: "21%", bottom: "7%", width: "24%", z: 4 },
-  d_cat_bed: { left: "78%", bottom: "7%", width: "25%", z: 4 },
-  d_cherry_arch: { left: "50%", bottom: "16%", width: "58%", z: 2 },
-  ny_lantern_pair: { left: "50%", top: "1%", width: "38%", z: 4 },
-  ny_peach_tree: { left: "17%", bottom: "11%", width: "24%", z: 5 },
+  // Floor rug — rendered in true flat floor perspective UNDER the pet!
+  rug:             { left: "50%", bottom: "1%",  width: "52%", z: 2 },
+  // Floor cushions & beds — well-separated left/right
+  cushion_cloud:   { left: "29%", bottom: "5%",  width: "20%", z: 4 },
+  d_cat_bed:       { left: "78%", bottom: "5%",  width: "22%", z: 4 },
+  // Foreground side props
+  plushie:         { left: "16%", bottom: "8%",  width: "19%", z: 8 },
+  musicbox:        { left: "81%", bottom: "10%", width: "16%", z: 8 },
+  // Midground side furniture
+  lamp:            { left: "14%", bottom: "15%", width: "20%", z: 4 },
+  plant:           { left: "86%", bottom: "14%", width: "21%", z: 5 },
+  bookshelf:       { left: "15%", bottom: "18%", width: "25%", z: 3 },
+  desk:            { left: "83%", bottom: "16%", width: "25%", z: 3 },
+  tea_table:       { left: "20%", bottom: "12%", width: "24%", z: 5 },
+  ny_peach_tree:   { left: "84%", bottom: "13%", width: "24%", z: 5 },
+  d_cherry_arch:   { left: "50%", bottom: "8%",  width: "68%", z: 2 },
+  // Wall & ceiling items
+  window_frame:    { left: "50%", top: "4%",     width: "32%", z: 1 },
+  clock:           { left: "75%", top: "10%",    width: "15%", z: 3 },
+  fairylights:     { left: "50%", top: "1%",     width: "84%", z: 4 },
+  chandelier:      { left: "50%", top: "0%",     width: "25%", z: 4 },
+  ny_lantern_pair: { left: "50%", top: "2%",     width: "36%", z: 4 },
 };
 
-// Known 3D asset sets so Item3DIcon knows exact folder
 const OUTFITS_3D = new Set([
   "scarf","hoodie","dress","aodai","cardigan","aodai_pink","aodai_red","aodai_white","sweater_heart","hanfu_jade","aodai_gold",
   "princess_gown","trench_coat","lolita_dress","velvet_cape","ny_tangzhuang","ny_aodai_2027","d_sailor_pink","d_kimono_spring","d_magic_cloak",
@@ -100,12 +137,13 @@ const FURNS_3D = new Set(Object.keys(FURN_POS));
 const FOODS_3D = new Set(["boba","baozi","banhmi","mooncake","pho","tangyuan","matcha","strawberry"]);
 const HOLDS_3D = new Set(["lixi","lantern","fan","rose","bouquet","gift","ny_fan_gold","d_boba_plush","d_wand_star","d_bouquet_rose"]);
 
-export function Item3DIcon({ id, size = 32 }: { id?: string; size?: number }): ReactNode | null {
-  if (!id) return null;
+export function Item3DIcon({ id, size = 32, onFallback }: { id?: string; size?: number; onFallback?: ReactNode }): ReactNode | null {
+  const [failed, setFailed] = useState(false);
+  if (!id || failed) return onFallback ?? null;
   let rel = "";
   let isRoom = false;
   if (OUTFITS_3D.has(id)) rel = `outfits_thumb/${id}.webp`;
-  else if (ACC_META[id]) rel = `acc/${id}.webp`;
+  else if (ACC_META[id] && ACC_META[id].slot !== "hold") rel = `acc/${id}.webp`;
   else if (ROOMS_3D.has(id)) { rel = `rooms/${id}.webp`; isRoom = true; }
   else if (FURNS_3D.has(id)) rel = `furn/${id}.webp`;
   else if (FOODS_3D.has(id)) rel = `food/${id}.webp`;
@@ -119,14 +157,15 @@ export function Item3DIcon({ id, size = 32 }: { id?: string; size?: number }): R
       loading="lazy"
       decoding="async"
       draggable={false}
+      onError={() => setFailed(true)}
       style={{
         width: size,
         height: isRoom ? Math.round(size * 0.72) : size,
         objectFit: isRoom ? "cover" : "contain",
-        borderRadius: isRoom ? Math.max(6, Math.round(size * 0.2)) : 0,
+        borderRadius: isRoom ? Math.max(8, Math.round(size * 0.18)) : 0,
         display: "inline-block",
         verticalAlign: "middle",
-        filter: isRoom ? "drop-shadow(0 2px 4px rgba(80,40,60,.18))" : "drop-shadow(0 3px 5px rgba(80,40,60,.18))",
+        filter: isRoom ? "drop-shadow(0 3px 6px rgba(80,40,60,.18))" : "drop-shadow(0 4px 6px rgba(80,40,60,.18))",
         pointerEvents: "none",
       }}
     />
@@ -134,6 +173,21 @@ export function Item3DIcon({ id, size = 32 }: { id?: string; size?: number }): R
 }
 
 type Equip3D = { acc?: string; outfit?: string; room?: string; furn?: string[]; hold?: string };
+
+function boxStyle(scale: number, dx: number, dy: number, extra?: React.CSSProperties): React.CSSProperties {
+  const wPct = scale * 100;
+  const wPx = 512 * scale;
+  return {
+    position: "absolute",
+    left: `${((256 - wPx / 2 + dx) / 512) * 100}%`,
+    top: `${(dy / 512) * 100}%`,
+    width: `${wPct}%`,
+    height: `${wPct}%`,
+    objectFit: "contain",
+    pointerEvents: "none",
+    ...extra,
+  };
+}
 
 export function Pet3D({
   kind,
@@ -145,6 +199,7 @@ export function Pet3D({
   dirty = false,
   size,
   inRoom = false,
+  fallback,
 }: {
   kind: string;
   stage: number;
@@ -155,10 +210,16 @@ export function Pet3D({
   dirty?: boolean;
   size?: number | string;
   inRoom?: boolean;
+  fallback?: ReactNode;
 }) {
+  const [failed, setFailed] = useState(false);
+  if (failed && fallback) return <>{fallback}</>;
+
   const sp = ["bunny", "kitten", "puppy", "panda", "tiger", "dragon"].includes(kind) ? kind : "bunny";
   const expr = mood === "great" ? "great" : mood === "miss" ? "miss" : "ok";
-  const isEgg = (stage || 0) <= 0;
+  const st = Math.max(0, Math.min(4, stage || 0));
+  const isEgg = st <= 0;
+
   const moveCls = [
     "pet3d-rig",
     lite ? "pet-lite" : "",
@@ -167,36 +228,19 @@ export function Pet3D({
     "pet-move",
   ].filter(Boolean).join(" ");
 
-  // Handle bunnyears on bunny cleanly (avoid doubling ears!)
+  // Bunny gets a dedicated moon-rabbit headband variant for `bunnyears` instead of doubling ears or replacing with a bow
   const rawAcc = equip.acc;
-  const accId = rawAcc === "bunnyears" && sp === "bunny" ? "bow" : rawAcc;
+  const accId = rawAcc === "bunnyears" && sp === "bunny" ? "bunnyears_bunny" : rawAcc;
   const am = accId ? ACC_META[accId] : undefined;
+  const hm = equip.hold && HOLDS_3D.has(equip.hold) ? ACC_META[equip.hold] : undefined;
+  const hasOutfit = !!(equip.outfit && OUTFITS_3D.has(equip.outfit));
 
-  const accStyle = (m: AccMeta): React.CSSProperties => {
-    const wPct = m.scale * 100;
-    const cx = 256 + m.dx;
-    let cy = PET_CROWN_Y[sp] || 138;
-    const wPx = 512 * m.scale;
-    if (m.slot === "wings") cy = 315 + m.dy;
-    else if (m.slot === "hat") cy = (PET_CROWN_Y[sp] || 138) - wPx * 0.28 + m.dy;
-    else if (m.slot === "headphones") cy = (PET_CROWN_Y[sp] || 138) + wPx * 0.14 + m.dy;
-    else if (m.slot === "glasses") cy = (PET_EYE_Y[sp] || 230) + m.dy;
-    else if (m.slot === "forehead") cy = (PET_EYE_Y[sp] || 230) - 46 + m.dy;
-    else if (m.slot === "clip") cy = (PET_CROWN_Y[sp] || 138) + 22 + m.dy;
-    else if (m.slot === "neck") cy = 312 + m.dy;
-    return {
-      position: "absolute",
-      left: `${((cx - wPx / 2) / 512) * 100}%`,
-      top: `${((cy - wPx / 2) / 512) * 100}%`,
-      width: `${wPct}%`,
-      height: `${wPct}%`,
-      objectFit: "contain",
-      pointerEvents: "none",
-    };
-  };
+  // Visible growth across all 5 stages (0 Egg -> 1 Baby -> 2 Kinder -> 3 School -> 4 Graduate)
+  const stageScale = isEgg ? 0.72 : st === 1 ? 0.76 : st === 2 ? 0.86 : st === 3 ? 0.96 : 1.06;
 
-  // Stage scale: egg is compact; pet grows gently across stages 1..3 while staying big & adorable
-  const stageScale = isEgg ? 0.78 : stage === 1 ? 0.90 : stage === 2 ? 0.96 : 1.02;
+  // Natural blinking on open-eye expressions (ok/miss) when not lite/sleeping
+  const showBlink = !isEgg && !lite && expr !== "great" && act !== "sleep" && act !== "nap";
+  const lidColor = FUR_TONE[sp] || "#fff5ee";
 
   return (
     <div
@@ -215,12 +259,12 @@ export function Pet3D({
         style={{
           position: "absolute",
           left: "50%",
-          bottom: inRoom ? "5%" : "6%",
+          bottom: inRoom ? "4%" : "5%",
           transform: "translateX(-50%)",
-          width: isEgg ? "42%" : "52%",
-          height: "11%",
+          width: isEgg ? "40%" : `${Math.round(48 * stageScale)}%`,
+          height: "10%",
           borderRadius: "50%",
-          background: "radial-gradient(ellipse at center, rgba(62,30,45,.42) 0%, rgba(62,30,45,.18) 52%, transparent 78%)",
+          background: "radial-gradient(ellipse at center, rgba(62,30,45,.42) 0%, rgba(62,30,45,.16) 55%, transparent 80%)",
           filter: "blur(3px)",
           pointerEvents: "none",
         }}
@@ -247,63 +291,126 @@ export function Pet3D({
               src={artUrl("pets/egg.webp")}
               alt=""
               draggable={false}
+              onError={() => setFailed(true)}
               style={{ position: "absolute", left: "14%", top: "18%", width: "72%", height: "72%", objectFit: "contain", pointerEvents: "none" }}
             />
           ) : (
             <>
-              {am && am.slot === "wings" && accId && (
-                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={accStyle(am)} />
+              {/* Wrapping hat back-rim behind head */}
+              {am && am.wrap && accId && (
+                <img
+                  src={artUrl(`acc/${accId}.webp`)}
+                  alt=""
+                  draggable={false}
+                  style={boxStyle(am.scale * 1.05, am.dx, am.dy + 10, { filter: "brightness(0.68)" })}
+                />
               )}
+
+              {/* Angel wings behind back */}
+              {am && am.slot === "wings" && accId && (
+                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
+              )}
+
+              {/* Base 3D body */}
               <img
                 src={artUrl(`pets/${sp}_body.webp`)}
                 alt=""
                 draggable={false}
+                onError={() => setFailed(true)}
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
               />
-              {equip.outfit && OUTFITS_3D.has(equip.outfit) && (
+
+              {/* Equipped 3D Outfit OR Growth Stage Default Outfit */}
+              {hasOutfit ? (
                 <img
                   src={artUrl(`outfits/${equip.outfit}.webp`)}
                   alt=""
                   draggable={false}
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
                 />
-              )}
+              ) : st === 1 ? (
+                <img
+                  src={artUrl("stage/stage1_shell.webp")}
+                  alt=""
+                  draggable={false}
+                  style={boxStyle(0.43, 0, 315)}
+                />
+              ) : st === 2 ? (
+                <img
+                  src={artUrl("stage/stage2_bib.webp")}
+                  alt=""
+                  draggable={false}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
+                />
+              ) : st === 3 ? (
+                <img
+                  src={artUrl("stage/stage3_collar.webp")}
+                  alt=""
+                  draggable={false}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
+                />
+              ) : st === 4 ? (
+                <img
+                  src={artUrl("stage/stage4_gown.webp")}
+                  alt=""
+                  draggable={false}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
+                />
+              ) : null}
+
+              {/* Swappable 3D Head with Expression */}
               <img
                 src={artUrl(`pets/${sp}_head_${expr}.webp`)}
                 alt=""
                 draggable={false}
+                onError={() => setFailed(true)}
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
               />
-              {am && am.slot !== "wings" && accId && (
-                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={accStyle(am)} />
+
+              {/* Subtle natural blinking eyelid sweep */}
+              {showBlink && (
+                <div className="pet3d-blink" aria-hidden="true" style={{ position: "absolute", left: "31%", top: "39%", width: "38%", height: "7.5%", pointerEvents: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ width: "34%", height: "100%", borderRadius: "50%", background: lidColor, borderBottom: "2px solid rgba(55,30,42,.55)", boxShadow: "inset 0 2px 3px rgba(255,255,255,.35)" }} />
+                  <span style={{ width: "34%", height: "100%", borderRadius: "50%", background: lidColor, borderBottom: "2px solid rgba(55,30,42,.55)", boxShadow: "inset 0 2px 3px rgba(255,255,255,.35)" }} />
+                </div>
               )}
-              {equip.hold && HOLDS_3D.has(equip.hold) && (
+
+              {/* Equipped Accessory OR Stage Default Headwear */}
+              {am && am.slot !== "wings" && accId ? (
+                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
+              ) : st === 2 ? (
+                <img src={artUrl("stage/stage2_hat.webp")} alt="" draggable={false} style={boxStyle(0.30, 0, 28)} />
+              ) : st === 4 ? (
+                <img src={artUrl("stage/stage4_cap.webp")} alt="" draggable={false} style={boxStyle(0.41, 0, 4)} />
+              ) : null}
+
+              {/* Equipped Held Item IN PAW OR Stage 4 Graduate Diploma */}
+              {hm && equip.hold ? (
                 <img
                   src={artUrl(`hold/${equip.hold}.webp`)}
                   alt=""
                   draggable={false}
-                  style={{
-                    position: "absolute",
-                    right: "10%",
-                    bottom: "15%",
-                    width: "26%",
-                    height: "26%",
-                    objectFit: "contain",
-                    filter: "drop-shadow(0 3px 5px rgba(50,25,35,.22))",
-                    pointerEvents: "none",
-                  }}
+                  style={boxStyle(hm.scale, hm.dx, hm.dy, { filter: "drop-shadow(0 3px 5px rgba(50,25,35,.22))" })}
                 />
-              )}
+              ) : st === 4 && !hasOutfit ? (
+                <img
+                  src={artUrl("stage/stage4_diploma.webp")}
+                  alt=""
+                  draggable={false}
+                  style={boxStyle(0.28, 76, 306, { filter: "drop-shadow(0 3px 5px rgba(50,25,35,.22))" })}
+                />
+              ) : null}
             </>
           )}
         </div>
       </div>
 
-      {/* Particle & Action FX SVG Overlay (fireworks, petals, hearts, stars, sleep Zzz, sparkles, poop) */}
+      {/* Particle & Action FX SVG Overlay — carries pet-act-${act} so ALL 6 unlockable actions + care FX play visibly! */}
       {(act || dirty) && (
         <svg
           viewBox="0 0 200 220"
           aria-hidden="true"
+          className={act ? `pet-act-${act}` : undefined}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", overflow: "visible", zIndex: 12 }}
         >
           {dirty && <PoopSvg />}
@@ -319,12 +426,17 @@ export function Room3D({
   furn = [],
   size,
   children,
+  fallback,
 }: {
   id?: string;
   furn?: string[];
   size: number | string;
   children: ReactNode;
+  fallback?: ReactNode;
 }) {
+  const [failed, setFailed] = useState(false);
+  if (failed && fallback) return <>{fallback}</>;
+
   const roomKey = ROOMS_3D.has(id) ? id : "sakura";
   const furnList = Array.isArray(furn) ? furn.filter((f) => FURN_POS[f]) : [];
 
@@ -342,11 +454,11 @@ export function Room3D({
         background: "#fbe8f0",
       }}
     >
-      {/* 3D Rendered Room Backdrop */}
       <img
         src={artUrl(`rooms/${roomKey}.webp`)}
         alt=""
         draggable={false}
+        onError={() => setFailed(true)}
         style={{
           position: "absolute",
           inset: 0,
@@ -358,18 +470,16 @@ export function Room3D({
         }}
       />
 
-      {/* Subtle warm sunlight vignette & floor grounding glaze */}
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(circle at 20% 12%, rgba(255,248,232,.22) 0%, transparent 55%), linear-gradient(180deg, transparent 68%, rgba(55,28,42,.10) 100%)",
+          background: "radial-gradient(circle at 20% 12%, rgba(255,248,232,.20) 0%, transparent 55%), linear-gradient(180deg, transparent 68%, rgba(55,28,42,.10) 100%)",
           pointerEvents: "none",
           zIndex: 1,
         }}
       />
 
-      {/* Equipped 3D Furniture */}
       {furnList.map((f) => {
         const p = FURN_POS[f];
         return (
@@ -384,11 +494,11 @@ export function Room3D({
               top: p.top,
               bottom: p.bottom,
               width: p.width,
-              transform: f === "rug" ? "translateX(-50%) scaleY(0.38)" : "translateX(-50%)",
+              transform: "translateX(-50%)",
               objectFit: "contain",
               zIndex: p.z,
               filter: f === "rug"
-                ? "drop-shadow(0 2px 4px rgba(55,25,35,.16))"
+                ? "drop-shadow(0 2px 5px rgba(55,25,35,.15))"
                 : "drop-shadow(0 6px 10px rgba(55,25,35,.22))",
               pointerEvents: "none",
             }}
@@ -396,14 +506,14 @@ export function Room3D({
         );
       })}
 
-      {/* Generous, grounded 3D Pet Hero */}
+      {/* Grounded 3D Pet Hero standing squarely on floor / rug */}
       <div
         style={{
           position: "absolute",
           left: "50%",
           bottom: "5%",
           transform: "translateX(-50%)",
-          width: "58%",
+          width: "56%",
           maxWidth: 230,
           zIndex: 6,
         }}

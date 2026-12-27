@@ -1236,13 +1236,13 @@ export default function App() {
 
   return (
     <Page title="HSK 4 系统学习 · Học HSK 4 có hệ thống (中文–Tiếng Việt)" summary="按《HSK标准教程4》上下册 20 课整理：10 周学习计划、602 个生词（越南语释义 + 闪卡）、100 个语言点、水平测试和每课小测。· Theo 20 bài của giáo trình chuẩn HSK 4 (Quyển Thượng và Hạ): kế hoạch 10 tuần, 602 từ mới có nghĩa tiếng Việt và thẻ từ, 100 điểm ngữ pháp, bài kiểm tra trình độ và bài kiểm tra từng bài. HSK 3.0 bắt đầu áp dụng từ 13/12/2026, xem «Thông tin kỳ thi»." width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", label: "学习计划 · Kế hoạch học tập" }, { value: "read", label: "课文文章 · Bài khoá" }, { value: "lessons", label: "课程 · Bài học" }, { value: "quiz", label: "每课小测 · Kiểm tra từng bài" }, { value: "listen", label: "🎧 听力练习 · Luyện nghe" }, { value: "mock", label: "📝 全真模拟考 · Thi thử HSK 4" }, { value: "test", label: "随机水平测验 · Kiểm tra ngẫu nhiên" }, { value: "exam", label: "考试须知 · Thông tin kỳ thi" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · Thú cưng" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
+      <Segmented options={[{ value: "plan", icon: "plan", label: "学习计划 · Kế hoạch" }, { value: "read", icon: "read", label: "课文文章 · Bài khoá" }, { value: "lessons", icon: "lessons", label: "课程 · Bài học" }, { value: "quiz", icon: "quiz", label: "每课小测 · Tiểu trắc" }, { value: "listen", icon: "listen", label: "听力练习 · Luyện nghe" }, { value: "mock", icon: "mock", label: "全真模拟考 · Thi thử HSK 4" }, { value: "test", icon: "test", label: "随机测验 · Kiểm tra nhanh" }, { value: "exam", icon: "exam", label: "考试须知 · Thông tin thi" }, ...(PET_ON ? [{ value: "pet", icon: "pet", label: "我的宠物 · Thú cưng" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
 
       {tab === "plan" ? (
         <Section heading="10 周学习计划 · Kế hoạch học 10 tuần">
           <div style={{ padding: "14px 16px", borderRadius: 18, background: "linear-gradient(135deg, rgba(var(--pr),.13), rgba(var(--pr),.05))", border: "1.5px solid rgba(var(--pr),.32)", marginBottom: 14, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-              <div style={{ fontWeight: 900, fontSize: 15, color: "var(--head)" }}>📝 HSK 4 全真模拟考（新版 3.0）· Thi thử HSK 4 chuẩn 3.0</div>
+              <div style={{ fontWeight: 900, fontSize: 15, color: "var(--head)" }}>HSK 4 全真模拟考（新版 3.0）· Thi thử HSK 4 chuẩn 3.0</div>
               <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 3, lineHeight: "18px" }}>听力 32 + 阅读 32 + 写作 6 = 70 题 · 两套原创完整试卷 · 自动评分与越语错题解析 · 2 đề thi thử đầy đủ Nghe–Đọc–Viết, tự động chấm điểm.</div>
             </div>
             <Button label="进入模拟考 → · Vào thi thử" variant="primary" onClick={() => { setTab("mock"); window.scrollTo({ top: 0 }); }} />
@@ -1265,7 +1265,7 @@ export default function App() {
         <Section heading={`第${L}课 ${title[0]} · Bài ${L}: ${title[1]}`} caption={`${L <= 10 ? "4上 · Quyển 4 Thượng" : "4下 · Quyển 4 Hạ"} · ${lw.length} 个生词 · ${lw.length} từ mới`}>
           <Select label="选择课 · Chọn bài" options={lessonOpts} value={lesson} onChange={(v: string) => { setLesson(v); }} />
           <Segmented options={[{ value: "words", label: "生词 · Từ mới", count: lw.length }, { value: "cards", label: "闪卡 · Thẻ từ" }, { value: "grammar", label: "语言点 · Ngữ pháp" }, { value: "texts", label: "课文 · Bài khóa" }]} value={view} onChange={(v: string) => setView(v)} />
-          <div><Button label="🎧 本课听力练习（3套）· Luyện nghe bài này (3 đề)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
+          <div><Button label="本课听力练习（3套）· Luyện nghe bài này (3 đề)" onClick={() => { setLLesson(lesson); setTab("listen"); window.scrollTo({ top: 0 }); }} /></div>
           {view === "words" ? (
             <Table columns={["汉字 · Chữ Hán", "拼音 · Pinyin", "词性 · Từ loại", "越南语 · Nghĩa tiếng Việt"]} rows={lw.map((w: Word) => [<span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}><SpeakBtn items={wordAudio(w.h)} k={"w:" + w.h} size={28} /><span lang="zh-Hans" style={{ fontSize: 17 }}>{w.h}</span></span>, w.p, w.pos || "—", <MeaningCell v={w.v} hv={w.hv} />])} align={["start", "start", "start", "start"]} />
           ) : null}
@@ -1333,7 +1333,7 @@ export default function App() {
 
       {tab === "exam" ? (
         <Section heading="考试须知 · Thông tin kỳ thi">
-          <div><Button label="📝 立即参加 HSK 4 全真模拟考（2套）· Làm đề thi thử HSK 4 (2 đề)" variant="primary" onClick={() => { setTab("mock"); window.scrollTo({ top: 0 }); }} /></div>
+          <div><Button label="立即参加 HSK 4 全真模拟考（2套）· Làm đề thi thử HSK 4 (2 đề)" variant="primary" onClick={() => { setTab("mock"); window.scrollTo({ top: 0 }); }} /></div>
           <Callout tone="warning" lead="注意：新版 HSK 3.0 已启用 · Lưu ý: áp dụng HSK 3.0 mới">官方公告：3.0 版 HSK 于 2026 年 12 月 13 日全球正式开考。按 10 周计划，你参加的将是新版考试；教材按旧版大纲编写，第10周请用官方 HSK 3.0 样题熟悉新题型。· Theo thông báo chính thức, HSK phiên bản 3.0 chính thức thi trên toàn cầu từ ngày 13/12/2026. Theo kế hoạch 10 tuần, bạn sẽ thi theo dạng đề mới; giáo trình được biên soạn theo đề cương cũ, nên ở tuần 10 hãy dùng đề mẫu HSK 3.0 chính thức để làm quen dạng bài mới.</Callout>
           <Section heading="新版 HSK 四级（3.0）题型 · Cấu trúc đề HSK 4 mới (3.0)">
             <Table columns={["部分 · Phần", "题数 · Số câu", "时间 · Thời gian (phút)"]} rows={[["听力 第一部分 · Nghe, phần 1", "14", "约20 · khoảng 20 (cả phần nghe)"], ["听力 第二部分 · Nghe, phần 2", "18", ""], ["填写答题卡 · Điền phiếu trả lời", "—", "5"], ["阅读 第一部分 · Đọc, phần 1", "10", "30 (cả phần đọc)"], ["阅读 第二部分 · Đọc, phần 2", "15", ""], ["阅读 第三部分 · Đọc, phần 3", "7", ""], ["写作 第一部分 · Viết, phần 1", "5", "25 (cả phần viết)"], ["写作 第二部分 · Viết, phần 2", "1", ""], ["合计 · Tổng", "70", "80"]]} emphasis={8} />

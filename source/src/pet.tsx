@@ -711,9 +711,10 @@ const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px s
 function Bar({ v, max, color }: { v: number; max: number; color?: string }) { const p = max > 0 ? Math.min(1, v / max) : 1; return <span style={{ display: "block", height: 10, borderRadius: 9999, background: "var(--track)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${p * 100}%`, background: color || "linear-gradient(90deg,var(--g1),var(--g2))", transition: "width .6s" }} /></span>; }
 export function PetSvg({ kind, stage, mood, equip, size, room, anim = true, lite = false, tap = 0, care, dirty = false }: { kind: Kind; stage: number; mood?: string; equip?: Equip; size: number | string; room?: boolean; anim?: boolean; lite?: boolean; tap?: number; care?: { seq: number; act: string }; dirty?: boolean }) {
   const act = usePetAct({ anim, lite, mood: mood || "ok", egg: (stage || 0) <= 0, tap, care });
-  const art3d = <Pet3D kind={kind} stage={stage} mood={mood} equip={equip} act={act} lite={lite} dirty={dirty} size={size} inRoom={!!room} />;
+  const svgPet = <PetArt kind={kind} stage={stage} mood={mood || "ok"} equip={equip} size={size} anim={anim} lite={lite} act={act} dirty={dirty} />;
+  const art3d = <Pet3D kind={kind} stage={stage} mood={mood} equip={equip} act={act} lite={lite} dirty={dirty} size={size} inRoom={!!room} fallback={svgPet} />;
   return room
-    ? <Room3D id={equip?.room} furn={equip?.furn} size={size}>{art3d}</Room3D>
+    ? <Room3D id={equip?.room} furn={equip?.furn} size={size} fallback={<Room id={equip?.room} furn={equip?.furn} size={size}>{svgPet}</Room>}>{art3d}</Room3D>
     : art3d;
 }
 const L3 = (zh: string, vi: string, en: string) => `${zh} · ${VI ? vi : en}`;
@@ -747,7 +748,7 @@ function WardChip({ it, on, count, disabled, onClick }: { it: { id: string; icon
       background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)",
       border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.18)", color: "var(--head)",
     }}>
-      <div style={{ fontSize: 24, lineHeight: "26px", height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={26} /></div>
+      <div className="pet-thumb-well" style={{ width: 48, height: 48, margin: "0 auto 2px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={42} /></div>
       <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 12, fontWeight: 800, lineHeight: "15px", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.zh}</div>
       <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{VI ? it.vi : it.en}{count != null ? ` ×${count}` : ""}</div>
     </button>
@@ -1044,7 +1045,7 @@ function PetTabInner() {
                   return (
                     <div key={it.id} className="daily-card" style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: "rgba(var(--sf),0.92)", border: on ? "2px solid var(--pri)" : "1.5px solid rgba(var(--pr),0.22)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                       <div>
-                        <div style={{ height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={28} /></div>
+                        <div className="pet-thumb-well" style={{ width: 64, height: 64, margin: "0 auto 4px", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={54} /></div>
                         <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13, fontWeight: 800, color: "var(--head)", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
                         <div style={{ fontSize: 10.5, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}</div>
                       </div>
@@ -1070,7 +1071,7 @@ function PetTabInner() {
             ["food", "food", "美食", "Đồ ăn", "Food"],
           ] as [Item["cat"], string, string, string, string][]).map(([c, ico, zh, v, e]) => (
             <button key={c} className={`shop-tab shop-tab-${c}`} onClick={() => setCat(c)} style={{ ...btn(cat === c), display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 10px", fontSize: 12.5 }}>
-              <UiIcon name={ico} size={15} /><span>{zh} · {VI ? v : e}</span>
+              <UiIcon name={ico} size={19} /><span>{zh} · {VI ? v : e}</span>
             </button>
           ))}
         </div>
@@ -1088,7 +1089,7 @@ function PetTabInner() {
               <div key={it.id} style={{ minWidth: 0, borderRadius: 14, padding: "8px 6px", background: on ? "linear-gradient(160deg,var(--soft1),var(--soft2))" : "var(--sf2)", border: on ? "2px solid var(--pri)" : highTier ? "1.5px solid rgba(var(--pr),0.4)" : "1.5px solid rgba(var(--pr),0.18)", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative" }}>
                 {highTier ? <span style={{ position: "absolute", right: 6, top: 5, fontSize: 9.5, fontWeight: 800, color: "var(--pri)", background: "rgba(var(--sf),0.85)", padding: "1px 5px", borderRadius: 9999 }}>{it.limited ? "2027" : "★"}</span> : null}
                 <div>
-                  <div style={{ fontSize: 22, lineHeight: "28px", height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={28} /></div>
+                  <div className="pet-thumb-well" style={{ width: 68, height: 68, margin: "0 auto 4px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center" }}><ItemIcon id={it.id} fallback={it.icon} size={58} /></div>
                   <div lang="zh-Hans" style={{ fontFamily: ZH_FONT, fontSize: 13.5, fontWeight: 800, color: "var(--head)", lineHeight: "17px", marginTop: 2 }}>{it.zh}</div>
                   <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: "14px", marginTop: 1 }}>{VI ? it.vi : it.en}{it.pet ? (VI ? " · riêng" : " · exclusive") : ""}{it.ev || it.limited ? (VI ? " · giới hạn" : " · limited") : ""}{it.fill ? ` · +${it.fill}%` : ""}{it.happy ? ` · +${it.happy}♡` : ""}</div>
                 </div>
