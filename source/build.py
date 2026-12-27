@@ -100,8 +100,8 @@ PV_CSS = """
 @keyframes pactmus{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-8px,-7px) rotate(-10deg)}36%{transform:translate(8px,-2px) rotate(10deg)}54%{transform:translate(-8px,-9px) rotate(-10deg)}74%{transform:translate(8px,-3px) rotate(10deg)}}
 .pet-act-act_starmagic{animation:pactmag 1.55s ease-in-out}
 @keyframes pactmag{0%,100%{transform:translateY(0) scale(1)}30%,70%{transform:translateY(-22px) scale(1.04)}50%{transform:translateY(-26px) scale(1.06) rotate(4deg)}}
-.pet-act-act_blossom{animation:pactbls 1.5s ease-in-out;transform-origin:100px 128px}
-@keyframes pactbls{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) translateY(-10px) scale(1.04)}100%{transform:rotate(360deg) scale(1)}}
+.pet-act-act_blossom{animation:pactbls 1.5s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pactbls{0%,100%{transform:translateX(0) rotate(0) scaleX(1)}14%{transform:translateX(-6px) rotate(-7deg) scaleX(.94)}32%{transform:translateX(4px) rotate(5deg) scaleX(.78)}50%{transform:translateX(6px) rotate(7deg) scaleX(.96)}68%{transform:translateX(-4px) rotate(-5deg) scaleX(.78)}86%{transform:translateX(-3px) rotate(-3deg) scaleX(.97)}}
 .pet-act-act_fireworks{animation:pactfw 1.55s ease-out}
 @keyframes pactfw{0%,100%{transform:translateY(0) scale(1)}22%{transform:translateY(-24px) scale(1.05,.96)}44%{transform:translateY(0) scale(1.06,.94)}66%{transform:translateY(-18px) rotate(-8deg)}84%{transform:translateY(-6px) rotate(8deg)}}
 .pet-act-act_bubbles .pet-fx-rbubbles,.pet-act-act_hearts .pet-fx-hshower,.pet-act-act_music .pet-fx-concert,.pet-act-act_starmagic .pet-fx-starmagic,.pet-act-act_blossom .pet-fx-blossom,.pet-act-act_fireworks .pet-fx-fireworks{opacity:1}

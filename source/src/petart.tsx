@@ -934,43 +934,83 @@ export function Room({ id, furn, children }: { id?: string; furn?: string[]; chi
       {RefreshedRoomBg({ id, rg }) || (id && bg[id] ? bg[id] : <rect width="200" height="220" fill={`url(#${rg}rbg)`} />)}
       <RefreshedFurn furn={furn} rg={rg} />
       {furn?.includes("plushie") ? <g transform="translate(36 206)">
-        <ellipse cx="0" cy="3.6" rx="17.5" ry="5.2" fill={`url(#${rg}tsh)`} />
-        <ellipse cx="-10.8" cy="2.1" rx="8.4" ry="5.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="10.8" cy="2.1" rx="8.4" ry="5.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="-10.8" cy="3.5" rx="3.4" ry="2.2" fill="#ffb3c8" />
-        <ellipse cx="10.8" cy="3.5" rx="3.4" ry="2.2" fill="#ffb3c8" />
-        <circle cx="-13.2" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="-8.4" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="8.4" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <circle cx="13.2" cy="1.5" r="0.95" fill="#ff9eb8" />
-        <ellipse cx="0" cy="-9.2" rx="15.4" ry="13.8" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.85" strokeLinejoin="round" />
-        <ellipse cx="0" cy="-7.4" rx="9.4" ry="8.2" fill={`url(#${rg}tbel)`} />
-        <path d="M0 -4.4 l-3.6 -3.6 a2.35 2.35 0 0 1 3.6 -2.5 a2.35 2.35 0 0 1 3.6 2.5z" fill="#ff8cc0" stroke="#e56a9e" strokeWidth="0.7" strokeLinejoin="round" />
-        <ellipse cx="-15.4" cy="-8.2" rx="5.3" ry="7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="15.4" cy="-8.2" rx="5.3" ry="7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <ellipse cx="-15.4" cy="-5.2" rx="2.5" ry="2.3" fill="#ffb3c8" />
-        <ellipse cx="15.4" cy="-5.2" rx="2.5" ry="2.3" fill="#ffb3c8" />
-        <circle cx="-11.2" cy="-40.8" r="6.7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <circle cx="11.2" cy="-40.8" r="6.7" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.7" />
-        <circle cx="-11.2" cy="-40.8" r="3.3" fill={`url(#${rg}tear)`} />
-        <circle cx="11.2" cy="-40.8" r="3.3" fill={`url(#${rg}tear)`} />
-        <circle cx="0" cy="-28.2" r="15" fill={`url(#${rg}tfur)`} stroke="#885e40" strokeWidth="1.9" />
-        <ellipse cx="-5.6" cy="-32.8" rx="6.6" ry="3.3" transform="rotate(-18 -5.6 -32.8)" fill="rgba(255,255,255,0.38)" />
-        <ellipse cx="0" cy="-23.4" rx="7" ry="5.4" fill={`url(#${rg}tbel)`} />
-        <ellipse cx="-5.3" cy="-29.6" rx="2.8" ry="3.35" fill={`url(#${rg}teye)`} />
-        <ellipse cx="5.3" cy="-29.6" rx="2.8" ry="3.35" fill={`url(#${rg}teye)`} />
-        <circle cx="-6.2" cy="-30.85" r="1.25" fill="#fff" />
-        <circle cx="4.4" cy="-30.85" r="1.25" fill="#fff" />
-        <circle cx="-4.3" cy="-28.55" r="0.6" fill="#fff" opacity="0.95" />
-        <circle cx="6.3" cy="-28.55" r="0.6" fill="#fff" opacity="0.95" />
-        <ellipse cx="-8.6" cy="-24.8" rx="3.8" ry="2.35" fill={`url(#${rg}tblush)`} />
-        <ellipse cx="8.6" cy="-24.8" rx="3.8" ry="2.35" fill={`url(#${rg}tblush)`} />
-        <path d="M-2.15 -24.15 Q0 -25.65 2.15 -24.15 Q1.55 -22.15 0 -21.75 Q-1.55 -22.15 -2.15 -24.15 Z" fill="#a86b4c" />
-        <ellipse cx="-0.55" cy="-24.35" rx="0.75" ry="0.42" fill="rgba(255,255,255,0.72)" />
-        <path d="M-3.3 -21.15 q3.3 3.5 6.6 0" fill="none" stroke="#885e40" strokeWidth="1.35" strokeLinecap="round" />
-        <g transform="translate(0 -44.2)">
-          <path d="M0 0 l-7.4 -4.4 l1.7 7.2z M0 0 l7.4 -4.4 l-1.7 7.2z" fill={`url(#${rg}tbow)`} stroke="#c8437f" strokeWidth="1.25" strokeLinejoin="round" />
-          <circle r="2.45" fill="#ffc2de" stroke="#c8437f" strokeWidth="1.2" />
+        <defs>
+          <filter id={`${rg}tbl`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" /></filter>
+          <radialGradient id={`${rg}tf25`} cx="32%" cy="24%" r="78%" fx="28%" fy="20%"><stop offset="0%" stopColor="#fff1dc" /><stop offset="42%" stopColor="#f3c89c" /><stop offset="76%" stopColor="#dfa973" /><stop offset="100%" stopColor="#bd8350" /></radialGradient>
+          <radialGradient id={`${rg}tb25`} cx="40%" cy="30%" r="70%"><stop offset="0%" stopColor="#fffaf2" /><stop offset="70%" stopColor="#fbe3c4" /><stop offset="100%" stopColor="#edc79a" /></radialGradient>
+          <radialGradient id={`${rg}te25`} cx="40%" cy="35%" r="65%"><stop offset="0%" stopColor="#ffe0ee" /><stop offset="100%" stopColor="#f58cb8" /></radialGradient>
+          <radialGradient id={`${rg}ts25`} cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#8a5430" stopOpacity="0.42" /><stop offset="60%" stopColor="#8a5430" stopOpacity="0.16" /><stop offset="100%" stopColor="#8a5430" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${rg}tw25`} x1="0" y1="0" x2="1" y2="0.3"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" /><stop offset="40%" stopColor="#ffffff" stopOpacity="0" /><stop offset="100%" stopColor="#7a4526" stopOpacity="0.26" /></linearGradient>
+          <linearGradient id={`${rg}tbo25`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stopColor="#ffc4dd" /><stop offset="55%" stopColor="#ff7eb2" /><stop offset="100%" stopColor="#e24f8c" /></linearGradient>
+        </defs>
+        {/* grounded contact shadow */}
+        <ellipse cx="0" cy="6.2" rx="22" ry="5.6" fill={`url(#${rg}ts25)`} />
+        <ellipse cx="-11" cy="5.4" rx="9" ry="2.6" fill="#8a5430" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="11" cy="5.4" rx="9" ry="2.6" fill="#8a5430" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* feet */}
+        <ellipse cx="-11.2" cy="2.2" rx="8.8" ry="6.1" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="11.2" cy="2.2" rx="8.8" ry="6.1" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="12.6" cy="4.4" rx="6.4" ry="3.2" fill="#7a4526" opacity="0.2" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-11.2" cy="3.6" rx="3.8" ry="2.4" fill={`url(#${rg}te25)`} />
+        <ellipse cx="11.2" cy="3.6" rx="3.8" ry="2.4" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-13.6" cy="0.4" rx="2.6" ry="1.2" transform="rotate(-20 -13.6 0.4)" fill="#ffffff" opacity="0.4" />
+        <g fill="#e87aa4" opacity="0.85"><circle cx="-13.4" cy="1.4" r="0.95" /><circle cx="-9" cy="1.4" r="0.95" /><circle cx="9" cy="1.4" r="0.95" /><circle cx="13.4" cy="1.4" r="0.95" /></g>
+        {/* body */}
+        <ellipse cx="0" cy="-9.2" rx="16" ry="14.2" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.95" strokeOpacity="0.4" />
+        <ellipse cx="6" cy="-3" rx="10" ry="7" fill="#7a4526" opacity="0.18" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-5.5" cy="-16.5" rx="6.5" ry="3.4" transform="rotate(-22 -5.5 -16.5)" fill="#ffffff" opacity="0.38" filter={`url(#${rg}tbl)`} />
+        <path d="M9 -21 Q16 -12 12 2" fill="none" stroke="#ffe6c8" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="0" cy="-7.2" rx="9.8" ry="8.6" fill={`url(#${rg}tb25)`} />
+        <ellipse cx="3" cy="-1.5" rx="6.5" ry="2.6" fill="#d9a36e" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        <path d="M0 -4.4 l-3.8 -3.8 a2.45 2.45 0 0 1 3.8 -2.6 a2.45 2.45 0 0 1 3.8 2.6z" fill="#ff6fa8" stroke="#c83f78" strokeWidth="0.55" strokeOpacity="0.6" strokeLinejoin="round" />
+        <ellipse cx="-1.4" cy="-7.4" rx="1.2" ry="0.7" transform="rotate(-30 -1.4 -7.4)" fill="#ffffff" opacity="0.7" />
+        {/* arms */}
+        <ellipse cx="-16" cy="-8.2" rx="5.6" ry="7.4" transform="rotate(14 -16 -8.2)" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="16" cy="-8.2" rx="5.6" ry="7.4" transform="rotate(-14 16 -8.2)" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <ellipse cx="-12.6" cy="-8" rx="2.2" ry="6" fill="#7a4526" opacity="0.16" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="12.6" cy="-8" rx="2.2" ry="6" fill="#7a4526" opacity="0.16" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-16.2" cy="-5" rx="2.7" ry="2.5" fill={`url(#${rg}te25)`} />
+        <ellipse cx="16.2" cy="-5" rx="2.7" ry="2.5" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-17.4" cy="-11.6" rx="1.8" ry="2.8" transform="rotate(18 -17.4 -11.6)" fill="#ffffff" opacity="0.38" />
+        {/* ears */}
+        <circle cx="-11.4" cy="-41.2" r="7" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <circle cx="11.4" cy="-41.2" r="7" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.9" strokeOpacity="0.4" />
+        <circle cx="-11.4" cy="-41.2" r="3.6" fill={`url(#${rg}te25)`} />
+        <circle cx="11.4" cy="-41.2" r="3.6" fill={`url(#${rg}te25)`} />
+        <ellipse cx="-13.4" cy="-44.4" rx="2.6" ry="1.3" transform="rotate(-30 -13.4 -44.4)" fill="#ffffff" opacity="0.45" />
+        {/* head */}
+        <circle cx="0" cy="-28.4" r="15.6" fill={`url(#${rg}tf25)`} stroke="#8a5430" strokeWidth="0.95" strokeOpacity="0.4" />
+        <path d="M-15.4 -25 Q-8 -13.5 3 -13.2 Q13 -13.8 15.4 -26 Q12 -17 0 -16.6 Q-10 -17.4 -15.4 -25 Z" fill="#7a4526" opacity="0.2" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-6" cy="-36.5" rx="7.2" ry="3.6" transform="rotate(-22 -6 -36.5)" fill="#ffffff" opacity="0.5" filter={`url(#${rg}tbl)`} />
+        <ellipse cx="-7.2" cy="-37.4" rx="3.4" ry="1.5" transform="rotate(-24 -7.2 -37.4)" fill="#ffffff" opacity="0.6" />
+        <path d="M8 -16.6 Q14.6 -19.6 15.2 -27" fill="none" stroke="#ffe8cc" strokeWidth="2" strokeLinecap="round" opacity="0.6" filter={`url(#${rg}tbl)`} />
+        {/* chin AO on body where head meets */}
+        <ellipse cx="0" cy="-15.6" rx="9" ry="2.6" fill="#7a4526" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* muzzle */}
+        <ellipse cx="0" cy="-22.6" rx="7.4" ry="5.7" fill={`url(#${rg}tb25)`} />
+        <ellipse cx="1.5" cy="-19.2" rx="5" ry="1.8" fill="#d9a36e" opacity="0.22" filter={`url(#${rg}tbl)`} />
+        {/* eyes */}
+        <ellipse cx="-5.5" cy="-29.8" rx="3.2" ry="3.8" fill="#241230" />
+        <ellipse cx="5.5" cy="-29.8" rx="3.2" ry="3.8" fill="#241230" />
+        <path d="M-8.2 -28.6 A3 2.6 0 0 0 -2.8 -28.6 A3.2 1.8 0 0 1 -8.2 -28.6 Z" fill="#b07a58" opacity="0.9" />
+        <path d="M2.8 -28.6 A3 2.6 0 0 0 8.2 -28.6 A3.2 1.8 0 0 1 2.8 -28.6 Z" fill="#b07a58" opacity="0.9" />
+        <circle cx="-6.6" cy="-31.1" r="1.45" fill="#ffffff" />
+        <circle cx="4.4" cy="-31.1" r="1.45" fill="#ffffff" />
+        <circle cx="-4.4" cy="-28.6" r="0.7" fill="#ffffff" opacity="0.95" />
+        <circle cx="6.6" cy="-28.6" r="0.7" fill="#ffffff" opacity="0.95" />
+        {/* blush */}
+        <ellipse cx="-9.2" cy="-25" rx="4.2" ry="2.6" fill={`url(#${rg}tblush)`} />
+        <ellipse cx="9.2" cy="-25" rx="4.2" ry="2.6" fill={`url(#${rg}tblush)`} />
+        {/* nose + smile */}
+        <path d="M-2.3 -24.2 Q0 -25.8 2.3 -24.2 Q1.65 -22.1 0 -21.7 Q-1.65 -22.1 -2.3 -24.2 Z" fill="#6e432c" />
+        <ellipse cx="-0.6" cy="-24.4" rx="0.8" ry="0.45" fill="#ffffff" opacity="0.75" />
+        <path d="M-3.4 -21.2 q3.4 3.6 6.8 0" fill="none" stroke="#6e432c" strokeWidth="1.25" strokeLinecap="round" />
+        {/* bow */}
+        <g transform="translate(0 -44.6)">
+          <path d="M0 0 l-7.8 -4.6 l1.8 7.6z M0 0 l7.8 -4.6 l-1.8 7.6z" fill={`url(#${rg}tbo25)`} stroke="#b8346a" strokeWidth="0.8" strokeOpacity="0.55" strokeLinejoin="round" />
+          <path d="M-6.4 -3.2 l-0.8 4.6 M6.4 -3.2 l0.8 4.6" stroke="#ffd6e8" strokeWidth="0.8" strokeLinecap="round" opacity="0.7" />
+          <circle r="2.6" fill="#ffc2de" stroke="#b8346a" strokeWidth="0.8" strokeOpacity="0.55" />
+          <circle cx="-0.8" cy="-0.9" r="0.9" fill="#ffffff" opacity="0.8" />
         </g>
         <path d="M-20.5 -45 l1.15 2.6 l2.6 1.15 l-2.6 1.15 l-1.15 2.6 l-1.15 -2.6 l-2.6 -1.15 l2.6 -1.15z" fill="#ffe28a" stroke="#f0c45a" strokeWidth="0.4" />
         <path d="M-16.5 -33.5 l0.7 1.55 l1.55 0.7 l-1.55 0.7 l-0.7 1.55 l-0.7 -1.55 l-1.55 -0.7 l1.55 -0.7z" fill="#fff" opacity="0.95" />
