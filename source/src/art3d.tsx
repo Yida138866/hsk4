@@ -189,6 +189,10 @@ function boxStyle(scale: number, dx: number, dy: number, extra?: React.CSSProper
   };
 }
 
+function hideBrokenLayer(e: { currentTarget: HTMLImageElement }) {
+  e.currentTarget.style.visibility = "hidden";
+}
+
 export function Pet3D({
   kind,
   stage,
@@ -291,14 +295,14 @@ export function Pet3D({
               src={artUrl("pets/egg.webp")}
               alt=""
               draggable={false}
-              onError={() => setFailed(true)}
+              onError={(e) => { hideBrokenLayer(e); setFailed(true); }}
               style={{ position: "absolute", left: "14%", top: "18%", width: "72%", height: "72%", objectFit: "contain", pointerEvents: "none" }}
             />
           ) : (
             <>
               {/* Wrapping hat back-rim behind head */}
               {am && am.wrap && accId && (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl(`acc/${accId}.webp`)}
                   alt=""
                   draggable={false}
@@ -308,7 +312,7 @@ export function Pet3D({
 
               {/* Angel wings behind back */}
               {am && am.slot === "wings" && accId && (
-                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
+                <img onError={hideBrokenLayer} src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
               )}
 
               {/* Base 3D body */}
@@ -316,41 +320,41 @@ export function Pet3D({
                 src={artUrl(`pets/${sp}_body.webp`)}
                 alt=""
                 draggable={false}
-                onError={() => setFailed(true)}
+                onError={(e) => { hideBrokenLayer(e); setFailed(true); }}
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
               />
 
               {/* Equipped 3D Outfit OR Growth Stage Default Outfit */}
               {hasOutfit ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl(`outfits/${equip.outfit}.webp`)}
                   alt=""
                   draggable={false}
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
                 />
               ) : st === 1 ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl("stage/stage1_shell.webp")}
                   alt=""
                   draggable={false}
                   style={boxStyle(0.43, 0, 315)}
                 />
               ) : st === 2 ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl("stage/stage2_bib.webp")}
                   alt=""
                   draggable={false}
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
                 />
               ) : st === 3 ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl("stage/stage3_collar.webp")}
                   alt=""
                   draggable={false}
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
                 />
               ) : st === 4 ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl("stage/stage4_gown.webp")}
                   alt=""
                   draggable={false}
@@ -363,7 +367,7 @@ export function Pet3D({
                 src={artUrl(`pets/${sp}_head_${expr}.webp`)}
                 alt=""
                 draggable={false}
-                onError={() => setFailed(true)}
+                onError={(e) => { hideBrokenLayer(e); setFailed(true); }}
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
               />
 
@@ -377,23 +381,23 @@ export function Pet3D({
 
               {/* Equipped Accessory OR Stage Default Headwear */}
               {am && am.slot !== "wings" && accId ? (
-                <img src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
+                <img onError={hideBrokenLayer} src={artUrl(`acc/${accId}.webp`)} alt="" draggable={false} style={boxStyle(am.scale, am.dx, am.dy)} />
               ) : st === 2 ? (
-                <img src={artUrl("stage/stage2_hat.webp")} alt="" draggable={false} style={boxStyle(0.30, 0, 28)} />
+                <img onError={hideBrokenLayer} src={artUrl("stage/stage2_hat.webp")} alt="" draggable={false} style={boxStyle(0.30, 0, 28)} />
               ) : st === 4 ? (
-                <img src={artUrl("stage/stage4_cap.webp")} alt="" draggable={false} style={boxStyle(0.41, 0, 4)} />
+                <img onError={hideBrokenLayer} src={artUrl("stage/stage4_cap.webp")} alt="" draggable={false} style={boxStyle(0.41, 0, 4)} />
               ) : null}
 
               {/* Equipped Held Item IN PAW OR Stage 4 Graduate Diploma */}
               {hm && equip.hold ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl(`hold/${equip.hold}.webp`)}
                   alt=""
                   draggable={false}
                   style={boxStyle(hm.scale, hm.dx, hm.dy, { filter: "drop-shadow(0 3px 5px rgba(50,25,35,.22))" })}
                 />
               ) : st === 4 && !hasOutfit ? (
-                <img
+                <img onError={hideBrokenLayer}
                   src={artUrl("stage/stage4_diploma.webp")}
                   alt=""
                   draggable={false}
