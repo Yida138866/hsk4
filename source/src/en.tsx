@@ -7,6 +7,7 @@ import { FavStar, useFavs, extraGloss } from "./fav";
 import { QuizCelebrate, pickFx } from "./celebrate";
 import { loveCheer } from "./love";
 import { ListenTab, stopListen } from "./listen";
+import { MockExamTab, stopExamAudio } from "./mockexam";
 import { rememberView } from "./dock";
 import type { FxKind } from "./celebrate";
 
@@ -1175,7 +1176,7 @@ export default function App() {
 
   return (
     <Page title="HSK 4 系统学习：10 周计划 · 20 课 · 测试" summary="按《HSK标准教程4》上下册 20 课整理：每天 30–45 分钟的 10 周计划、全部 602 个生词（闪卡）、100 个语言点、水平测试和每课小测。新版 HSK 3.0 已于 2026 年 12 月 13 日启用，题型见「考试须知」。" width="column" lang="zh-Hans">
-      <Segmented options={[{ value: "plan", label: "学习计划" }, { value: "read", label: "课文文章 · Texts" }, { value: "lessons", label: "课程" }, { value: "quiz", label: "每课小测" }, { value: "listen", label: "🎧 听力练习 · Listening" }, { value: "test", label: "随机水平测验 · Random Level Test" }, { value: "exam", label: "考试须知" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); setTab(v); }} />
+      <Segmented options={[{ value: "plan", label: "学习计划" }, { value: "read", label: "课文文章 · Texts" }, { value: "lessons", label: "课程" }, { value: "quiz", label: "每课小测" }, { value: "listen", label: "🎧 听力练习 · Listening" }, { value: "mock", label: "📝 全真模拟考 · Mock Exam" }, { value: "test", label: "随机水平测验 · Random Level Test" }, { value: "exam", label: "考试须知" }, ...(PET_ON ? [{ value: "pet", label: "我的宠物 · My Pet" }] : [])]} value={tab} onChange={(v: string) => { if (v !== "listen") stopListen(); if (v !== "mock") stopExamAudio(); setTab(v); }} />
 
       {tab === "plan" ? (
         <Section heading="10 周学习计划">
@@ -1214,6 +1215,7 @@ export default function App() {
       {tab === "listen" ? <ListenTab lang="en" lesson={lLesson} onLesson={setLLesson} lessonOpts={TITLES.map((tt: [string, string], i: number) => ({ value: String(i + 1), label: `第${i + 1}课 ${tt[0]} · Lesson ${i + 1}: ${tt[1]}` }))} /> : null}
       {tab === "pet" && PET_ON ? <PetTab /> : null}
 
+      {tab === "mock" ? <MockExamTab lang="en" /> : null}
       {tab === "test" ? <RandomTest lang="en" /> : null}
 
       {tab === "__old_test" ? (

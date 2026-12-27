@@ -9,12 +9,14 @@ if os.environ.get("PREVIEW") == "1":
 # HSK_BASE pointing at the repo-root audio/ + music/. Without it this is the normal build.
 LOVE_PV = os.environ.get("LOVE_PV") == "1"
 PET_PV = os.environ.get("PET_PV") == "1"
+EXAM_PV = os.environ.get("EXAM_PV") == "1"
 IS_PV = LOVE_PV or PET_PV
-THEME_KEY = "hsk4petpv-theme-v1" if PET_PV else ("hsk4love-theme-v1" if LOVE_PV else "hsk4-theme-v1")
+PV_ANY = LOVE_PV or PET_PV or EXAM_PV
+THEME_KEY = "hsk4petpv-theme-v1" if PET_PV else ("hsk4love-theme-v1" if LOVE_PV else ("hsk4exam-theme-v1" if EXAM_PV else "hsk4-theme-v1"))
 PET_KEY = "hsk4petpv-pet-v1" if PET_PV else "hsk4-pet-v1"
 # Sakura stays the default for students; love is opt-in via ?theme=love unless LOVE_DEFAULT=1.
 LOVE_DEFAULT = os.environ.get("LOVE_DEFAULT", "0") == "1"
-out = "dist_pet" if PET_PV else ("dist_love" if LOVE_PV else "dist")
+out = "dist_pet" if PET_PV else ("dist_love" if LOVE_PV else ("dist_exam" if EXAM_PV else "dist"))
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out + "/en/assets", exist_ok=True); os.makedirs(out + "/assets", exist_ok=True); os.makedirs(out + "/data", exist_ok=True)
 
@@ -233,8 +235,10 @@ html.hsk-chat-lock,html.hsk-chat-lock body{overflow:hidden;overscroll-behavior:n
 THEME_CSS = open("theme/themes.css").read()
 BOOT = ('<script>(function(){var d=document.documentElement,T={"sakura":"#ffd6e8","mint":"#d4f3e4","starry":"#1a1538","ocean":"#d6ebfc","milktea":"#f3e2cc","love":"#ffe0e6"},K="%s",DF="%s",s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}try{var q=new URLSearchParams(location.search).get("theme");if(q&&T[q]){s.id=q;localStorage.setItem(K,JSON.stringify({id:q,veil:s.veil===0||s.veil===2?s.veil:1,bg:!!s.bg}))}}catch(e){}var t=T[s.id]?s.id:DF;d.setAttribute("data-theme",t);d.setAttribute("data-veil",String(s.veil===0||s.veil===2?s.veil:1));if(s.bg)d.className+=" has-cbg";var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",T[t]);})();</script>' % (THEME_KEY, "love" if LOVE_DEFAULT else "sakura"))
 for k, c in cfg.items():
-    _hb = ("../../" if k == "en" else "../") if IS_PV else ("../" if k == "en" else "")
-    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if IS_PV else "")
+    _hb = ("../../" if k == "en" else "../") if PV_ANY else ("../" if k == "en" else "")
+    _eab = (("../audio/exam/" if k == "en" else "./audio/exam/") if EXAM_PV else "")
+    _ea_js = f"window.HSK_EXAM_AUDIO_BASE=\"{_eab}\";" if EXAM_PV else ""
+    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";" + _ea_js + "</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if PV_ANY else "")
     src = open(f"src/{k}.tsx").read()
     data = {}
     for n in NAMES:
@@ -251,10 +255,11 @@ for k, c in cfg.items():
     open(f"{c['dir']}/assets/texts.js", "w").write("window.HSK_TEXTS = " + open("texts.json").read() + ";\n")
     if k == "vi": open(f"{out}/assets/tracks.js", "w").write("window.HSK_TRACKS = " + open("tracks.json").read() + ";\n")
     if k == "vi": open(f"{out}/assets/listen.js", "w").write("window.HSK_LISTEN = " + open("listen.json", encoding="utf-8").read() + ";\n")
+    if k == "vi" and os.path.exists("exam.json"): open(f"{out}/assets/exam.js", "w").write("window.HSK_EXAM = " + open("exam.json", encoding="utf-8").read() + ";\n")
     open(f"{c['dir']}/assets/bank.js", "w").write("window.HSK_BANK = " + open(f"bank_{k}.json").read() + ";\n")
     js = "window.HSK_DATA = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n"
     open(f"{c['dir']}/assets/data.js", "w").write(js)
-    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--define:__THEME_KEY__=\"{THEME_KEY}\"", f"--define:__PET_KEY__=\"{PET_KEY}\"", f"--define:__LOVE_DEFAULT__={'true' if LOVE_DEFAULT else 'false'}", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
+    subprocess.run(["npx", "esbuild", f"src/entry_{k}.tsx", "--bundle", "--minify", "--jsx=automatic", "--define:process.env.NODE_ENV=\"production\"", "--target=es2018", "--define:__PET__=true", f"--define:__THEME_KEY__=\"{THEME_KEY}\"", f"--define:__PET_KEY__=\"{PET_KEY}\"", f"--define:__LOVE_DEFAULT__={'true' if LOVE_DEFAULT else 'false'}", f"--define:__EXAM_PV__={'true' if EXAM_PV else 'false'}", f"--outfile={c['dir']}/assets/app.js", "--log-level=warning"], check=True)
     app_v = hashlib.sha1(open(f"{c['dir']}/assets/app.js", "rb").read()).hexdigest()[:10]
     html = f"""<!doctype html>
 <html lang="{c['lang']}">
@@ -301,6 +306,7 @@ noscript{{display:block;padding:24px;font-family:sans-serif}}
 <script src="{c.get('texts_src','assets/texts.js')}"></script>
 <script src="{'../' if k=='en' else ''}assets/tracks.js"></script>
 <script src="{'../' if k=='en' else ''}assets/listen.js"></script>
+<script src="{'../' if k=='en' else ''}assets/exam.js"></script>
 <script src="assets/bank.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js?v={app_v}"></script>
@@ -319,6 +325,10 @@ if PET_PV:
 elif LOVE_PV:
     _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hsklove-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hsklove-")')
     assert 'hsklove-v1' in _sw and 'startsWith("hsklove-")' in _sw
+elif EXAM_PV:
+    _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hskexam-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hskexam-")')
+    assert 'hskexam-v1' in _sw and 'startsWith("hskexam-")' in _sw
+    if os.path.isdir("../audio/exam"): shutil.copytree("../audio/exam", out + "/audio/exam", dirs_exist_ok=True)
 open(out + "/sw.js", "w").write(_sw)
 open(out + "/en/sw.js", "w").write(_sw)
 print("ok")
