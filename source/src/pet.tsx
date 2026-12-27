@@ -1,3 +1,4 @@
+import { Pet3D, Room3D } from "./art3d";
 // Study pet + rewards. All data in localStorage; no backend.
 import { useState, useEffect, ZH_FONT } from "./kit";
 import type { ReactNode } from "./kit";
@@ -710,10 +711,10 @@ const btn = (on = false) => ({ cursor: "pointer", border: on ? "none" : "1.5px s
 function Bar({ v, max, color }: { v: number; max: number; color?: string }) { const p = max > 0 ? Math.min(1, v / max) : 1; return <span style={{ display: "block", height: 10, borderRadius: 9999, background: "var(--track)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${p * 100}%`, background: color || "linear-gradient(90deg,var(--g1),var(--g2))", transition: "width .6s" }} /></span>; }
 export function PetSvg({ kind, stage, mood, equip, size, room, anim = true, lite = false, tap = 0, care, dirty = false }: { kind: Kind; stage: number; mood?: string; equip?: Equip; size: number | string; room?: boolean; anim?: boolean; lite?: boolean; tap?: number; care?: { seq: number; act: string }; dirty?: boolean }) {
   const act = usePetAct({ anim, lite, mood: mood || "ok", egg: (stage || 0) <= 0, tap, care });
-  const art = <PetArt kind={kind} stage={stage} mood={mood} equip={equip} anim={anim} act={act} lite={lite} dirty={dirty} />;
+  const art3d = <Pet3D kind={kind} stage={stage} mood={mood} equip={equip} act={act} lite={lite} dirty={dirty} size={size} inRoom={!!room} />;
   return room
-    ? <div style={{ width: size, aspectRatio: "200 / 220", borderRadius: 24, overflow: "hidden" }}><Room id={equip?.room} furn={equip?.furn}>{art}</Room></div>
-    : <svg viewBox="0 0 200 220" width={size} height={typeof size === "number" ? size * 1.1 : undefined} aria-hidden="true" style={{ display: "block", overflow: "hidden" }}><g>{art}</g></svg>;
+    ? <Room3D id={equip?.room} furn={equip?.furn} size={size}>{art3d}</Room3D>
+    : art3d;
 }
 const L3 = (zh: string, vi: string, en: string) => `${zh} · ${VI ? vi : en}`;
 

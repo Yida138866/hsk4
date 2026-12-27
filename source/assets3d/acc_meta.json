@@ -1,0 +1,254 @@
+{
+  "angel_wings": {
+    "dx": 0,
+    "dy": 22,
+    "scale": 0.62,
+    "slot": "wings"
+  },
+  "beret": {
+    "dx": 0,
+    "dy": 14,
+    "scale": 0.36,
+    "slot": "hat"
+  },
+  "bow": {
+    "dx": 52,
+    "dy": 8,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "bunny_carrot": {
+    "dx": 52,
+    "dy": 6,
+    "scale": 0.19,
+    "slot": "clip"
+  },
+  "bunny_earbow": {
+    "dx": 50,
+    "dy": 4,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "bunny_pearl": {
+    "dx": 0,
+    "dy": 10,
+    "scale": 0.22,
+    "slot": "neck"
+  },
+  "bunnyears": {
+    "dx": 0,
+    "dy": -4,
+    "scale": 0.38,
+    "slot": "hat"
+  },
+  "cat_headphones": {
+    "dx": 0,
+    "dy": -14,
+    "scale": 0.39,
+    "slot": "headphones"
+  },
+  "cherry_clip": {
+    "dx": 54,
+    "dy": 10,
+    "scale": 0.18,
+    "slot": "clip"
+  },
+  "crown": {
+    "dx": 0,
+    "dy": 4,
+    "scale": 0.28,
+    "slot": "hat"
+  },
+  "crystal_crown": {
+    "dx": 0,
+    "dy": 6,
+    "scale": 0.28,
+    "slot": "hat"
+  },
+  "d_bunny_hood": {
+    "dx": 0,
+    "dy": 28,
+    "scale": 0.44,
+    "slot": "hat"
+  },
+  "d_butterfly_pin": {
+    "dx": 54,
+    "dy": 6,
+    "scale": 0.19,
+    "slot": "clip"
+  },
+  "d_star_glasses": {
+    "dx": 0,
+    "dy": 0,
+    "scale": 0.34,
+    "slot": "glasses"
+  },
+  "dragon_gem": {
+    "dx": 0,
+    "dy": 0,
+    "scale": 0.11,
+    "slot": "forehead"
+  },
+  "dragon_halo": {
+    "dx": 0,
+    "dy": -12,
+    "scale": 0.3,
+    "slot": "hat"
+  },
+  "dragon_hornflow": {
+    "dx": 48,
+    "dy": 4,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "glasses": {
+    "dx": 0,
+    "dy": 0,
+    "scale": 0.33,
+    "slot": "glasses"
+  },
+  "hairpin": {
+    "dx": 54,
+    "dy": 10,
+    "scale": 0.19,
+    "slot": "clip"
+  },
+  "heartglasses": {
+    "dx": 0,
+    "dy": 0,
+    "scale": 0.33,
+    "slot": "glasses"
+  },
+  "kitten_bell": {
+    "dx": 0,
+    "dy": 14,
+    "scale": 0.16,
+    "slot": "neck"
+  },
+  "kitten_fish": {
+    "dx": 54,
+    "dy": 10,
+    "scale": 0.19,
+    "slot": "clip"
+  },
+  "kitten_yarn": {
+    "dx": 54,
+    "dy": 12,
+    "scale": 0.18,
+    "slot": "clip"
+  },
+  "lotus_pin": {
+    "dx": 52,
+    "dy": 8,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "moon_tiara": {
+    "dx": 0,
+    "dy": 16,
+    "scale": 0.34,
+    "slot": "hat"
+  },
+  "nonla": {
+    "dx": 0,
+    "dy": 18,
+    "scale": 0.46,
+    "slot": "hat"
+  },
+  "ny_crown_gold": {
+    "dx": 0,
+    "dy": 6,
+    "scale": 0.3,
+    "slot": "hat"
+  },
+  "ny_hairpin": {
+    "dx": 52,
+    "dy": 8,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "panda_bamboo": {
+    "dx": 52,
+    "dy": 4,
+    "scale": 0.2,
+    "slot": "clip"
+  },
+  "panda_beret": {
+    "dx": 0,
+    "dy": 14,
+    "scale": 0.36,
+    "slot": "hat"
+  },
+  "panda_leaf": {
+    "dx": 42,
+    "dy": -6,
+    "scale": 0.18,
+    "slot": "clip"
+  },
+  "pearl_beret": {
+    "dx": 0,
+    "dy": 12,
+    "scale": 0.36,
+    "slot": "hat"
+  },
+  "puppy_bell": {
+    "dx": 0,
+    "dy": 14,
+    "scale": 0.17,
+    "slot": "neck"
+  },
+  "puppy_bone": {
+    "dx": 52,
+    "dy": 10,
+    "scale": 0.19,
+    "slot": "clip"
+  },
+  "puppy_sunhat": {
+    "dx": 0,
+    "dy": 16,
+    "scale": 0.44,
+    "slot": "hat"
+  },
+  "ribbon_silk": {
+    "dx": 50,
+    "dy": 12,
+    "scale": 0.22,
+    "slot": "clip"
+  },
+  "santahat": {
+    "dx": 4,
+    "dy": 6,
+    "scale": 0.4,
+    "slot": "hat"
+  },
+  "starclip": {
+    "dx": 54,
+    "dy": 10,
+    "scale": 0.17,
+    "slot": "clip"
+  },
+  "tiara": {
+    "dx": 0,
+    "dy": 8,
+    "scale": 0.3,
+    "slot": "hat"
+  },
+  "tiger_bandana": {
+    "dx": 0,
+    "dy": 32,
+    "scale": 0.38,
+    "slot": "hat"
+  },
+  "tiger_star": {
+    "dx": 54,
+    "dy": 8,
+    "scale": 0.18,
+    "slot": "clip"
+  },
+  "tiger_wang": {
+    "dx": 0,
+    "dy": 10,
+    "scale": 0.25,
+    "slot": "hat"
+  }
+}

@@ -173,3 +173,161 @@ html[data-theme="starry"] img{filter:none}
 .hsk-dock-desc{display:block;font-size:11.5px;line-height:16px;font-weight:600;color:var(--muted)}
 
 @media (prefers-reduced-motion:reduce){.hsk-dock-pop,.hsk-chat-sheet{scroll-behavior:auto}}
+
+/* ===== 3D Art Overhaul & Site-Wide Visual Redesign ===== */
+/* Cohesive luminous porcelain glassmorphism, tactile 3D pill controls, elevated cards across all screens & themes */
+body {
+  font-feature-settings: "cv02","cv03","cv04","cv11";
+  -webkit-font-smoothing: antialiased;
+}
+.langbar {
+  padding: 12px 14px 4px !important;
+}
+.langbar a {
+  border: 1.5px solid rgba(255,255,255,.55);
+  box-shadow: 0 6px 16px rgba(var(--pr),.28), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.10) !important;
+  transition: transform .15s ease, box-shadow .18s ease;
+}
+.langbar a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(var(--pr),.34), inset 0 1px 1px rgba(255,255,255,.65) !important;
+}
+/* Hero banner elevation */
+header.hero {
+  border: 1.5px solid rgba(255,255,255,.78) !important;
+  box-shadow: 0 16px 38px rgba(var(--sh),.18), 0 3px 10px rgba(var(--sh),.08), inset 0 1.5px 0 rgba(255,255,255,.85) !important;
+}
+html[data-theme="starry"] header.hero {
+  border-color: rgba(200,175,255,.32) !important;
+}
+.hero-mascot3d {
+  animation: mascotBob 4.2s ease-in-out infinite;
+}
+@keyframes mascotBob {
+  0%,100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+/* Elevated Glassmorphic Section Cards & Panels */
+main section {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 26px !important;
+  box-shadow: 0 10px 28px rgba(var(--sh),.10), 0 2px 6px rgba(var(--sh),.05), inset 0 1px 0 rgba(255,255,255,.82) !important;
+}
+html[data-theme="starry"] main section {
+  box-shadow: 0 12px 32px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+/* Tactile 3D Pill Buttons */
+.kbtn, button.kbtn {
+  border-radius: 999px !important;
+  box-shadow: 0 5px 14px rgba(var(--sh),.18), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.09);
+  transition: transform .14s cubic-bezier(.22,1,.36,1), box-shadow .16s ease, filter .14s ease !important;
+}
+.kbtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.kbtn:active:not(:disabled) {
+  transform: translateY(1px) scale(.97);
+}
+/* Segmented Navigation Tabs */
+[role="tablist"] {
+  background: rgba(var(--sf),.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255,255,255,.78) !important;
+  box-shadow: 0 8px 22px rgba(var(--sh),.10), inset 0 1px 0 rgba(255,255,255,.85) !important;
+  border-radius: 22px !important;
+  padding: 5px !important;
+}
+html[data-theme="starry"] [role="tablist"] {
+  background: rgba(44,36,82,.82) !important;
+  border-color: rgba(180,155,255,.28) !important;
+}
+[role="tab"][aria-selected="true"] {
+  box-shadow: 0 5px 14px rgba(var(--pr),.30), inset 0 1px 1px rgba(255,255,255,.50), inset 0 -2px 0 rgba(0,0,0,.10) !important;
+}
+/* Inputs & Selects */
+select, input[type="text"], input[type="search"], textarea {
+  border-radius: 16px !important;
+  box-shadow: inset 0 2px 5px rgba(var(--sh),.06), 0 1px 0 rgba(255,255,255,.7);
+}
+/* 3D Pet Stage & Animations */
+.pet3d-room {
+  transition: box-shadow .25s ease;
+}
+.pet3d-rig {
+  will-change: transform;
+}
+.pet3d-rig.pet-move:not(.pet-busy) {
+  animation: pet3dIdle 3.6s ease-in-out infinite;
+}
+@keyframes pet3dIdle {
+  0%,100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-4px) scale(1.012, 0.992); }
+}
+.pet3d-rig.pet-act-jump, .pet3d-rig.pet-act-cheer {
+  animation: pet3dJump .75s cubic-bezier(.34,1.56,.64,1) 2;
+}
+@keyframes pet3dJump {
+  0%,100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-18px) scale(1.04, 0.97); }
+}
+.pet3d-rig.pet-act-pet, .pet3d-rig.pet-act-hearts {
+  animation: pet3dHappy .8s ease-in-out 2;
+}
+@keyframes pet3dHappy {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-5deg) scale(1.04); }
+  75% { transform: rotate(5deg) scale(1.04); }
+}
+.pet3d-rig.pet-act-blossom, .pet3d-rig.pet-act-dance {
+  animation: pet3dSway 1.1s ease-in-out 2;
+}
+@keyframes pet3dSway {
+  0%,100% { transform: translateY(0) rotate(0deg) scaleX(1); }
+  25% { transform: translateY(-6px) rotate(-6deg) scaleX(0.95); }
+  50% { transform: translateY(-2px) rotate(0deg) scaleX(1.03); }
+  75% { transform: translateY(-6px) rotate(6deg) scaleX(0.95); }
+}
+.pet3d-rig.pet-act-feed, .pet3d-rig.pet-act-clean {
+  animation: pet3dBounce .55s ease-in-out 3;
+}
+@keyframes pet3dBounce {
+  0%,100% { transform: scale(1, 1); }
+  40% { transform: scale(1.06, 0.94); }
+  70% { transform: scale(0.97, 1.04); }
+}
+.pet3d-rig.pet-act-nap {
+  animation: pet3dNap 2.2s ease-in-out infinite;
+}
+@keyframes pet3dNap {
+  0%,100% { transform: translateY(2px) scale(1.02, 0.97); }
+  50% { transform: translateY(4px) scale(1.04, 0.95); }
+}
+/* 3D Shop Cards & Wardrobe Spotlight */
+.shop-grid > div, .pet-shop-card, .ward-btn {
+  transition: transform .16s ease, box-shadow .18s ease;
+}
+.shop-grid > div:hover, .ward-btn:hover {
+  transform: translateY(-2px);
+}
+/* Exam illustration card polish */
+.exam-scene-card img {
+  transition: transform .35s ease;
+}
+.exam-scene-card:hover img {
+  transform: scale(1.02);
+}
+/* Love theme extra romantic champagne-rose glow */
+html[data-theme="love"] header.hero {
+  background: linear-gradient(135deg, #ffe2ea 0%, #fff0e6 50%, #ffd8e8 100%) !important;
+  box-shadow: 0 16px 40px rgba(226,62,105,.18), inset 0 1.5px 0 rgba(255,255,255,.9) !important;
+}
+html[data-theme="love"] .hero-mascot3d {
+  background: radial-gradient(circle at 32% 24%, #ffffff 0%, #ffe6ee 68%, #ffd1dc 100%) !important;
+}
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-mascot3d, .pet3d-rig { animation: none !important; }
+}

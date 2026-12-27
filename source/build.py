@@ -10,13 +10,14 @@ if os.environ.get("PREVIEW") == "1":
 LOVE_PV = os.environ.get("LOVE_PV") == "1"
 PET_PV = os.environ.get("PET_PV") == "1"
 EXAM_PV = os.environ.get("EXAM_PV") == "1"
+ART_PV = os.environ.get("ART_PV") == "1"
 IS_PV = LOVE_PV or PET_PV
-PV_ANY = LOVE_PV or PET_PV or EXAM_PV
-THEME_KEY = "hsk4petpv-theme-v1" if PET_PV else ("hsk4love-theme-v1" if LOVE_PV else ("hsk4exam-theme-v1" if EXAM_PV else "hsk4-theme-v1"))
-PET_KEY = "hsk4petpv-pet-v1" if PET_PV else "hsk4-pet-v1"
+PV_ANY = LOVE_PV or PET_PV or EXAM_PV or ART_PV
+THEME_KEY = "hsk4artpv-theme-v1" if ART_PV else ("hsk4petpv-theme-v1" if PET_PV else ("hsk4love-theme-v1" if LOVE_PV else ("hsk4exam-theme-v1" if EXAM_PV else "hsk4-theme-v1")))
+PET_KEY = "hsk4artpv-pet-v1" if ART_PV else ("hsk4petpv-pet-v1" if PET_PV else "hsk4-pet-v1")
 # Sakura stays the default for students; love is opt-in via ?theme=love unless LOVE_DEFAULT=1.
 LOVE_DEFAULT = os.environ.get("LOVE_DEFAULT", "0") == "1"
-out = "dist_pet" if PET_PV else ("dist_love" if LOVE_PV else ("dist_exam" if EXAM_PV else "dist"))
+out = "dist_art" if ART_PV else ("dist_pet" if PET_PV else ("dist_love" if LOVE_PV else ("dist_exam" if EXAM_PV else "dist")))
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out + "/en/assets", exist_ok=True); os.makedirs(out + "/assets", exist_ok=True); os.makedirs(out + "/data", exist_ok=True)
 
@@ -238,7 +239,8 @@ for k, c in cfg.items():
     _hb = ("../../" if k == "en" else "../") if PV_ANY else ("../" if k == "en" else "")
     _eab = (("../audio/exam/" if k == "en" else "./audio/exam/") if EXAM_PV else "")
     _ea_js = f"window.HSK_EXAM_AUDIO_BASE=\"{_eab}\";" if EXAM_PV else ""
-    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";" + _ea_js + "</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if PV_ANY else "")
+    _artb = "../assets3d/" if k == "en" else "./assets3d/"
+    PV_HEAD = "\n<script>window.HSK_BASE=\"" + _hb + "\";window.HSK_ART_BASE=\"" + _artb + "\";" + _ea_js + "</script>" + ('\n<meta name="robots" content="noindex,nofollow">' if PV_ANY else "")
     src = open(f"src/{k}.tsx").read()
     data = {}
     for n in NAMES:
@@ -319,7 +321,12 @@ os.path.exists("../course_vi.json") and shutil.copy("../course_vi.json", out + "
 os.path.exists("../course.json") and shutil.copy("../course.json", out + "/data/course.json")
 open(out + "/.nojekyll", "w").write("")
 _sw = open("sw.js").read()
-if PET_PV:
+if os.path.isdir("assets3d"):
+    shutil.copytree("assets3d", out + "/assets3d", dirs_exist_ok=True)
+if ART_PV:
+    _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hskartpv-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hskartpv-")')
+    assert 'hskartpv-v1' in _sw and 'startsWith("hskartpv-")' in _sw
+elif PET_PV:
     _sw = re.sub(r'const CACHE = "hsk4-v\d+"', 'const CACHE = "hskpetpv-v1"', _sw).replace('k.startsWith("hsk4-")', 'k.startsWith("hskpetpv-")')
     assert 'hskpetpv-v1' in _sw and 'startsWith("hskpetpv-")' in _sw
 elif LOVE_PV:

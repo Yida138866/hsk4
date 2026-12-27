@@ -1,3 +1,4 @@
+import { artUrl } from "./art3d";
 // Minimal standalone re-implementation of the page kit used by the HSK 4 pages.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState, useMemo, useRef, useCallback, useReducer, Fragment } from "react";
 import { loveNote } from "./love";
@@ -39,32 +40,39 @@ const Depth = createContext<number>(0);
 const GAP = 20;
 const stack: CSSProperties = { display: "flex", flexDirection: "column", gap: GAP, minWidth: 0 };
 
-export function Mascot({ size = 92 }: { size?: number }) {
+export function Mascot({ size = 94 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" style={{ flex: "0 0 auto", display: "block" }}>
-      <defs>
-        <radialGradient id="mBody" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ffe6f1" /></radialGradient>
-        <linearGradient id="mHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff8cc0" /><stop offset="1" stopColor="#e8559a" /></linearGradient>
-      </defs>
-      <ellipse cx="60" cy="112" rx="30" ry="5" fill="#e8559a" opacity="0.12" />
-      <ellipse cx="43" cy="30" rx="10" ry="26" transform="rotate(-12 43 30)" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="43" cy="32" rx="4.5" ry="17" transform="rotate(-12 43 32)" fill="#ffc2dc" />
-      <ellipse cx="77" cy="30" rx="10" ry="26" transform="rotate(12 77 30)" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="77" cy="32" rx="4.5" ry="17" transform="rotate(12 77 32)" fill="#ffc2dc" />
-      <path d="M86 26 l4 -7 l4 7 l-4 7z" fill="#c4a7ff" />
-      <circle cx="90" cy="26" r="2" fill="#fff" />
-      <ellipse cx="60" cy="76" rx="36" ry="33" fill="url(#mBody)" stroke="#f3a7c9" strokeWidth="2.5" />
-      <ellipse cx="46" cy="72" rx="4" ry="5" fill="#4a2a52" />
-      <ellipse cx="74" cy="72" rx="4" ry="5" fill="#4a2a52" />
-      <circle cx="47.5" cy="70" r="1.5" fill="#fff" /><circle cx="75.5" cy="70" r="1.5" fill="#fff" />
-      <ellipse cx="38" cy="82" rx="6" ry="3.5" fill="#ffb3d1" opacity="0.8" />
-      <ellipse cx="82" cy="82" rx="6" ry="3.5" fill="#ffb3d1" opacity="0.8" />
-      <path d="M55 81 q5 5 10 0" fill="none" stroke="#4a2a52" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M60 104 c-9 -7 -15 -11 -15 -17 a6.5 6.5 0 0 1 15 -3 a6.5 6.5 0 0 1 15 3 c0 6 -6 10 -15 17z" fill="url(#mHeart)" />
-      <text x="60" y="97" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="ui-rounded, sans-serif">4</text>
-      <path d="M14 46 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffc46b" />
-      <path d="M104 58 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z" fill="#c4a7ff" />
-    </svg>
+    <div
+      className="hero-mascot3d"
+      aria-hidden="true"
+      style={{
+        flex: "0 0 auto",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: "radial-gradient(circle at 32% 24%, rgba(255,255,255,.95) 0%, rgba(255,236,245,.82) 68%, rgba(248,205,228,.75) 100%)",
+        border: "2.5px solid rgba(255,255,255,.9)",
+        boxShadow: "0 10px 24px rgba(var(--sh), .22), inset 0 2px 6px rgba(255,255,255,.9)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        position: "relative",
+      }}
+    >
+      <img
+        src={artUrl("pets/bunny_thumb.webp")}
+        alt=""
+        draggable={false}
+        style={{
+          width: "92%",
+          height: "92%",
+          objectFit: "contain",
+          transform: "translateY(2px)",
+          filter: "drop-shadow(0 4px 8px rgba(90,40,65,.20))",
+        }}
+      />
+    </div>
   );
 }
 

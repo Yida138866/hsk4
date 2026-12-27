@@ -1,3 +1,4 @@
+import { Item3DIcon } from "./art3d";
 // Upgraded kawaii chibi sticker-style pet artwork (inline SVG): bunny, panda, kitten, tiger, dragon, puppy × 5 stages, with outfits, accessories, rooms.
 import { useState, useEffect, useRef } from "./kit";
 import type { ReactNode } from "./kit";
@@ -1345,6 +1346,8 @@ export function PetArt({ kind, stage, mood = "ok", equip = {}, anim = true, act 
 
 export const CUSTOM_ICONS = new Set(["matcha", "pho", "baozi", "banhmi", "strawberry", ...EXTRA_CUSTOM_ICONS]);
 export function ItemIcon({ id, fallback, size = 24 }: { id?: string; fallback: string; size?: number }) {
+  const r3d = Item3DIcon({ id, size: Math.round(size * 1.18) });
+  if (r3d) return r3d;
   if (id && EXTRA_CUSTOM_ICONS.has(id)) return <ExtraItemIcon id={id} size={size} />;
   if (id === "matcha") {
     return (
